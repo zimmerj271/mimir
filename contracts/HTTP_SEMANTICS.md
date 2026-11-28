@@ -12,6 +12,34 @@ This supplement is contract-owned and must be checked with `openapi.yaml`, `erro
 - Standalone runs retain final result seven days, create no conversation revision and trigger no memory ingestion. Completed conversational runs atomically commit their canonical assistant revision, terminal run and eligible ingestion job.
 - Provider errors and memory-degraded diagnostics must never leak prompt, secret or memory contents. Security/isolation ambiguity must fail closed; mere memory unavailability may permit explicitly labeled degraded inference.
 
+## T11 — Owner-approved titles and project acceptance
+
+Omitted conversation-create title resolves in the domain service to the exact
+text `New conversation`. Explicit null is invalid. Explicit conversation
+create/update/branch titles contain 1–200 characters; empty/oversized titles use
+422 `invalid_request`. Both branch modes copy the immediate parent's current
+title once when title is omitted or null. Resolve under the parent lock, owner
+validation and expected-version check in the branch transaction. Subsequent
+independent renaming never propagates; duplicate titles are allowed. No generated
+suffix, branch indicator or model-based title generation.
+
+Idempotent branch replay resolves the accepted branch identity without repeating
+inheritance or checking a fresh parent version. Current resource visibility still
+applies. Project creation atomically records `project_create` in the shared
+operation ledger with its owner-validated project identity. Same key/request
+resolves the original identity; changed fingerprint is 409
+`idempotency_key_conflict`; concurrent duplicates create one project.
+
+The current public operation lookup enum/response does not represent project
+creation. Its resolution is a blocking prerequisite for T23, not a T11 endpoint
+addition. Existing ledger retention/tombstone and unresolved-evidence policies
+remain unchanged.
+
+The owner approved 410 `operation_expired` on project/conversation/branch create
+POST replay after the accepted identity's 30-day retention expires. Leave ledger
+evidence intact and create no replacement. Conflicting fingerprint reuse remains
+409 `idempotency_key_conflict`.
+
 ## S01-AUTH — Owner-approved authentication resolution
 
 One canonical T08 opaque session model supports two exclusive credential

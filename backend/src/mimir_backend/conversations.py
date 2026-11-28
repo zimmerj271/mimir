@@ -92,9 +92,14 @@ class ProjectPatch(ArchiveModel):
 
 
 class ConversationCreate(ArchiveModel):
-    # Internal command requires a resolved title; T11 owns HTTP omission defaults.
-    title: str = Field(min_length=1, max_length=200)
+    title: str | None = Field(default=None, min_length=1, max_length=200)
     project_id: UUID | None = None
+
+    @model_validator(mode="after")
+    def nonnullable_title(self) -> ConversationCreate:
+        if "title" in self.model_fields_set and self.title is None:
+            raise ValueError("Title cannot be null")
+        return self
 
 
 class ConversationPatch(ArchiveModel):
@@ -117,7 +122,7 @@ class BranchCreate(ArchiveModel):
     mode: BranchMode
     source_revision_id: UUID
     expected_conversation_version: int = Field(ge=1)
-    title: str  # Resolved by caller; no invented public omission/null behavior.
+    title: str | None = Field(default=None, min_length=1, max_length=200)
 
 
 @dataclass(frozen=True)
@@ -209,7 +214,9 @@ class ConversationService:
         if command.project_id is not None:
             await self._projects.get(command.project_id)
         return await self._repository.create(
-            self._ids.new(), command, self._clock.now()
+            self._ids.new(),
+            command.model_copy(update={"title": command.title or "New conversation"}),
+            self._clock.now(),
         )
 
     async def get(self, identity: UUID) -> ConversationDetail:
@@ -226,7 +233,10 @@ class ConversationService:
         parent = await self._repository.lock(parent_id)
         self._expect(parent, command.expected_conversation_version)
         return await self._repository.branch(
-            self._ids.new(), parent, command, self._clock.now()
+            self._ids.new(),
+            parent,
+            command.model_copy(update={"title": command.title or parent.title}),
+            self._clock.now(),
         )
 
     async def list(

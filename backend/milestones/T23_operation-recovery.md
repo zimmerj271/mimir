@@ -12,6 +12,12 @@ Provide owner-scoped lookup by operation type and idempotency key, safe status a
 This is a **Python Mimir Server** task. No Go/Cobra/Bubble Tea code, CLI credentials, local CLI sticky state, UI rendering or frontend packaging. Backend owns canonical schema, authorization, runtime lifecycle and REST/SSE. Do not add app-owned managed-memory tables, per-memory public APIs, new inference engines, hosted-model fallback or a distributed event bus. Changes outside this one task require review.
 
 ## Prerequisites and contractual outputs
+
+**Blocking contract prerequisite from the owner-approved T11 extension:** V009
+adds durable `project_create` acceptance and project identity to the existing
+operation ledger. The public lookup operation enum/response still lacks both.
+Obtain explicit public project-operation lookup semantics and reconcile the
+canonical contracts before implementing T23. T11 does not add this endpoint.
 Read `../ARCHITECTURE.md`, `../API_CONTRACT.md`, `../DATABASE_DESIGN.md`, `../ACCEPTANCE_TESTS.md`, `../AGENTS.md` and cross-client contracts. Use approved canonical `/contracts`; protected schema/SQL changes require separate explicit human authorization. Preserve owner-scoped invariants. Work against approved PostgreSQL 18 Flyway migrations V001–V005; never edit an applied migration. New migration requests require separate human authorization.
 
 ## Tests and acceptance

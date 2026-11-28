@@ -13,6 +13,26 @@ Mandatory matrix columns: `requirement ID | normative source | implementation ow
 
 Examples to seed the matrix (not test-pass claims): auth/session renewal → T24/CLI-04; conversation reassignment → T25/CLI-05; idempotent creation → T26/CLI-05; accepted-op recovery → T23/CLI-07; SSE/status/cancel reconciliation → T27/CLI-14/CLI-15; account deletion fences → T35; restore safety → T37; cross-tenant memory isolation → T31/T34.
 
+## T11 scoped REST and atomic creation verification
+
+Acceptance IDs: API-CREATE-01, API-01, DB-01, DB-02, DB-04, DB-06,
+PROJECT-MOVE-01, S01-DISCOVERY and S01-PAGE (the latter two are contract clauses).
+Owner-approved T11 extensions are recorded in FINAL_V1 and the T11 brief.
+Normative ownership and downstream verification responsibilities remain unchanged.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `API-CREATE-01; DB-06` | docs/acceptance/REQUIREMENTS.md; backend/ACCEPTANCE_TESTS.md | T11 | backend/tests/test_archive_http.py; tests/integration/test_database.py | unit/real HTTP/PostgreSQL | Candidate; results in T11 PR | Submitted SHA in PR | Atomic project/conversation/branch acceptance, rollback, concurrent identical requests, fingerprint conflicts, original-identity replay before stale parent version/title resolution |
+| `API-01; DB-02` | backend/ACCEPTANCE_TESTS.md | T11 supporting resource boundary | backend/tests/test_archive_http.py; tests/integration/test_database.py | unit/real HTTP/PostgreSQL | Candidate; results in T11 PR | Submitted SHA in PR | Closed producers, title bounds, credential/browser guards, 404 owner/fence concealment, cursor integrity/scope, typed dependency failure |
+| `DB-01` | backend/ACCEPTANCE_TESTS.md | T11 V009 extension | tests/integration/test_database.py | integration | Candidate; results in T11 PR | Submitted SHA in PR | Fresh/repeat/restart/validate and V008 upgrade/failure rollback/recovery/checksum drift; unchanged RLS/grants/retention and existing operation shapes |
+| `DB-04; PROJECT-MOVE-01` | backend/ACCEPTANCE_TESTS.md | T11 HTTP; T25 verification | backend/tests/test_archive_http.py; tests/integration/test_database.py | unit/integration | Candidate; results in T11 PR | Submitted SHA in PR | Both branch modes, null/omitted/explicit titles, immediate/nested inheritance and independent renames; project reassignment/unassignment, CAS and no-op metadata |
+| `S01-DISCOVERY; S01-PAGE` | contracts/HTTP_SEMANTICS.md | T11 | backend/tests/test_archive_http.py; tests/integration/test_database.py | unit/real HTTP/PostgreSQL | Candidate; results in T11 PR | Submitted SHA in PR | Strict detail vs summary, completion snapshot race, cancellation eligibility, typed failure, timestamp/UUID keysets and ascending older flattened history under append |
+
+Deletion remains T35/T36 (V003 grants no runtime DELETE). T11 does not claim
+production deletion/cleanup, T12/T16 submission/execution, T23 public recovery,
+T20/T28 full generated-schema/client conformance or native macOS runtime evidence.
+Public project-operation lookup requires an approved contract resolution before T23.
+
 ## T10 scoped archive and visibility verification
 
 The owner authorized the T10 fence foundation and these protected-document updates.

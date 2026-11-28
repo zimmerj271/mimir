@@ -395,6 +395,12 @@ paths:
           content:
             application/json:
               schema: *id001
+        '410':
+          description: Accepted operation identity expired; existing evidence remains and no replacement is created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       security:
       - bearerAuth: []
       - cookieAuth: []
@@ -690,6 +696,12 @@ paths:
           content:
             application/json:
               schema: *id001
+        '410':
+          description: Accepted operation identity expired; existing evidence remains and no replacement is created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       security:
       - bearerAuth: []
       - cookieAuth: []
@@ -1052,6 +1064,12 @@ paths:
           content:
             application/json:
               schema: *id001
+        '410':
+          description: Accepted operation identity expired; existing evidence remains and no replacement is created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
       security:
       - bearerAuth: []
       - cookieAuth: []
@@ -1954,6 +1972,7 @@ components:
           - *id004
           - type: 'null'
         title:
+          description: Omitted title resolves in the domain service to New conversation. Explicit null is invalid.
           type: string
           minLength: 1
           maxLength: 200
@@ -2050,6 +2069,9 @@ components:
           type: integer
           minimum: 1
         title:
+          description: Omitted or null copies the immediate parent title once in the branch transaction; later renames are independent.
+          minLength: 1
+          maxLength: 200
           type:
           - string
           - 'null'
@@ -2070,6 +2092,9 @@ components:
           type: integer
           minimum: 1
         title:
+          description: Omitted or null copies the immediate parent title once in the branch transaction; later renames are independent.
+          minLength: 1
+          maxLength: 200
           type:
           - string
           - 'null'

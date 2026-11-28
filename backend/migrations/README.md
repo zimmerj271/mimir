@@ -1,5 +1,26 @@
 # Flyway SQL migrations
 
+## V009 project-create acceptance (T11)
+
+The owner authorized V009 within T11. It adds nullable `project_id` to the
+existing `runtime.operation_ledger`, permits `project_create`, and replaces only
+the operation-type/identity-shape checks and guard routine. Other operation shapes
+must have null project identity. Validate owned project existence at acceptance
+under existing FORCE RLS; freeze the historical identity exactly as for existing
+conversation/run evidence. Historical identities intentionally have no resource
+FK so deletion cannot discard accepted evidence. No role grants change.
+
+V001–V008 remain byte-for-byte unchanged. Failed V009 rolls back transactionally;
+restore the approved file and retry after fixing the cause. Never repair checksums
+or edit applied history. An application rollback may leave this additive capability
+in place; production downgrade SQL is not supplied. The disposable integration
+suite tests fresh/repeat/restart/validate, V008 upgrade with existing ledger rows,
+failure rollback/recovery, checksum drift, owner/missing-actor isolation, immutable
+identity, operation shapes and unchanged privileges/retention. It does not authorize
+production project/conversation deletion.
+
+Public project-operation recovery still requires a contract decision before T23.
+
 ## V008 conversation visibility foundation (T10)
 
 T09 already owns V007; V008 is the next forward migration. All prior migrations

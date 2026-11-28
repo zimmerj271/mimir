@@ -162,6 +162,7 @@ class DatabaseStack:
         return output
 
     def compose(self, *args: str, **kwargs) -> subprocess.CompletedProcess:
+        __tracebackhide__ = True  # kwargs can carry disposable credentials on stdin.
         return self.docker("compose", "-f", str(self.file), *args, **kwargs)
 
     def sql(
@@ -172,6 +173,7 @@ class DatabaseStack:
         database: str = "mimir",
         password: str | None = None,
     ) -> subprocess.CompletedProcess:
+        __tracebackhide__ = True  # Never expose credential-bearing locals in pytest.
         # stdin carries credentials, never host argv/environment or model fields.
         secret_role = "postgres_bootstrap" if role == "postgres" else role
         secret = (
@@ -5783,3 +5785,871 @@ async def test_t10_archive_selection_project_metadata_and_monotonic_clock(
             )
             == restored
         )
+
+
+# T11 HTTP producers and atomic accepted project/conversation/branch operations.
+V009 = "V009__project_create_operations.sql"
+
+
+@pytest.fixture(scope="module")
+def t11_database(tmp_path_factory):
+    stack = DatabaseStack(tmp_path_factory.mktemp("t11-http"), through_version=9)
+    try:
+        stack.start()
+        stack.migrate()
+        yield stack
+    finally:
+        stack.cleanup()
+
+
+@pytest_asyncio.fixture
+async def t11_cases(t11_database):
+    cases = ConversationCases(t11_database)
+    cases.seed()
+    try:
+        yield cases
+    finally:
+        await cases.archive.close()
+
+
+def test_t11_schema_fresh_validate_restart_and_privileges(t11_database):
+    stack = t11_database
+    history = "SELECT version,checksum,success FROM public.flyway_schema_history ORDER BY installed_rank"
+    before = stack.sql(history).stdout
+    assert [line.split("|")[0] for line in before.splitlines()] == [
+        f"{i:03}" for i in range(1, 10)
+    ]
+    stack.migrate()
+    stack.flyway("validate")
+    stack.compose("restart", "postgres")
+    stack.compose("up", "-d", "--wait", "postgres")
+    stack.flyway("validate")
+    assert stack.sql(history).stdout == before
+    assert (
+        stack.sql(
+            "SELECT pg_get_userbyid(relowner),relrowsecurity,relforcerowsecurity FROM pg_class WHERE oid='runtime.operation_ledger'::regclass"
+        ).stdout.strip()
+        == "mimir_owner|t|t"
+    )
+    for role in RUNTIME:
+        assert stack.sql(
+            f"SELECT has_table_privilege('mimir_{role}','runtime.operation_ledger','INSERT')"
+        ).stdout.strip() == ("t" if role == "api" else "f")
+        assert (
+            stack.sql(
+                f"SELECT has_column_privilege('mimir_{role}','runtime.operation_ledger','project_id','UPDATE')"
+            ).stdout.strip()
+            == "f"
+        )
+        assert (
+            stack.sql(
+                f"SELECT has_table_privilege('mimir_{role}','runtime.operation_ledger','DELETE,TRUNCATE')"
+            ).stdout.strip()
+            == "f"
+        )
+
+
+@pytest_asyncio.fixture
+async def t11_http(t11_database):
+    from types import SimpleNamespace
+
+    services = SessionServices(t11_database)
+    cases = ConversationCases(t11_database)
+    app = None
+    try:
+        await services.seed()
+        cases.user = str(services.user)
+        issued = await services.login()
+        cases.session = issued.session
+        cases.actor(f"""
+            INSERT INTO archive.projects(project_id,user_id,name,instructions)
+                VALUES ('{cases.project}','{cases.user}','synthetic project','internal instructions');
+            INSERT INTO archive.conversations(conversation_id,user_id,project_id,title)
+                VALUES ('{cases.conversation}','{cases.user}','{cases.project}','Immediate parent');
+            {cases.message_sql(1, cases.message, cases.revision)}
+        """)
+        # Use a separately provisioned username, never impersonate an HTTP owner.
+        other_name = f"foreign-{uuid.uuid7()}"
+        await services.admin.provision(other_name, services.password)
+        other_token = await services.auth.login(
+            other_name, services.password, ClientType.CLI
+        )
+        url = services.auth_database.engine.url
+        app = create_app(
+            auth_url=url,
+            api_url=url.set(
+                username="mimir_api",
+                password=t11_database.passwords["mimir_api"].read_text().strip(),
+            ),
+            cli_authority="127.0.0.1:8000",
+            browser_origin="https://browser.invalid",
+        )
+        transport = httpx.ASGITransport(app=app)
+        async with (
+            app.router.lifespan_context(app),
+            httpx.AsyncClient(
+                base_url="http://127.0.0.1:8000/api/v1/",
+                transport=transport,
+                headers={"Authorization": f"Bearer {issued.token}"},
+            ) as client,
+            httpx.AsyncClient(
+                base_url="http://127.0.0.1:8000/api/v1/",
+                transport=transport,
+                headers={"Authorization": f"Bearer {other_token.token}"},
+            ) as foreign,
+            httpx.AsyncClient(
+                base_url="https://browser.invalid/api/v1/", transport=transport
+            ) as web,
+        ):
+            yield SimpleNamespace(
+                client=client,
+                foreign=foreign,
+                web=web,
+                cases=cases,
+                services=services,
+                app=app,
+            )
+    finally:
+        await cases.archive.close()
+        await services.close()
+
+
+def t11_validate(name, body):
+    import jsonschema
+    import yaml
+
+    schemas = yaml.safe_load((ROOT / "contracts/openapi.yaml").read_text())[
+        "components"
+    ]["schemas"]
+    jsonschema.Draft202012Validator(
+        {"$ref": f"#/components/schemas/{name}", "components": {"schemas": schemas}},
+        format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER,
+    ).validate(body)
+
+
+@pytest.mark.asyncio
+async def test_t11_http_atomic_creates_concurrent_replay_conflict_and_owner_scope(
+    t11_http,
+):
+    h = t11_http
+    for path, body, field, schema in (
+        ("projects", {"name": "Concurrent project"}, "project_id", "Project"),
+        (
+            "conversations",
+            {"project_id": h.cases.project},
+            "conversation_id",
+            "Conversation",
+        ),
+    ):
+        headers = {"Idempotency-Key": f"concurrent-{path}"}
+        responses = await asyncio.gather(
+            *(h.client.post(path, json=body, headers=headers) for _ in range(8))
+        )
+        assert [r.status_code for r in responses] == [201] * 8
+        identities = {r.json()[field] for r in responses}
+        assert len(identities) == 1
+        identity = identities.pop()
+        for response in responses:
+            t11_validate(schema, response.json())
+        if path == "conversations":
+            assert responses[0].json()["title"] == "New conversation"
+        else:
+            assert "instructions" not in responses[0].json()
+        changed = {**body, "name" if path == "projects" else "title": "Different"}
+        conflict = await h.client.post(path, json=changed, headers=headers)
+        assert conflict.status_code == 409
+        assert conflict.json()["error"]["code"] == "idempotency_key_conflict"
+        assert (await h.foreign.get(f"{path}/{identity}")).status_code == 404
+        foreign_body = {"name": "Foreign"} if path == "projects" else {}
+        accepted = await h.foreign.post(path, json=foreign_body, headers=headers)
+        assert accepted.status_code == 201 and accepted.json()[field] != identity
+        ledger = h.cases.database.sql(
+            f"SELECT count(*) FROM runtime.operation_ledger WHERE user_id='{h.cases.user}' AND idempotency_key='concurrent-{path}'"
+        )
+        assert ledger.stdout.strip() == "1"
+    # Failed foreign-project validation creates neither conversation nor ledger.
+    missing = await h.client.post(
+        "conversations",
+        json={"project_id": str(uuid.uuid7())},
+        headers={"Idempotency-Key": "missing-project"},
+    )
+    assert missing.status_code == 404
+    assert (
+        h.cases.database.sql(
+            f"SELECT count(*) FROM runtime.operation_ledger WHERE user_id='{h.cases.user}' AND idempotency_key='missing-project'"
+        ).stdout.strip()
+        == "0"
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["after_revision", "replace_message"])
+async def test_t11_http_title_inheritance_nested_replay_and_independent_renames(
+    t11_http, mode
+):
+    h, rows = t11_http, t11_http.cases
+    path = f"conversations/{rows.conversation}"
+    original = (await h.client.get(path)).json()
+    command = {
+        "mode": mode,
+        "source_revision_id": rows.revision,
+        "expected_conversation_version": original["conversation_version"],
+    }
+    headers = {"Idempotency-Key": "branch-inheritance"}
+    responses = await asyncio.gather(
+        *(
+            h.client.post(path + "/branches", json=command, headers=headers)
+            for _ in range(5)
+        )
+    )
+    assert [r.status_code for r in responses] == [201] * 5
+    assert len({r.json()["conversation_id"] for r in responses}) == 1
+    child = responses[0].json()
+    t11_validate("Conversation", child)
+    assert child["title"] == "Immediate parent"
+    renamed = await h.client.patch(
+        path,
+        json={
+            "title": "Parent renamed",
+            "expected_conversation_version": original["conversation_version"],
+        },
+    )
+    assert renamed.status_code == 200
+    replay = await h.client.post(path + "/branches", json=command, headers=headers)
+    assert replay.status_code == 201
+    assert replay.json()["conversation_id"] == child["conversation_id"]
+    assert replay.json()["title"] == "Immediate parent"
+    explicit = await h.client.post(
+        path + "/branches",
+        json={
+            **command,
+            "expected_conversation_version": renamed.json()["conversation_version"],
+            "title": "Explicit",
+        },
+        headers={"Idempotency-Key": "branch-explicit"},
+    )
+    assert explicit.status_code == 201 and explicit.json()["title"] == "Explicit"
+    # The null case inherits even when parent already differs from its ancestor.
+    null_child = await h.client.post(
+        path + "/branches",
+        json={
+            **command,
+            "expected_conversation_version": renamed.json()["conversation_version"],
+            "title": None,
+        },
+        headers={"Idempotency-Key": "branch-null"},
+    )
+    assert (
+        null_child.status_code == 201 and null_child.json()["title"] == "Parent renamed"
+    )
+    child_path = f"conversations/{child['conversation_id']}"
+    renamed_child = await h.client.patch(
+        child_path,
+        json={
+            "title": "Child renamed",
+            "expected_conversation_version": child["conversation_version"],
+        },
+    )
+    assert renamed_child.status_code == 200
+    assert (await h.client.get(path)).json()["title"] == "Parent renamed"
+    assert (
+        await h.client.get(f"conversations/{null_child.json()['conversation_id']}")
+    ).json()["title"] == "Parent renamed"
+    # replace_message at ordinal 1 has an empty prefix; seed one child-local message.
+    if mode == "replace_message":
+        previous = rows.conversation
+        rows.conversation = child["conversation_id"]
+        revision = str(uuid.uuid7())
+        rows.actor(rows.message_sql(1, revision=revision))
+        rows.conversation = previous
+    else:
+        revision = rows.revision
+    nested = await h.client.post(
+        child_path + "/branches",
+        json={
+            "mode": "after_revision",
+            "source_revision_id": revision,
+            "expected_conversation_version": renamed_child.json()[
+                "conversation_version"
+            ],
+        },
+        headers={"Idempotency-Key": "branch-nested"},
+    )
+    assert nested.status_code == 201 and nested.json()["title"] == "Child renamed"
+    assert (
+        await h.foreign.post(path + "/branches", json=command, headers=headers)
+    ).status_code == 404
+    changed = await h.client.post(
+        path + "/branches", json={**command, "title": "Conflicting"}, headers=headers
+    )
+    assert (
+        changed.status_code == 409
+        and changed.json()["error"]["code"] == "idempotency_key_conflict"
+    )
+
+
+@pytest.mark.asyncio
+async def test_t11_http_title_boundaries_project_patch_and_browser_security(t11_http):
+    h, rows = t11_http, t11_http.cases
+    path = f"conversations/{rows.conversation}"
+    for title in ("", "x" * 201, None):
+        for endpoint, body in (
+            ("conversations", {"title": title}),
+            (path, {"title": title, "expected_conversation_version": 1}),
+        ):
+            request = h.client.patch if endpoint == path else h.client.post
+            response = await request(
+                endpoint, json=body, headers={"Idempotency-Key": "invalid-title"}
+            )
+            assert response.status_code == 422
+            assert response.json()["error"]["code"] == "invalid_request"
+    for title in ("", "x" * 201):
+        response = await h.client.post(
+            path + "/branches",
+            json={
+                "mode": "after_revision",
+                "source_revision_id": rows.revision,
+                "expected_conversation_version": 1,
+                "title": title,
+            },
+            headers={"Idempotency-Key": "invalid-branch-title"},
+        )
+        assert response.status_code == 422
+    for title in ("X", "é" * 200):
+        response = await h.client.post(
+            "conversations",
+            json={"title": title},
+            headers={"Idempotency-Key": f"explicit-title-{len(title)}"},
+        )
+        assert response.status_code == 201 and response.json()["title"] == title
+    project = (
+        await h.client.post(
+            "projects",
+            json={"name": "Other"},
+            headers={"Idempotency-Key": "other-project"},
+        )
+    ).json()
+    assert (
+        await h.client.patch(
+            f"projects/{project['project_id']}",
+            json={"description": "Updated", "status": "archived"},
+        )
+    ).status_code == 200
+    moved = await h.client.patch(
+        path,
+        json={"expected_conversation_version": 1, "project_id": project["project_id"]},
+    )
+    assert moved.status_code == 200 and moved.json()["conversation_version"] == 2
+    stale = await h.client.patch(
+        path, json={"expected_conversation_version": 1, "project_id": None}
+    )
+    assert stale.status_code == 409
+    removed = await h.client.patch(
+        path, json={"expected_conversation_version": 2, "project_id": None}
+    )
+    assert removed.status_code == 200 and removed.json()["project_id"] is None
+    noop = await h.client.patch(
+        path, json={"expected_conversation_version": 3, "project_id": None}
+    )
+    assert noop.json() == removed.json()
+    browser = {"Origin": "https://browser.invalid", "X-Mimir-CSRF": "1"}
+    login = await h.web.post(
+        "auth/login",
+        json={
+            "username": h.services.username,
+            "password": h.services.password,
+            "client_type": "web",
+        },
+        headers=browser,
+    )
+    assert login.status_code == 201
+    assert (await h.web.get(path)).status_code == 200
+    assert (
+        await h.web.patch(
+            path, json={"expected_conversation_version": 3, "title": "Forbidden"}
+        )
+    ).status_code == 403
+    assert (
+        await h.web.patch(
+            path,
+            json={"expected_conversation_version": 3, "title": "Browser"},
+            headers=browser,
+        )
+    ).status_code == 200
+    assert (
+        await h.web.get(path, headers={"Origin": "https://foreign.invalid"})
+    ).status_code == 403
+
+
+def t11_commands(rows, unit):
+    from mimir_backend.archive_operations import (
+        IdempotentArchiveService,
+        PostgresOperations,
+    )
+
+    return IdempotentArchiveService(
+        rows.projects(unit),
+        rows.service(unit),
+        PostgresOperations(unit.connection, rows.session.user_id, SystemClock()),
+    )
+
+
+@pytest.mark.asyncio
+async def test_t11_domain_rollback_ledger_failure_and_acceptance_integrity(t11_cases):
+    rows = t11_cases
+    before = rows.actor("SELECT count(*) FROM archive.projects").stdout.strip()
+    # Force acceptance failure after INSERT project. The entire caller transaction rolls back.
+    from mimir_backend.archive_operations import PostgresOperations
+
+    original = PostgresOperations.accept
+
+    async def fail_after_accept(self, *args):
+        await original(self, *args)
+        raise RuntimeError("synthetic failure after acceptance")
+
+    with patch.object(PostgresOperations, "accept", fail_after_accept):
+        with pytest.raises(RuntimeError):
+            async with rows.archive.transaction(rows.session, write=True) as unit:
+                await t11_commands(rows, unit).project(
+                    "rollback-project", ProjectCreate(name="Rolled back")
+                )
+    assert rows.actor("SELECT count(*) FROM archive.projects").stdout.strip() == before
+    assert (
+        rows.actor("SELECT count(*) FROM runtime.operation_ledger").stdout.strip()
+        == "0"
+    )
+    async with rows.archive.transaction(rows.session, write=True) as unit:
+        created = await t11_commands(rows, unit).project(
+            "rollback-project", ProjectCreate(name="Retry")
+        )
+    assert created.name == "Retry"
+
+    def acceptance(project, kind="project_create", extra=""):
+        return f"""
+            INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,
+                request_fingerprint,project_id,retained_until,tombstone_until {extra})
+            VALUES ('{rows.user}','{kind}','integrity-{uuid.uuid7()}',
+                sha256('synthetic'::bytea),'{project}',
+                now()+interval '720 hours',now()+interval '1440 hours')
+        """
+
+    foreign = ArchiveRows(rows.database)
+    foreign.seed()
+    for project in (foreign.project, str(uuid.uuid7())):
+        assert rows.actor(acceptance(project), check=False).returncode != 0
+    # Existing operation shapes cannot acquire project identities.
+    assert (
+        rows.actor(
+            acceptance(created.project_id, "conversation_create"), check=False
+        ).returncode
+        != 0
+    )
+    assert (
+        rows.actor(
+            f"UPDATE runtime.operation_ledger SET project_id='{rows.project}'",
+            check=False,
+        ).returncode
+        != 0
+    )
+    assert (
+        rows.owner(
+            f"UPDATE runtime.operation_ledger SET project_id='{rows.project}'",
+            check=False,
+        ).returncode
+        != 0
+    )
+    assert (
+        rows.database.sql(
+            "SELECT project_id FROM runtime.operation_ledger", "mimir_api"
+        ).stdout.strip()
+        == ""
+    )
+    assert (
+        rows.database.sql(
+            "SET row_security=off; SELECT project_id FROM runtime.operation_ledger",
+            "mimir_api",
+            check=False,
+        ).returncode
+        != 0
+    )
+    assert (
+        foreign.actor("SELECT project_id FROM runtime.operation_ledger").stdout.strip()
+        == ""
+    )
+
+
+@pytest.mark.asyncio
+async def test_t11_http_pages_owner_resource_parent_binding_and_history_append(
+    t11_http,
+):
+    h, rows = t11_http, t11_http.cases
+    # Same-transaction timestamps exercise the UUID tie breaker.
+    projects = [str(uuid.uuid7()) for _ in range(5)]
+    conversations = [str(uuid.uuid7()) for _ in range(5)]
+    rows.actor(
+        ";".join(
+            [
+                f"INSERT INTO archive.projects(project_id,user_id,name) VALUES ('{p}','{rows.user}','Page')"
+                for p in projects
+            ]
+            + [
+                f"INSERT INTO archive.conversations(conversation_id,user_id,title) VALUES ('{c}','{rows.user}','Page')"
+                for c in conversations
+            ]
+        )
+    )
+    for resource, identity in (
+        ("projects", "project_id"),
+        ("conversations", "conversation_id"),
+    ):
+        order = (
+            "created_at,project_id"
+            if resource == "projects"
+            else "updated_at,conversation_id"
+        )
+        columns = order.split(",")
+        expected = (
+            rows.actor(
+                f"SELECT {identity} FROM archive.{resource} ORDER BY {columns[0]} DESC,{columns[1]} DESC"
+            )
+            .stdout.strip()
+            .splitlines()
+        )
+        page = (await h.client.get(resource, params={"limit": 2})).json()
+        assert page["next_cursor"] is not None
+        seen = [x[identity] for x in page["items"]]
+        token = page["next_cursor"]
+        # Privileged fixture removes the boundary row; runtime has no DELETE grant.
+        rows.owner(f"DELETE FROM archive.{resource} WHERE {identity}='{seen[-1]}'")
+        assert (
+            await h.foreign.get(resource, params={"cursor": token})
+        ).status_code == 422
+        alternate = "conversations" if resource == "projects" else "projects"
+        assert (
+            await h.client.get(alternate, params={"cursor": token})
+        ).status_code == 422
+        cursor = token
+        while cursor is not None:
+            response = await h.client.get(
+                resource, params={"cursor": cursor, "limit": 1}
+            )
+            assert response.status_code == 200
+            page = response.json()
+            seen.extend(x[identity] for x in page["items"])
+            cursor = page["next_cursor"]
+        assert seen == expected and len(seen) == 6
+
+    for ordinal in range(2, 7):
+        rows.actor(rows.message_sql(ordinal))
+    path = f"conversations/{rows.conversation}/messages"
+    first = (await h.client.get(path, params={"limit": 2})).json()
+    t11_validate("ListMessages", first)
+    assert [m["ordinal"] for m in first["items"]] == [5, 6]
+    cursor = first["next_cursor"]
+    rows.actor(
+        rows.message_sql(7)
+        + f"; UPDATE archive.conversations SET conversation_version=2 WHERE conversation_id='{rows.conversation}'"
+    )
+    older = (await h.client.get(path, params={"cursor": cursor, "limit": 3})).json()
+    assert [m["ordinal"] for m in older["items"]] == [2, 3, 4]
+    oldest = (await h.client.get(path, params={"cursor": older["next_cursor"]})).json()
+    assert [m["ordinal"] for m in oldest["items"]] == [1]
+    assert oldest["next_cursor"] is None
+    assert (
+        await h.client.get(
+            f"conversations/{conversations[0]}/messages", params={"cursor": cursor}
+        )
+    ).status_code == 422
+    assert (await h.foreign.get(path, params={"cursor": cursor})).status_code == 404
+    assert (
+        await h.client.get(
+            f"conversations/{uuid.uuid7()}/messages", params={"cursor": "bad"}
+        )
+    ).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_t11_http_discovery_snapshot_completion_fences_and_dependency_failure(
+    t11_http,
+):
+    from mimir_backend.conversation_postgres import PostgresConversations
+
+    h, rows = t11_http, t11_http.cases
+    path = f"conversations/{rows.conversation}"
+    initial = (await h.client.get(path)).json()
+    assert initial["active_run_id"] is None
+    rows.actor(rows.run_sql())
+    rows.actor(rows.running_sql(), role="worker")
+    rows.actor(
+        f"UPDATE runtime.model_runs SET cancellation_requested=true WHERE run_id='{rows.run}'"
+    )
+    active = (await h.client.get(path)).json()
+    assert active["active_run_id"] == rows.run
+    assert {k: v for k, v in active.items() if k != "active_run_id"} == {
+        k: v for k, v in initial.items() if k != "active_run_id"
+    }
+    assert (await h.foreign.get(path)).status_code == 404
+
+    selected, release = asyncio.Event(), asyncio.Event()
+    original = PostgresConversations.get
+
+    async def pause_after_snapshot(self, identity):
+        result = await original(self, identity)
+        selected.set()
+        await release.wait()
+        return result
+
+    with patch.object(PostgresConversations, "get", pause_after_snapshot):
+        pending = asyncio.create_task(h.client.get(path))
+        await asyncio.wait_for(selected.wait(), 10)
+        try:
+            sql, _ = rows.success_sql()
+            rows.owner(sql)
+        finally:
+            release.set()
+            response = await asyncio.wait_for(pending, 10)
+    assert response.json()["active_run_id"] == rows.run
+    assert (await h.client.get(path)).json()["active_run_id"] is None
+    history = (await h.client.get(path + "/messages")).json()
+    assert [m["role"] for m in history["items"]] == ["user", "assistant"]
+
+    # A runtime dependency error must not look like successful absence.
+    rows.database.sql("REVOKE SELECT ON runtime.model_runs FROM mimir_api")
+    try:
+        response = await h.client.get(path)
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "dependency_unavailable"
+    finally:
+        rows.database.sql("GRANT SELECT ON runtime.model_runs TO mimir_api")
+    rows.fence(rows.conversation)
+    assert (await h.client.get(path)).status_code == 404
+    assert (
+        await h.client.get(path + "/messages", params={"cursor": "bad"})
+    ).status_code == 404
+    assert (await h.client.get("conversations")).json()["items"] == []
+    assert (
+        await h.client.patch(
+            path, json={"expected_conversation_version": 1, "title": "Hidden"}
+        )
+    ).status_code == 404
+
+
+def test_t11_v008_upgrade_failure_recovery_and_drift(tmp_path):
+    stack = DatabaseStack(tmp_path, through_version=8)
+    try:
+        stack.start()
+        stack.migrate()
+        rows = RuntimeRows(stack)
+        rows.seed()
+        rows.actor(rows.run_sql() + ";" + rows.operation_sql())
+        before = stack.sql(
+            "SELECT count(*) FROM runtime.operation_ledger"
+        ).stdout.strip()
+        unchanged_checks = """
+            SELECT conname,pg_get_constraintdef(oid) FROM pg_constraint
+            WHERE conrelid='runtime.operation_ledger'::regclass
+                AND conname NOT IN ('operation_ledger_check3','operation_ledger_operation_type_check',
+                    'operation_ledger_identity_check')
+            ORDER BY conname
+        """
+        checks_before = stack.sql(unchanged_checks).stdout
+        migration = stack.migrations / V009
+        original = (ROOT / "backend/migrations" / V009).read_bytes()
+        migration.write_bytes(
+            original + b"\nSELECT t11_deliberate_missing_function();\n"
+        )
+        assert stack.flyway("migrate", check=False).returncode != 0
+        assert (
+            stack.sql(
+                "SELECT count(*) FROM information_schema.columns WHERE table_schema='runtime' AND table_name='operation_ledger' AND column_name='project_id'"
+            ).stdout.strip()
+            == "0"
+        )
+        assert (
+            stack.sql("SELECT count(*) FROM runtime.operation_ledger").stdout.strip()
+            == before
+        )
+        migration.write_bytes(original)
+        stack.migrate()
+        stack.flyway("validate")
+        assert stack.sql(unchanged_checks).stdout == checks_before
+        assert (
+            stack.sql(
+                "SELECT project_id IS NULL FROM runtime.operation_ledger"
+            ).stdout.strip()
+            == "t"
+        )
+        # Preserve the original operation type's shape and owner/immutable guard.
+        assert (
+            rows.actor(
+                f"UPDATE runtime.operation_ledger SET conversation_id='{uuid.uuid7()}'",
+                check=False,
+            ).returncode
+            != 0
+        )
+        migration.write_bytes(original + b"\n-- drift probe\n")
+        assert stack.flyway("validate", check=False).returncode != 0
+        migration.write_bytes(original)
+        stack.flyway("validate")
+    finally:
+        stack.cleanup()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("kind", ["conversation", "branch"])
+async def test_t11_archive_acceptance_failure_rolls_back_all_branch_artifacts(
+    t11_cases, kind
+):
+    from mimir_backend.archive_operations import PostgresOperations
+
+    rows = t11_cases
+    before = rows.actor("SELECT count(*) FROM archive.conversations").stdout.strip()
+    original = PostgresOperations.accept
+
+    async def fail(self, *args):
+        await original(self, *args)
+        raise RuntimeError("synthetic acceptance failure")
+
+    async def create(unit):
+        commands = t11_commands(rows, unit)
+        if kind == "conversation":
+            return await commands.conversation("rollback-create", ConversationCreate())
+        return await commands.branch(
+            "rollback-create",
+            uuid.UUID(rows.conversation),
+            BranchCreate(
+                mode="after_revision",
+                source_revision_id=uuid.UUID(rows.revision),
+                expected_conversation_version=1,
+            ),
+        )
+
+    with patch.object(PostgresOperations, "accept", fail):
+        with pytest.raises(RuntimeError):
+            async with rows.archive.transaction(rows.session, write=True) as unit:
+                await create(unit)
+    assert (
+        rows.actor("SELECT count(*) FROM archive.conversations").stdout.strip()
+        == before
+    )
+    assert (
+        rows.actor(
+            "SELECT count(*) FROM archive.conversation_branch_revisions"
+        ).stdout.strip()
+        == "0"
+    )
+    assert (
+        rows.actor("SELECT count(*) FROM runtime.operation_ledger").stdout.strip()
+        == "0"
+    )
+    async with rows.archive.transaction(rows.session, write=True) as unit:
+        result = await create(unit)
+    assert result.title == (
+        "New conversation" if kind == "conversation" else "synthetic conversation"
+    )
+
+
+@pytest.mark.asyncio
+async def test_t11_branch_inherits_post_lock_parent_title(t11_cases):
+    rows = t11_cases
+
+    async def branch():
+        async with rows.archive.transaction(rows.session, write=True) as unit:
+            return await t11_commands(rows, unit).branch(
+                "post-lock-title",
+                uuid.UUID(rows.conversation),
+                BranchCreate(
+                    mode="after_revision",
+                    source_revision_id=uuid.UUID(rows.revision),
+                    expected_conversation_version=2,
+                ),
+            )
+
+    async with rows.archive.transaction(rows.session, write=True) as unit:
+        await unit.connection.execute(
+            text(
+                "UPDATE archive.conversations SET title='Committed during wait',conversation_version=2 "
+                "WHERE user_id=:owner AND conversation_id=:conversation"
+            ),
+            {
+                "owner": rows.session.user_id,
+                "conversation": uuid.UUID(rows.conversation),
+            },
+        )
+        pending = asyncio.create_task(branch())
+        try:
+            await rows.wait_for_api_lock()
+        except BaseException:
+            pending.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await pending
+            raise
+    result = await asyncio.wait_for(pending, 10)
+    assert result.title == "Committed during wait"
+
+
+@pytest.mark.asyncio
+async def test_t11_http_expired_replay_preserves_evidence_without_replacement(t11_http):
+    from mimir_backend.archive_operations import PostgresOperations
+
+    h, rows = t11_http, t11_http.cases
+    requests = [
+        ("projects", {"name": "Retained project"}, "expiry-project"),
+        ("conversations", {}, "expiry-conversation"),
+        (
+            f"conversations/{rows.conversation}/branches",
+            {
+                "mode": "after_revision",
+                "source_revision_id": rows.revision,
+                "expected_conversation_version": 1,
+            },
+            "expiry-branch",
+        ),
+    ]
+    for path, body, key in requests:
+        response = await h.client.post(
+            path, json=body, headers={"Idempotency-Key": key}
+        )
+        assert response.status_code == 201
+    evidence_sql = (
+        "SELECT operation_type,project_id,conversation_id,request_fingerprint,"
+        "accepted_at,retained_until,tombstone_until,resolved_at FROM runtime.operation_ledger "
+        f"WHERE user_id='{rows.user}' ORDER BY operation_type"
+    )
+    before = rows.database.sql(evidence_sql).stdout
+    before_count = rows.actor(
+        "SELECT count(*) FROM archive.conversations"
+    ).stdout.strip()
+
+    def expired_repository(connection, owner, clock):
+        return PostgresOperations(
+            connection, owner, FixedArchiveClock(datetime.now(UTC) + timedelta(days=61))
+        )
+
+    with patch(
+        "mimir_backend.archive_http.PostgresOperations", side_effect=expired_repository
+    ):
+        for path, body, key in requests:
+            response = await h.client.post(
+                path, json=body, headers={"Idempotency-Key": key}
+            )
+            assert response.status_code == 410
+            t11_validate("Error", response.json())
+            assert response.json()["error"]["code"] == "operation_expired"
+        conflict = await h.client.post(
+            "projects",
+            json={"name": "Changed"},
+            headers={"Idempotency-Key": "expiry-project"},
+        )
+        assert conflict.status_code == 409
+    assert rows.database.sql(evidence_sql).stdout == before
+    assert (
+        rows.actor("SELECT count(*) FROM archive.conversations").stdout.strip()
+        == before_count
+    )
+    assert (
+        rows.actor(
+            "SELECT count(*) FROM runtime.operation_ledger WHERE resolved_at IS NULL"
+        ).stdout.strip()
+        == "3"
+    )

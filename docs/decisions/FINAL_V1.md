@@ -73,7 +73,39 @@ run/ingestion cancellation and physical cleanup; T37 retains journal/restore rep
 No production fence mutation privilege, deletion endpoint, new public status,
 persisted active-run reference or restoration guarantee is added by T10.
 
+## Owner-approved T11 idempotency and title resolution
+
+The owner explicitly authorized forward-only V009 in T11 to extend the existing
+`runtime.operation_ledger` with `project_create` and its project identity. Creation
+and acceptance commit atomically; identical concurrent requests resolve one
+identity and fingerprint conflicts return 409 `idempotency_key_conflict`.
+Preserve owner scope, FORCE RLS, acceptance integrity, immutable evidence and the
+existing 30-day retention/30-day tombstone/unresolved-evidence policies. No separate
+ledger or unrelated privilege expansion is authorized. Preserve V001–V008.
+
+Conversation creation with omitted title uses `New conversation`; explicit null
+is invalid. Explicit conversation create/update/branch titles have 1–200
+characters. For either branch mode, omitted/null title copies the immediate
+parent's current title once, under the same ownership/version/parent-lock
+transaction as branch creation. Later independent renames do not propagate;
+duplicate titles are permitted, with no generated suffix or model-based naming.
+Resolve titles in the domain service. Accepted branch replay resolves the original
+branch before parent version checks or inherited-title resolution.
+
+T11 owns the migration, domain changes, HTTP resources and unit/real PostgreSQL
+tests for rollback, concurrency, replay, isolation and title behavior. The owner
+authorized corresponding decision/task/migration documentation and shared title
+schema/fixture/manifest updates. Public operation recovery currently has no
+`project_create` operation or project identity: that contract discrepancy must be
+resolved before T23 implementation, without adding its endpoint in T11.
+
+The owner additionally approved existing 410 `operation_expired` for project,
+conversation and branch create POST replays after retained identity expires.
+Preserve evidence and never create a replacement. Add the matching OpenAPI
+response entries; fingerprint mismatch remains 409 `idempotency_key_conflict`.
+
 ## API and execution
+
 - Backend-owned versioned OpenAPI 3.1, SSE schema, error catalog, fixtures, checksum, `/api/v1`, semver independently of app; `/api/v1/meta` compatible public discovery. Contract-first S01; no absent public details invented by implementation agents. snake_case JSON, UUIDv7 persistent new IDs, UTC RFC3339, typed errors, exact omission/null rules. Canonical `text/v1` message content **max 1 MiB UTF-8 for user AND assistant**; max generation tokens configured per model; no silent truncation. Projects/conversations page 50 max 200; messages page 100 max 500.
 - Username/password login, Argon2id server verifier; opaque random 256-bit bearer session, server SHA-256 token hash; sliding idle 30d, absolute 90d, **no auth refresh endpoint**. Persistent Linux/macOS OS keyring by default; protected-file fallback opt-in 0700/0600, reject unsafe perms/symlinks; logout locally removes secret regardless of remote revocation outcome.
 - Explicit conversation > explicit project > sticky conversation > sticky project > standalone; mismatched explicit project/conversation rejected. Standalone durable run, no canonical archive or memory ingestion, completed result retained 7d. Project-only creates a conversation. Client sticky state account/backend scoped, generation CAS and short locks; TUI navigation does not silently change one-shot selection. Model override affects invocation/TUI session only.

@@ -2,6 +2,45 @@
 
 # Mimir Server — Backend v1 authoritative design package
 
+## Conversation/project HTTP resources (T11)
+
+The existing `auth_http.create_app` composition root installs authenticated
+project list/create/get/patch, conversation list/create/detail/patch, flattened
+history and branch routes. Apply V009 before serving these routes. Deletion stays
+with T35/T36; V003 intentionally grants no runtime DELETE.
+
+Each request uses T09's principal/transport guards and T10's short transaction
+with owner/RLS/account/fence checks. Mutation and operation acceptance commit
+together; keyed advisory transaction locks serialize matching owner/operation/key
+submissions before a ledger row exists. SHA-256 fingerprints bind the validated
+request (including omission vs explicit null) and branch parent. Replays return
+the original resource identity under current visibility; metadata can reflect
+subsequent changes. Stale parent versions/title inheritance are not recalculated
+on accepted branch replay. Expired retained identities return the owner-approved
+410 without creating replacement resources or deleting unresolved evidence.
+
+The domain service resolves omitted conversation titles to `New conversation`
+and omitted/null branch titles to the locked immediate parent's current title.
+Explicit create/update/branch titles have 1–200 characters; subsequent titles are
+independent. Internal project instructions are not serialized into public Project.
+Only detail includes nullable `active_run_id`; its metadata/run eligibility shares
+T10's authoritative read snapshot. Dependency failures remain typed 503 errors.
+
+Cursor tokens are HMAC-SHA-256 protected and bind version, owner, resource,
+applicable parent, effective filters, ordering and exclusive keyset. The default
+32-byte key lasts one process; a restart invalidates old cursors with 422 so clients
+restart traversal. Deployments may supply `cursor_key` as protected bytes (at least
+32 bytes) to `create_app` for stable cursor integrity across restarts; never log it.
+No cursor carries authorization or requires its boundary row to survive.
+The application lifespan closes the auth, profile and archive pools.
+
+No dependencies or previous migrations change. Unit producer/schema/cursor tests
+are in `tests/test_archive_http.py`; real HTTP/auth/PostgreSQL/Flyway acceptance
+and rollback/concurrency/upgrade tests are in the root integration database suite.
+The T11 PR records literal quality-gate results and its exact submitted commit.
+Public project-operation recovery requires contract resolution before T23;
+no recovery endpoint, inference executor, deletion workflow or Go client is added.
+
 ## Local provisioning and sessions (T08)
 
 T08 adds internal authentication/provisioning services and the owner-authorized

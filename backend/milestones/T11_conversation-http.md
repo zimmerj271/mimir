@@ -15,6 +15,24 @@ Do not implement successor tasks, change shared contracts or introduce major dep
 Expose idempotent conversation creation, project membership PATCH and latest-active metadata; reuse common error envelope and versions.
 
 ## Required test scenarios and acceptance
+
+Owner-approved T11 extension: add forward-only V009 project-create support to the
+existing operation ledger, preserving RLS, operation integrity, retention and
+existing migrations. Atomically accept creations; test concurrent duplicate
+requests, rollback, replay, conflicting fingerprints and foreign-owner isolation.
+Resolve omitted conversation titles to `New conversation` in the domain service;
+reject explicit null. Omitted/null branch titles inherit the locked immediate
+parent title once, after version/ownership checks; accepted replay bypasses fresh
+inheritance. Explicit create/update/branch titles require 1–200 characters. Test
+nested inheritance, explicit titles, boundary validation and independent renames.
+Update authorized decisions, migration docs and shared title schemas/fixtures/
+manifest. Public project-operation recovery is unresolved and must be decided
+before T23; do not implement the lookup endpoint here. Production deletion/grants
+remain T35/T36 as specified by V003 and the visibility foundation.
+
+The owner additionally approved the existing 410 `operation_expired` response
+for project/conversation/branch create POST replays after retained identity expiry,
+with matching shared OpenAPI responses, preserved evidence and no replacement.
 Contract checks, owner-scoped CRUD/history, stable pagination and 404 isolation. Add pertinent failure, auth, boundary and concurrency tests. Prefer deterministic unit tests where possible and real-service integration tests when persistence/provider guarantees are involved.
 
 ## Required engineering review
