@@ -9,6 +9,8 @@
 | DB-MIG-01 | T07 | T40 | Fresh and incremental V001–V005 Flyway tests, drift and negative check |
 | API-SESSION-01 | T08 | T24 | Implicit 30d idle/90d absolute opaque session renewal, no refresh route |
 | API-CREATE-01 | T11 | T26 | Atomic idempotent conversation create/project reassignment |
+| API-SUBMIT-01 | T12 | T28 | Atomic owner-scoped message/revision/pending-run/version/ledger submission; identical replay before stale-version/model checks, retained mismatch 409, matching expired evidence 410 without replacement or retention mutation; real rollback/concurrency/fence tests |
+| API-TEXT-01 | T12 | T20 | Canonical text/v1 preserves Unicode scalar sequences excluding U+0000 exactly in UTF8 storage, max 1,048,576 encoded bytes; invalid scalar/NUL 422 and byte overflow 413 leave no archive/run/acceptance/version mutation; future T16/T21/T22 producers reuse policy without expanding T12 |
 | RUN-01 | T16 | T27 | Atomic run completion+assistant revision+job enqueue, stale executor fenced |
 | SSE-01 | T18 | CLI-14 | Snapshot replace, contiguous text sequence and reconnect with no duplication |
 | MEM-01 | T31 | T29 | Pinned Mem0 and embedding/Qdrant compatibility; user filter and owner validation |

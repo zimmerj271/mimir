@@ -910,6 +910,40 @@
       "status": "not_implemented",
       "last_verified_commit": null,
       "evidence": null
+    },
+    {
+      "id": "API-SUBMIT-01",
+      "source": "docs/acceptance/REQUIREMENTS.md",
+      "owner_tasks": [
+        "T12",
+        "T28"
+      ],
+      "tests": [
+        "backend/tests/test_message_submit.py",
+        "tests/integration/test_database.py"
+      ],
+      "kind": "integration",
+      "status": "implemented",
+      "last_verified_commit": null,
+      "evidence": "T12 candidate: atomic submission/CAS/ledger, real concurrent replay/conflicts, expiry and rollback. Exact validation and submitted SHA belong to T12 PR; T28 cumulative verification remains."
+    },
+    {
+      "id": "API-TEXT-01",
+      "source": "docs/acceptance/REQUIREMENTS.md",
+      "owner_tasks": [
+        "T12",
+        "T20"
+      ],
+      "tests": [
+        "backend/tests/test_canonical_text.py",
+        "backend/tests/test_message_submit.py",
+        "tests/contracts/test_t12.py",
+        "tests/integration/test_database.py"
+      ],
+      "kind": "integration",
+      "status": "implemented",
+      "last_verified_commit": null,
+      "evidence": "T12 candidate: scalar Unicode exact preservation, UTF8 byte boundaries, 422/413 no-side-effects, actual PostgreSQL encoding/hash. Future T16/T21/T22 producers and T20 conformance remain."
     }
   ],
   "task_coverage": {
@@ -1106,6 +1140,42 @@
         "tests/integration/test_database.py"
       ],
       "evidence": "Owner-authorized T10 domain and V008 established-fence foundation. T10 PR records commands, real PostgreSQL results and submitted SHA; TRACEABILITY.md maps scoped coverage. HTTP/cursors/idempotency, production fence writers, deletion coordination/cleanup and restore replay remain later tasks. Normative requirement ownership/status are unchanged."
+    },
+    "T12": {
+      "specification": "backend/milestones/T12_message-submit.md",
+      "requirements": [
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "DB-02"
+        },
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "DB-05"
+        },
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "DB-06"
+        },
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "API-01"
+        },
+        {
+          "source": "docs/acceptance/REQUIREMENTS.md",
+          "id": "API-SUBMIT-01"
+        },
+        {
+          "source": "docs/acceptance/REQUIREMENTS.md",
+          "id": "API-TEXT-01"
+        }
+      ],
+      "tests": [
+        "backend/tests/test_canonical_text.py",
+        "backend/tests/test_message_submit.py",
+        "tests/contracts/test_t12.py",
+        "tests/integration/test_database.py"
+      ],
+      "evidence": "T12 scoped atomic message/revision/pending-run/version/ledger and canonical Unicode validation. Commands/results/submitted SHA belong to its PR; source-qualified normative ownership and downstream verification remain unchanged."
     }
   }
 }

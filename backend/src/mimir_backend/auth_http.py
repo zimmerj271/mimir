@@ -29,12 +29,19 @@ from mimir_backend.auth import (
     SystemClock,
 )
 from mimir_backend.auth_postgres import AuthDatabase, PostgresAuthRepository
+from mimir_backend.canonical_text import CanonicalTextTooLarge, InvalidCanonicalText
 from mimir_backend.conversation_postgres import ArchiveDatabase
 from mimir_backend.conversations import (
     ArchiveNotFound,
     ArchiveStorageError,
     ConversationVersionConflict,
     InvalidBranchPoint,
+)
+from mimir_backend.message_http import MessageHTTP
+from mimir_backend.message_submit import (
+    ActiveRunConflict,
+    ConfiguredSubmissionModels,
+    InvalidSubmissionModel,
 )
 from mimir_backend.profile import PostgresProfiles, Profiles, User, UserPatch
 from mimir_backend.session_guard import (
@@ -248,6 +255,10 @@ ERROR_RESPONSES: dict[type[Exception], tuple[int, str]] = {
     ConversationVersionConflict: (409, "conversation_version_conflict"),
     IdempotencyConflict: (409, "idempotency_key_conflict"),
     OperationExpired: (410, "operation_expired"),
+    InvalidCanonicalText: (422, "invalid_request"),
+    CanonicalTextTooLarge: (413, "payload_too_large"),
+    ActiveRunConflict: (409, "active_run_conflict"),
+    InvalidSubmissionModel: (422, "invalid_request"),
 }
 
 
@@ -256,12 +267,17 @@ def create_app(
     auth_url: URL,
     api_url: URL,
     cli_authority: str,
+    default_model_config_id: str,
+    enabled_model_config_ids: frozenset[str],
     browser_origin: str | None = None,
     cursor_key: bytes | None = None,
 ) -> FastAPI:
     """Compose the ASGI application using deployment-supplied role credentials."""
     if auth_url.username != "mimir_auth":
         raise ValueError("Session access requires the authentication role")
+    models = ConfiguredSubmissionModels(
+        default_model_config_id, enabled_model_config_ids
+    )
     auth_db = AuthDatabase(auth_url)
     profiles = PostgresProfiles(api_url)
     clock = SystemClock()
@@ -290,4 +306,5 @@ def create_app(
     )
     AuthHTTP(auth, profiles, clock, guard).install(app)
     ArchiveHTTP(archive, clock, guard, cursors, JSONRequestRoute).install(app)
+    MessageHTTP(archive, clock, guard, models, JSONRequestRoute).install(app)
     return app

@@ -144,6 +144,38 @@ neither implementation acceptance nor merge/release authorization.
 
 ## API and execution
 
+### Owner-approved T12 submission clarifications
+
+On 2026-12-05 the owner explicitly approved canonical text/v1 as valid Unicode
+scalar values excluding U+0000, strictly UTF-8 encodable, with exact decoded
+character preservation and the existing 1,048,576 encoded-byte maximum. Reject
+NUL/invalid scalars as 422 invalid_request and valid text overflow as 413
+payload_too_large before persistence, leaving no message/revision/run/acceptance
+or conversation-version mutation. No normalization, replacement, truncation,
+ASCII restriction or migration for NUL rejection is authorized. Verify UTF8
+database encoding. The reusable policy governs future assistant and standalone
+content without implementing those successor tasks.
+
+Matching expired message-submit evidence returns 410 operation_expired; retained
+fingerprint conflicts remain 409 idempotency_key_conflict. Evaluate evidence before
+stale expected-version rejection, subject to owner/auth/fence requirements. Preserve
+identities, retention and unresolved evidence; create no replacement or renewed
+window. This grants no indefinite idempotency after all evidence is purged and
+does not relax the prohibition on automatic replay after ambiguous acknowledgment.
+
+The owner additionally approved deployment-injected default/enabled model IDs for
+T12 acceptance. Omission selects the configured default; explicit unknown, disabled
+or invalid IDs return 422 invalid_request; invalid deployment configuration fails
+at startup. Resolve accepted replay before selection so later configuration changes
+cannot replace accepted work. T13 retains registry/provider capabilities; T12 adds
+no provider call or /models endpoint.
+
+Protected canonical schemas/semantics/fixtures/checksums, acceptance, decisions and
+traceability updates are expressly authorized within this scope. Retain development
+contract 1.0.0 and /api/v1 under the existing pre-release policy, with the observable
+diff and approval documented in [T12 compatibility](T12_CONTRACT_COMPATIBILITY.md).
+No unrelated schema, migration, dependency or successor task is authorized.
+
 - Backend-owned versioned OpenAPI 3.1, SSE schema, error catalog, fixtures, checksum, `/api/v1`, semver independently of app; `/api/v1/meta` compatible public discovery. Contract-first S01; no absent public details invented by implementation agents. snake_case JSON, UUIDv7 persistent new IDs, UTC RFC3339, typed errors, exact omission/null rules. Canonical `text/v1` message content **max 1 MiB UTF-8 for user AND assistant**; max generation tokens configured per model; no silent truncation. Projects/conversations page 50 max 200; messages page 100 max 500.
 - Username/password login, Argon2id server verifier; opaque random 256-bit bearer session, server SHA-256 token hash; sliding idle 30d, absolute 90d, **no auth refresh endpoint**. Persistent Linux/macOS OS keyring by default; protected-file fallback opt-in 0700/0600, reject unsafe perms/symlinks; logout locally removes secret regardless of remote revocation outcome.
 - Explicit conversation > explicit project > sticky conversation > sticky project > standalone; mismatched explicit project/conversation rejected. Standalone durable run, no canonical archive or memory ingestion, completed result retained 7d. Project-only creates a conversation. Client sticky state account/backend scoped, generation CAS and short locks; TUI navigation does not silently change one-shot selection. Model override affects invocation/TUI session only.

@@ -8,6 +8,29 @@
 ## Objective / authorized scope
 POST message creates canonical user message and durable run atomically with version CAS.
 
+Acceptance IDs: DB-02, DB-05, DB-06, API-01, API-SUBMIT-01, API-TEXT-01.
+
+## Owner-approved implementation clarifications (2026-12-05)
+
+The owner explicitly authorized the scoped contract/acceptance/decision/fixture/
+checksum/traceability corrections in [T12 compatibility](../../docs/decisions/T12_CONTRACT_COMPATIBILITY.md),
+retaining pre-release contract 1.0.0. Canonical text contains Unicode scalar values
+excluding NUL, strictly UTF-8 encoded, with exact decoded-character preservation.
+Invalid scalars/NUL return 422 before persistence; encoded-byte overflow retains
+413. No archive/revision/run/ledger/version mutation, normalization, truncation,
+ASCII restriction or migration for NUL validation. Verify UTF8 database encoding.
+Future assistant/standalone producers inherit the policy; do not implement them.
+
+Matching expired retained evidence returns 410 before stale-version rejection;
+fingerprint mismatch remains 409 while evidence exists. Preserve evidence and
+retention windows without replacement work or an indefinite post-purge guarantee.
+Owner/auth/fence checks and the no-automatic-ambiguous-replay rule still apply.
+
+Deployment injects default/enabled model IDs. Omission selects default; explicit
+invalid/unknown/disabled IDs return 422; invalid deployment configuration fails at
+startup. Accepted replay precedes selection. T13 retains registry/capabilities;
+no /models route or provider call is authorized here.
+
 ## Out of scope
 Do not implement successor tasks, change shared contracts or introduce major dependencies without approval. No public per-memory CRUD, application-owned canonical memory tables, hidden direct client database/provider access, or future-web implementation.
 

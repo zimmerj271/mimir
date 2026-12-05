@@ -81,6 +81,14 @@
       "schema": "#/components/schemas/MessageContent"
     },
     {
+      "path": "message-submit-expired.json",
+      "schema": "#/components/schemas/Error"
+    },
+    {
+      "path": "message-submit-unicode.json",
+      "schema": "#/components/schemas/MessageSubmit"
+    },
+    {
       "path": "message-submit.json",
       "schema": "#/components/schemas/MessageSubmit"
     },

@@ -248,6 +248,17 @@ Browser access additionally requires an exact HTTPS origin. The server must
 supply the actual connection scheme in the ASGI scope and disable forwarded
 header rewriting. The application lifespan owns both database pools.
 
+T12 additionally requires `default_model_config_id` and
+`enabled_model_config_ids: frozenset[str]` at `create_app` construction. The default
+must be enabled; invalid deployment IDs fail before database pools are constructed.
+These are deployment-supplied identifiers, without provider calls or a new model
+registry. Message submission uses migrations through V009 and returns the existing
+AcceptedRun only after one atomic archive/run/operation transaction commits. The
+reusable `CanonicalText`/`TextContent` policy preserves Unicode exactly, rejects
+NUL/invalid scalars with 422 and encoded overflow with 413. Accepted replay bypasses
+new version/model checks; matching retained expiry returns 410 without replacement.
+Inference execution, finalization and operation lookup/cleanup remain later tasks.
+
 Apply migrations through V007 before serving the profile routes. V007 adds
 `archive.session_username(uuid)`, executable by the API role, to resolve the
 identity from the authenticated session under transaction-local owner scope.

@@ -1,0 +1,7 @@
+{
+  "content": {
+    "format": "text/v1",
+    "text": "Synthetic Unicode: \u00e9 e\u0301 \u4e2d\u6587 \ud83c\udf3f\u0001\u001f\u007f\t\r\n"
+  },
+  "expected_conversation_version": 1
+}

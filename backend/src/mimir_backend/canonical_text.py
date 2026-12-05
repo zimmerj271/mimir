@@ -1,0 +1,54 @@
+"""Lossless text/v1 validation shared by archive and future inference inputs."""
+
+from typing import Literal
+
+from pydantic import Field, field_validator
+
+from mimir_backend.conversations import ArchiveModel
+
+MAX_TEXT_BYTES = 1_048_576
+SCALAR_TEXT_PATTERN = r"^[^\u0000\uD800-\uDFFF]*$"
+
+
+class InvalidCanonicalText(Exception):
+    """Text contains NUL or cannot be encoded as Unicode scalar UTF-8."""
+
+
+class CanonicalTextTooLarge(Exception):
+    """Valid scalar text exceeds the canonical encoded-byte limit."""
+
+
+class CanonicalText:
+    """Validate without normalizing, replacing, stripping or truncating text."""
+
+    @staticmethod
+    def validate(value: str) -> str:
+        if "\x00" in value:
+            raise InvalidCanonicalText
+        try:
+            encoded = value.encode("utf-8", errors="strict")
+        except UnicodeEncodeError:
+            raise InvalidCanonicalText from None
+        if len(encoded) > MAX_TEXT_BYTES:
+            raise CanonicalTextTooLarge
+        return value
+
+
+class TextContent(ArchiveModel):
+    format: Literal["text/v1"]
+    # The byte validator must run for oversized ASCII too, preserving HTTP 413.
+    # maxLength documents the equivalent necessary character bound in OpenAPI;
+    # Pydantic max_length would reject first with the generic HTTP 422 response.
+    text: str = Field(
+        repr=False,
+        json_schema_extra={
+            "maxLength": MAX_TEXT_BYTES,
+            "pattern": SCALAR_TEXT_PATTERN,
+            "x-max-utf8-bytes": MAX_TEXT_BYTES,
+        },
+    )
+
+    @field_validator("text")
+    @classmethod
+    def canonical_text(cls, value: str) -> str:
+        return CanonicalText.validate(value)
