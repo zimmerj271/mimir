@@ -100,3 +100,13 @@ The operation/source/acceptance audit and actual execution evidence are recorded
 in [the S01 review packet](../docs/verification/S01.md). Contract harness results
 verify the agreement only. Actual FastAPI producer conformance belongs to T20/T28;
 Go transport/consumer conformance belongs to CLI-03 and later integration gates.
+
+### T12 approved compatibility disposition
+
+The owner explicitly approved canonical scalar Unicode text excluding U+0000,
+strict UTF-8 with exact character preservation, unchanged byte limits and 422/413
+classification, message-submit retained-evidence expiry with 410, and deployment
+model selection in T12. Retain 1.0.0 and /api/v1 under the pre-release policy.
+See [the approved baseline, observable diff and downstream obligations](../docs/decisions/T12_CONTRACT_COMPATIBILITY.md).
+Protected updates are scoped; no shared string-anchor restriction, migration,
+dependency, provider call or successor implementation is authorized.

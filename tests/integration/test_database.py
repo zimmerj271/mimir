@@ -4691,6 +4691,10 @@ async def test_t09_http_real_roles_renewal_profile_logout(tmp_path):
                     password=database.passwords["mimir_api"].read_text().strip(),
                 ),
                 cli_authority="127.0.0.1:8000",
+                default_model_config_id="synthetic-t12-model",
+                enabled_model_config_ids=frozenset(
+                    {"synthetic-t12-model", "synthetic-override"}
+                ),
                 browser_origin="https://browser.invalid",
             )
             transport = httpx.ASGITransport(app=app)
@@ -5882,6 +5886,10 @@ async def t11_http(t11_database):
                 password=t11_database.passwords["mimir_api"].read_text().strip(),
             ),
             cli_authority="127.0.0.1:8000",
+            default_model_config_id="synthetic-t12-model",
+            enabled_model_config_ids=frozenset(
+                {"synthetic-t12-model", "synthetic-override"}
+            ),
             browser_origin="https://browser.invalid",
         )
         transport = httpx.ASGITransport(app=app)
@@ -6717,3 +6725,526 @@ async def test_t11_http_null_text_rejected_without_domain_or_ledger_changes(
     assert rows.actor(
         "SELECT count(*) FROM runtime.operation_ledger"
     ).stdout.strip() == ("1" if method == "post" else "0")
+
+
+# T12 uses the same migrated disposable stack and real T09 authenticated owners.
+@pytest_asyncio.fixture
+async def t12_http(t11_http):
+    return t11_http
+
+
+def t12_body(text="Synthetic é e\u0301 中文 🌿\t\r\n", version=1, **extra):
+    return {
+        "content": {"format": "text/v1", "text": text},
+        "expected_conversation_version": version,
+        **extra,
+    }
+
+
+def t12_state(rows):
+    # Metadata only: no prompt, credential or personal-content evidence artifact.
+    return rows.actor("""
+        SELECT conversation_id,conversation_version,updated_at FROM archive.conversations
+            ORDER BY conversation_id;
+        SELECT count(*) FROM archive.messages;
+        SELECT count(*) FROM archive.message_revisions;
+        SELECT count(*) FROM runtime.model_runs;
+        SELECT to_jsonb(l) FROM runtime.operation_ledger l ORDER BY operation_type,idempotency_key;
+    """).stdout
+
+
+async def t12_post(h, body=None, key="synthetic-t12-key", conversation=None):
+    return await h.client.post(
+        f"conversations/{conversation or h.cases.conversation}/messages",
+        content=json.dumps(
+            t12_body() if body is None else body, ensure_ascii=True
+        ).encode("utf-8"),
+        headers={"Idempotency-Key": key, "Content-Type": "application/json"},
+    )
+
+
+@pytest.mark.asyncio
+async def test_t12_http_atomic_unicode_submission_and_durable_replay(t12_http):
+    h, rows = t12_http, t12_http.cases
+    assert rows.database.sql(
+        "SHOW server_encoding; SHOW client_encoding"
+    ).stdout.splitlines() == ["UTF8", "UTF8"]
+    response = await t12_post(h)
+    assert response.status_code == 201, response.text
+    body = response.json()
+    t11_validate("AcceptedRun", body)
+    assert body["conversation_version"] == 2
+    assert (
+        uuid.UUID(body["run_id"]).version == uuid.UUID(body["message_id"]).version == 7
+    )
+    async with rows.archive.transaction(rows.session) as unit:
+        history = await rows.service(unit).history(uuid.UUID(rows.conversation))
+        message = history.items[-1]
+        assert message.content_text == t12_body()["content"]["text"]
+        assert message.ordinal == 2 and message.role == "user"
+        assert message.revision_id.version == 7
+        assert (
+            await unit.conversations.get(uuid.UUID(rows.conversation))
+        ).active_run_id == uuid.UUID(body["run_id"])
+        run = (
+            (
+                await unit.connection.execute(
+                    text(
+                        "SELECT status,model_config_id,input_message_id FROM runtime.model_runs WHERE run_id=:run"
+                    ),
+                    {"run": uuid.UUID(body["run_id"])},
+                )
+            )
+            .mappings()
+            .one()
+        )
+        assert run == {
+            "status": "pending",
+            "model_config_id": "synthetic-t12-model",
+            "input_message_id": uuid.UUID(body["message_id"]),
+        }
+        assert (
+            await unit.connection.execute(text("SELECT count(*) FROM runtime.jobs"))
+        ).scalar_one() == 0
+    before = t12_state(rows)
+    # A separately composed application owns new pools and different model
+    # configuration. Recovery must use only the durable original acceptance.
+    restarted = create_app(
+        auth_url=h.services.auth_database.engine.url,
+        api_url=rows.archive.engine.url,
+        cli_authority="127.0.0.1:8000",
+        default_model_config_id="replacement-default",
+        enabled_model_config_ids=frozenset({"replacement-default"}),
+    )
+    async with (
+        restarted.router.lifespan_context(restarted),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=restarted),
+            base_url="http://127.0.0.1:8000/api/v1/",
+            headers=h.client.headers,
+        ) as recovered,
+    ):
+        replay = await recovered.post(
+            f"conversations/{rows.conversation}/messages",
+            json=t12_body(),
+            headers={"Idempotency-Key": "synthetic-t12-key"},
+        )
+        assert replay.status_code == 201 and replay.json() == body
+    for _ in range(2):
+        replay = await t12_post(h)
+        assert replay.status_code == 201 and replay.json() == body
+    assert t12_state(rows) == before
+    for changed in (
+        t12_body("Different"),
+        t12_body(version=2),
+        t12_body(model_config_id="other"),
+    ):
+        conflict = await t12_post(h, changed)
+        assert conflict.status_code == 409
+        assert conflict.json()["error"]["code"] == "idempotency_key_conflict"
+    assert t12_state(rows) == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "value,status",
+    [
+        ("\x00", 422),
+        ("a\x00b", 422),
+        ("\ud800", 422),
+        ("\udfff", 422),
+        ("x" * 1048577, 413),
+        ("é" * 524289, 413),
+        ("🌿" * 262145, 413),
+    ],
+    ids=[
+        "nul",
+        "embedded-nul",
+        "high-surrogate",
+        "low-surrogate",
+        "ascii-overflow",
+        "unicode-overflow",
+        "astral-overflow",
+    ],
+)
+async def test_t12_http_rejected_text_has_no_archive_or_ledger_side_effects(
+    t12_http, value, status
+):
+    h, rows = t12_http, t12_http.cases
+    before = t12_state(rows)
+    response = await t12_post(h, t12_body(value))
+    assert response.status_code == status
+    t11_validate("Error", response.json())
+    assert response.json()["error"]["code"] == (
+        "invalid_request" if status == 422 else "payload_too_large"
+    )
+    assert t12_state(rows) == before
+    # Rejected requests never reserve the key or alter the original expected version.
+    assert (await t12_post(h)).status_code == 201
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "value",
+    ["", "\t\r\n", "\x01\x1f\x7f", "e\u0301 é 中文 🌿", "x" * 1048576, "🌿" * 262144],
+    ids=["empty", "whitespace", "controls", "unicode", "ascii-limit", "astral-limit"],
+)
+async def test_t12_http_preserves_canonical_unicode_and_exact_byte_boundary(
+    t12_http, value
+):
+    h, rows = t12_http, t12_http.cases
+    response = await t12_post(h, t12_body(value))
+    assert response.status_code == 201, response.text
+    async with rows.archive.transaction(rows.session) as unit:
+        record = (
+            await unit.connection.execute(
+                text(
+                    "SELECT r.content_text,octet_length(r.content_text),r.content_hash="
+                    "sha256(convert_to(r.content_text,'UTF8')) FROM archive.message_revisions r "
+                    "WHERE message_id=:message"
+                ),
+                {"message": uuid.UUID(response.json()["message_id"])},
+            )
+        ).one()
+        assert record == (value, len(value.encode("utf-8")), True)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("mode", ["duplicate", "different-payload", "different-key"])
+async def test_t12_competing_submissions_commit_one_atomic_identity(t12_http, mode):
+    h, rows = t12_http, t12_http.cases
+    first, second = await asyncio.gather(
+        t12_post(h),
+        t12_post(
+            h,
+            t12_body("Changed") if mode == "different-payload" else None,
+            key="different-key" if mode == "different-key" else "synthetic-t12-key",
+        ),
+    )
+    if mode == "duplicate":
+        assert first.status_code == second.status_code == 201
+        assert first.json() == second.json()
+    else:
+        assert sorted([first.status_code, second.status_code]) == [201, 409]
+        conflict = next(r for r in (first, second) if r.status_code == 409)
+        assert conflict.json()["error"]["code"] == (
+            "idempotency_key_conflict"
+            if mode == "different-payload"
+            else "conversation_version_conflict"
+        )
+    assert rows.actor(
+        "SELECT count(*) FROM archive.messages; SELECT count(*) FROM archive.message_revisions; SELECT count(*) FROM runtime.model_runs; SELECT count(*) FROM runtime.operation_ledger"
+    ).stdout.splitlines() == ["2", "2", "1", "1"]
+    assert (
+        rows.actor(
+            f"SELECT conversation_version FROM archive.conversations WHERE conversation_id='{rows.conversation}'"
+        ).stdout.strip()
+        == "2"
+    )
+
+
+@pytest.mark.asyncio
+async def test_t12_active_run_stale_version_and_consecutive_user_messages(t12_http):
+    from mimir_backend.message_postgres import PostgresMessageSubmissions
+
+    h, rows = t12_http, t12_http.cases
+    accepted = await t12_post(h)
+    assert accepted.status_code == 201
+    before = t12_state(rows)
+    for version, code in (
+        (1, "conversation_version_conflict"),
+        (2, "active_run_conflict"),
+    ):
+        conflict = await t12_post(h, t12_body(version=version), key="new-request-key")
+        assert conflict.status_code == 409 and conflict.json()["error"]["code"] == code
+        assert t12_state(rows) == before
+    # Even if an uncoordinated runtime writer wins after the precheck, the SQL
+    # unique index is authoritative and its conflict rolls back the new message.
+    with patch.object(PostgresMessageSubmissions, "has_active_run", return_value=False):
+        conflict = await t12_post(h, t12_body(version=2), key="new-request-key")
+        assert conflict.status_code == 409
+        assert conflict.json()["error"]["code"] == "active_run_conflict"
+    assert t12_state(rows) == before
+    rows.owner(
+        f"UPDATE runtime.model_runs SET cancellation_requested=true WHERE run_id='{accepted.json()['run_id']}'"
+    )
+    assert (await t12_post(h, t12_body(version=2), key="new-request-key")).json()[
+        "error"
+    ]["code"] == "active_run_conflict"
+    rows.owner(rows.finish_sql("failed", run=accepted.json()["run_id"]))
+    again = await t12_post(h, t12_body(version=2), key="new-request-key")
+    assert again.status_code == 201 and again.json()["conversation_version"] == 3
+    assert rows.actor(
+        "SELECT role,ordinal FROM archive.messages ORDER BY ordinal"
+    ).stdout.splitlines() == ["user|1", "user|2", "user|3"]
+
+
+@pytest.mark.asyncio
+async def test_t12_owner_isolation_path_fingerprint_and_established_fences(t12_http):
+    h, rows = t12_http, t12_http.cases
+    accepted = await t12_post(h)
+    assert accepted.status_code == 201
+    target = f"conversations/{rows.conversation}/messages"
+    foreign = await h.foreign.post(
+        target, json=t12_body(), headers={"Idempotency-Key": "synthetic-t12-key"}
+    )
+    assert foreign.status_code == 404
+    assert (await t12_post(h, conversation=uuid.uuid7())).status_code == 404
+    other = (
+        await h.client.post(
+            "conversations", json={}, headers={"Idempotency-Key": "other-conversation"}
+        )
+    ).json()
+    conflict = await t12_post(h, conversation=other["conversation_id"])
+    assert (
+        conflict.status_code == 409
+        and conflict.json()["error"]["code"] == "idempotency_key_conflict"
+    )
+    foreign_conversation = (
+        await h.foreign.post(
+            "conversations", json={}, headers={"Idempotency-Key": "other-conversation"}
+        )
+    ).json()
+    independent = await h.foreign.post(
+        f"conversations/{foreign_conversation['conversation_id']}/messages",
+        json=t12_body(),
+        headers={"Idempotency-Key": "synthetic-t12-key"},
+    )
+    assert (
+        independent.status_code == 201
+        and independent.json()["run_id"] != accepted.json()["run_id"]
+    )
+    child = await rows.branch()
+    rows.fence(rows.conversation)
+    before = t12_state(rows)
+    for conversation in (rows.conversation, child.conversation_id):
+        assert (await t12_post(h, conversation=conversation)).status_code == 404
+    assert t12_state(rows) == before
+    assert (
+        rows.database.sql(
+            "SELECT run_id FROM runtime.model_runs; SELECT run_id FROM runtime.operation_ledger",
+            "mimir_api",
+        ).stdout.strip()
+        == ""
+    )
+    assert (
+        rows.database.sql(
+            "SET row_security=off; SELECT run_id FROM runtime.operation_ledger",
+            "mimir_api",
+            check=False,
+        ).returncode
+        != 0
+    )
+
+
+@pytest.mark.asyncio
+async def test_t12_branch_append_uses_dense_local_and_visible_ordinals(t12_http):
+    h, rows = t12_http, t12_http.cases
+    child = await rows.branch()
+    response = await t12_post(h, conversation=child.conversation_id)
+    assert response.status_code == 201
+    async with rows.archive.transaction(rows.session) as unit:
+        history = await rows.service(unit).history(child.conversation_id)
+        assert [m.ordinal for m in history.items] == [1, 2]
+        assert history.items[0].revision_id == uuid.UUID(rows.revision)
+        assert history.items[1].message_id == uuid.UUID(response.json()["message_id"])
+    assert (
+        rows.actor(
+            f"SELECT ordinal FROM archive.messages WHERE conversation_id='{child.conversation_id}'"
+        ).stdout.strip()
+        == "1"
+    )
+    assert (
+        rows.actor(
+            f"SELECT conversation_version FROM archive.conversations WHERE conversation_id='{rows.conversation}'"
+        ).stdout.strip()
+        == "1"
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "table,deferred",
+    [
+        ("archive.message_revisions", False),
+        ("runtime.model_runs", False),
+        ("runtime.operation_ledger", False),
+        ("runtime.operation_ledger", True),
+    ],
+)
+async def test_t12_real_insert_and_commit_failures_rollback_every_artifact(
+    t12_http, table, deferred
+):
+    h, rows = t12_http, t12_http.cases
+    before = t12_state(rows)
+    function = "runtime.t12_reject_" + uuid.uuid4().hex
+    trigger = "t12_reject_insert"
+    rows.database.sql(f"""
+        CREATE FUNCTION {function}() RETURNS trigger LANGUAGE plpgsql AS $body$
+        BEGIN IF NEW.user_id='{rows.user}' THEN RAISE EXCEPTION 'synthetic T12 rollback' USING ERRCODE='23514'; END IF; RETURN NEW; END $body$;
+        CREATE {"CONSTRAINT" if deferred else ""} TRIGGER {trigger}
+        {"AFTER" if deferred else "BEFORE"} INSERT ON {table}
+        {"DEFERRABLE INITIALLY DEFERRED" if deferred else ""}
+        FOR EACH ROW EXECUTE FUNCTION {function}();
+    """)
+    try:
+        response = await t12_post(h)
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "dependency_unavailable"
+        assert t12_state(rows) == before
+    finally:
+        rows.database.sql(
+            f"DROP TRIGGER {trigger} ON {table}; DROP FUNCTION {function}()"
+        )
+    assert (await t12_post(h)).status_code == 201
+
+
+@pytest.mark.asyncio
+async def test_t12_expiry_boundary_tombstone_unresolved_evidence_and_fingerprint_conflict(
+    t12_http,
+):
+    from mimir_backend.message_postgres import PostgresMessageSubmissions
+
+    h, rows = t12_http, t12_http.cases
+    accepted = await t12_post(h)
+    assert accepted.status_code == 201
+    expiry = datetime.fromisoformat(
+        rows.actor(
+            "SELECT retained_until FROM runtime.operation_ledger WHERE operation_type='message_submit'"
+        ).stdout.strip()
+    )
+    before = t12_state(rows)
+    for instant in (
+        expiry - timedelta(microseconds=1),
+        expiry,
+        expiry + timedelta(days=15),
+        expiry + timedelta(days=31),
+    ):
+
+        def repository(sql, clock, instant=instant):
+            return PostgresMessageSubmissions(sql, FixedArchiveClock(instant))
+
+        with patch(
+            "mimir_backend.message_http.PostgresMessageSubmissions",
+            side_effect=repository,
+        ):
+            response = await t12_post(h)
+            assert response.status_code == (201 if instant < expiry else 410)
+            if instant < expiry:
+                assert response.json() == accepted.json()
+            else:
+                assert response.json()["error"]["code"] == "operation_expired"
+            changed = await t12_post(h, t12_body("Changed"))
+            assert (
+                changed.status_code == 409
+                and changed.json()["error"]["code"] == "idempotency_key_conflict"
+            )
+        assert t12_state(rows) == before
+
+
+@pytest.mark.asyncio
+async def test_t12_model_selection_rejection_override_and_replay_after_config_change(
+    t12_http,
+):
+    from mimir_backend.message_submit import (
+        ConfiguredSubmissionModels,
+        InvalidSubmissionModel,
+    )
+
+    h, rows = t12_http, t12_http.cases
+    before = t12_state(rows)
+    for model in ("unknown", "disabled", "", "bad\x00id", "\ud800", None):
+        response = await t12_post(h, t12_body(model_config_id=model))
+        assert response.status_code == 422
+        assert response.json()["error"]["code"] == "invalid_request"
+        assert t12_state(rows) == before
+    body = t12_body(model_config_id="synthetic-override")
+    accepted = await t12_post(h, body)
+    assert accepted.status_code == 201
+    assert (
+        rows.actor("SELECT model_config_id FROM runtime.model_runs").stdout.strip()
+        == "synthetic-override"
+    )
+    before = t12_state(rows)
+    with patch.object(
+        ConfiguredSubmissionModels, "resolve", side_effect=InvalidSubmissionModel
+    ):
+        replay = await t12_post(h, body)
+        assert replay.status_code == 201 and replay.json() == accepted.json()
+    assert t12_state(rows) == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("account_state", ["disabled", "fenced"])
+async def test_t12_inactive_or_fenced_account_cannot_submit_or_replay(
+    t12_http, account_state
+):
+    h, rows = t12_http, t12_http.cases
+    assert (await t12_post(h)).status_code == 201
+    if account_state == "disabled":
+        rows.database.sql(
+            f"UPDATE archive.users SET status='disabled' WHERE user_id='{rows.user}'"
+        )
+    else:
+        rows.account_fence("fenced")
+    before = t12_state(rows)
+    assert (await t12_post(h)).status_code == 401
+    assert t12_state(rows) == before
+
+
+@pytest.mark.asyncio
+async def test_t12_browser_mutations_require_csrf_and_origin_without_side_effects(
+    t12_http,
+):
+    h, rows = t12_http, t12_http.cases
+    login = await h.web.post(
+        "auth/login",
+        json={
+            "username": h.services.username,
+            "password": h.services.password,
+            "client_type": "web",
+        },
+        headers={"Origin": "https://browser.invalid", "X-Mimir-CSRF": "1"},
+    )
+    assert login.status_code == 201
+    path = f"conversations/{rows.conversation}/messages"
+    before = t12_state(rows)
+    for headers in (
+        {},
+        {"Origin": "https://foreign.invalid", "X-Mimir-CSRF": "1"},
+        {"Origin": "https://browser.invalid"},
+    ):
+        response = await h.web.post(
+            path,
+            json=t12_body(),
+            headers={"Idempotency-Key": "synthetic-t12-key", **headers},
+        )
+        assert response.status_code == 403
+        assert t12_state(rows) == before
+    response = await h.web.post(
+        path,
+        json=t12_body(),
+        headers={
+            "Origin": "https://browser.invalid",
+            "X-Mimir-CSRF": "1",
+            "Idempotency-Key": "synthetic-t12-key",
+        },
+    )
+    assert response.status_code == 201
+
+
+@pytest.mark.asyncio
+async def test_t12_distinct_conversations_accept_concurrently(t12_http):
+    h = t12_http
+    other = await h.client.post(
+        "conversations", json={}, headers={"Idempotency-Key": "another-conversation"}
+    )
+    assert other.status_code == 201
+    responses = await asyncio.gather(
+        t12_post(h),
+        t12_post(
+            h, conversation=other.json()["conversation_id"], key="another-message-key"
+        ),
+    )
+    assert all(r.status_code == 201 for r in responses)
+    assert responses[0].json()["run_id"] != responses[1].json()["run_id"]

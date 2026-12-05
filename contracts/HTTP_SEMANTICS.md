@@ -57,6 +57,46 @@ POST replay after the accepted identity's 30-day retention expires. Leave ledger
 evidence intact and create no replacement. Conflicting fingerprint reuse remains
 409 `idempotency_key_conflict`.
 
+## T12 — Owner-approved canonical text and expired submissions
+
+The owner explicitly approved these development-baseline corrections on
+2026-12-05, retaining contract 1.0.0 and /api/v1 under the pre-release
+compatibility policy. See [the compatibility record](../docs/decisions/T12_CONTRACT_COMPATIBILITY.md).
+
+Canonical text/v1 contains Unicode scalar values excluding U+0000 and is strictly
+representable as UTF-8. Unicode remains supported; preserve the original decoded
+character sequence exactly, including combining characters, non-ASCII text and
+whitespace. Do not normalize, replace characters or truncate. The existing maximum
+is 1,048,576 encoded UTF-8 bytes. Reject NUL and invalid scalar values (including
+unpaired surrogates) as 422 invalid_request before persistence. Valid scalar text
+over the encoded-byte limit returns 413 payload_too_large. Neither rejection may
+leave a canonical message, revision, run, accepted ledger entry or conversation
+version/timestamp mutation. Use the existing PostgreSQL text storage with UTF8
+database encoding; no migration is required for input rejection. These rules also
+govern future assistant content and standalone inference; T12 implements submission
+only. Do not change shared string anchors or unrelated field constraints.
+
+Message submission resolves retained operation evidence under the authenticated
+owner and current conversation visibility/deletion fences before stale-version
+checks. Matching evidence within retention replays the original run/message/version
+identities. Matching expired evidence, including retained tombstones, returns
+410 operation_expired. A conflicting fingerprint remains 409 idempotency_key_conflict,
+including after expiry while evidence remains. Preserve evidence and retention
+timestamps; do not create replacement work or restart retention. Unresolved evidence
+retention remains unchanged. Once all evidence is purged there is no indefinite
+idempotency guarantee. Unknown lookup remains no proof that an operation was never
+accepted; never automatically replay after ambiguous acknowledgment. T23 owns public
+operation lookup/cleanup; T12 returns the existing AcceptedRun shape and uses the
+owner/message_submit/Idempotency-Key identity for later recovery.
+
+For new submissions, deployment supplies the default and enabled model IDs.
+Omitted model_config_id selects the default. An explicit unknown, disabled or
+invalid ID returns 422 invalid_request without acceptance; explicit null remains
+invalid. Invalid deployment configuration fails at startup. Resolve retained
+acceptance before model selection, so later configuration changes cannot replace
+accepted work. T13 retains provider registry/capabilities; T12 invokes no provider
+and adds no /models endpoint.
+
 ## S01-AUTH — Owner-approved authentication resolution
 
 One canonical T08 opaque session model supports two exclusive credential

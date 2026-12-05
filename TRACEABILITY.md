@@ -13,6 +13,25 @@ Mandatory matrix columns: `requirement ID | normative source | implementation ow
 
 Examples to seed the matrix (not test-pass claims): auth/session renewal → T24/CLI-04; conversation reassignment → T25/CLI-05; idempotent creation → T26/CLI-05; accepted-op recovery → T23/CLI-07; SSE/status/cancel reconciliation → T27/CLI-14/CLI-15; account deletion fences → T35; restore safety → T37; cross-tenant memory isolation → T31/T34.
 
+## T12 scoped atomic submission verification
+
+Owner-approved clarifications and compatibility disposition are recorded in
+[T12 compatibility](docs/decisions/T12_CONTRACT_COMPATIBILITY.md) and FINAL_V1.
+Acceptance IDs: API-SUBMIT-01, API-TEXT-01, DB-02, DB-05, DB-06 and API-01.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| API-SUBMIT-01; DB-05; DB-06 | docs/acceptance/REQUIREMENTS.md; backend/ACCEPTANCE_TESTS.md | T12 | backend/tests/test_message_submit.py; tests/integration/test_database.py | unit/real HTTP/PostgreSQL | Candidate; literal results in T12 PR | Submitted SHA in PR | One transaction for message/revision/pending run/version/ledger; same-key and CAS races; active-run conflicts; durable replay before version/model checks; expiry boundary/tombstone/unresolved evidence preserved; failed insert/deferred commit rolls back all artifacts |
+| `API-TEXT-01` | docs/acceptance/REQUIREMENTS.md | T12; future producers T16/T21/T22 | backend/tests/test_canonical_text.py; backend/tests/test_message_submit.py; tests/contracts/test_t12.py; tests/integration/test_database.py | deterministic unit/contract/real UTF8 PostgreSQL | Candidate; literal results in T12 PR | Submitted SHA in PR | Non-ASCII, combining sequences, controls/whitespace and exact byte/hash preservation; NUL/unpaired surrogate 422, ASCII/multibyte overflow 413 without side effects; no shared string-anchor restriction |
+| DB-02; API-01 | backend/ACCEPTANCE_TESTS.md | T12 supporting submission boundary | backend/tests/test_message_submit.py; tests/integration/test_database.py | unit/real HTTP/PostgreSQL | Candidate; literal results in T12 PR | Submitted SHA in PR | Authenticated owner, 404 foreign/missing/fenced/inherited resources, inactive/account-fence 401, browser origin/CSRF, RLS missing scope/off failure, closed schemas, redacted typed failures |
+
+No migrations, dependencies, inference execution, assistant finalization, SSE,
+standalone runtime or public operation-lookup/cleanup are implemented by T12.
+Established fences are enforced; future fence-writer linearization/deletion/restore
+remain T35/T36/T37. T13 retains provider registry/capabilities; T20/T28 retain full
+generated-schema/consumer conformance. Candidate checks do not grant review/merge
+acceptance, native macOS evidence or release approval. No successor task is started.
+
 ## T11 scoped REST and atomic creation verification
 
 Acceptance IDs: API-CREATE-01, API-01, DB-01, DB-02, DB-04, DB-06,

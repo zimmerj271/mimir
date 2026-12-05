@@ -14,6 +14,7 @@ from mimir_backend.archive_operations import (
     PostgresOperations,
 )
 from mimir_backend.auth import Clock
+from mimir_backend.canonical_text import TextContent
 from mimir_backend.conversation_postgres import ArchiveDatabase, ArchiveRepositories
 from mimir_backend.conversations import (
     ArchiveModel,
@@ -64,11 +65,6 @@ class ProjectResponse(ArchiveModel):
     created_at: datetime
 
 
-class MessageContent(ArchiveModel):
-    format: Literal["text/v1"] = "text/v1"
-    text: str = Field(repr=False, max_length=1_048_576)
-
-
 class MessageResponse(ArchiveModel):
     message_id: UUID
     revision_id: UUID
@@ -76,7 +72,7 @@ class MessageResponse(ArchiveModel):
     role: Literal["user", "assistant", "system", "tool"]
     status: Literal["completed"] = "completed"
     ordinal: int
-    content: MessageContent
+    content: TextContent
     created_at: datetime
 
 
@@ -161,7 +157,7 @@ class ArchiveHTTP:
     def message(value: VisibleMessage) -> MessageResponse:
         return MessageResponse(
             **value.model_dump(exclude={"content_text"}),
-            content=MessageContent(text=value.content_text),
+            content=TextContent(format="text/v1", text=value.content_text),
         )
 
     @staticmethod

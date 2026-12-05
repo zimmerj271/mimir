@@ -954,6 +954,12 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AcceptedRun'
+        '410':
+          description: Matching retained operation evidence has expired; preserve evidence and create no replacement.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '400':
           description: Typed error; see error catalog
           content:
@@ -1671,6 +1677,8 @@ components:
           const: text/v1
         text:
           allOf: [*id006]
+          pattern: '^[^\u0000\uD800-\uDFFF]*$'
+          description: Unicode scalar text excluding U+0000, strictly UTF-8 encodable. Preserve decoded characters exactly, without normalization or truncation. Invalid scalars/NUL return 422; encoded byte overflow returns 413.
           x-max-utf8-bytes: 1048576
       required:
       - format
@@ -2025,7 +2033,8 @@ components:
           type: string
           minLength: 1
           maxLength: 1048576
-          description: UTF-8 max 1,048,576 bytes; server must enforce encoded length.
+          pattern: '^[^\u0000\uD800-\uDFFF]*$'
+          description: Unicode scalar text excluding U+0000, strictly UTF-8 encodable, max 1,048,576 encoded bytes. Preserve decoded characters exactly. Invalid scalars/NUL return 422; encoded byte overflow returns 413.
           x-max-utf8-bytes: 1048576
         model_config_id: *id006
       required:
