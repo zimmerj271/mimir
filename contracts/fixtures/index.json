@@ -9,6 +9,14 @@
       "schema": "#/components/schemas/BranchCreate"
     },
     {
+      "path": "branch-explicit-title.json",
+      "schema": "#/components/schemas/BranchCreate"
+    },
+    {
+      "path": "branch-null-title.json",
+      "schema": "#/components/schemas/BranchCreate"
+    },
+    {
       "path": "branch-replace.json",
       "schema": "#/components/schemas/BranchCreate"
     },
@@ -19,6 +27,10 @@
     {
       "path": "canonical-message.json",
       "schema": "#/components/schemas/Message"
+    },
+    {
+      "path": "conversation-create-omitted.json",
+      "schema": "#/components/schemas/ConversationCreate"
     },
     {
       "path": "conversation-create.json",
@@ -75,6 +87,10 @@
     {
       "path": "operation-known.json",
       "schema": "#/components/schemas/Operation"
+    },
+    {
+      "path": "project-create-text-controls.json",
+      "schema": "#/components/schemas/ProjectCreate"
     },
     {
       "path": "project-create.json",

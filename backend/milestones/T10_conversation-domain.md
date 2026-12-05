@@ -1,5 +1,13 @@
 # T10 — Conversation/project services and repositories
 
+Owner-approved T11 follow-up: title omission/null resolution now belongs in this
+domain service under the existing transaction/parent lock. New conversations use
+`New conversation` when omitted and reject explicit null. Branches copy their
+immediate parent's title once for omitted/null title; explicit titles and metadata
+updates require 1–200 characters. Replay is resolved before recomputing inherited
+titles. T11 owns these narrow service changes and their tests; T10's migration,
+visibility, ownership and snapshot boundaries remain unchanged.
+
 **Milestone:** M2  
 **Branch:** `feature/t10-conversation-domain` (from updated `main`)  
 **Dependencies:** T05, T06  

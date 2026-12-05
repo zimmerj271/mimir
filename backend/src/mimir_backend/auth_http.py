@@ -14,6 +14,9 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import URL
 
+from mimir_backend.archive_cursors import ArchiveCursors, InvalidCursor
+from mimir_backend.archive_http import ArchiveHTTP, InvalidArchiveRequest
+from mimir_backend.archive_operations import IdempotencyConflict, OperationExpired
 from mimir_backend.auth import (
     AuthenticationRejected,
     AuthService,
@@ -26,6 +29,13 @@ from mimir_backend.auth import (
     SystemClock,
 )
 from mimir_backend.auth_postgres import AuthDatabase, PostgresAuthRepository
+from mimir_backend.conversation_postgres import ArchiveDatabase
+from mimir_backend.conversations import (
+    ArchiveNotFound,
+    ArchiveStorageError,
+    ConversationVersionConflict,
+    InvalidBranchPoint,
+)
 from mimir_backend.profile import PostgresProfiles, Profiles, User, UserPatch
 from mimir_backend.session_guard import (
     COOKIE,
@@ -230,6 +240,14 @@ ERROR_RESPONSES: dict[type[Exception], tuple[int, str]] = {
     AuthStorageError: (503, "dependency_unavailable"),
     InvalidRequest: (422, "invalid_request"),
     RequestValidationError: (422, "invalid_request"),
+    InvalidArchiveRequest: (422, "invalid_request"),
+    InvalidCursor: (422, "invalid_request"),
+    InvalidBranchPoint: (422, "invalid_request"),
+    ArchiveNotFound: (404, "not_found"),
+    ArchiveStorageError: (503, "dependency_unavailable"),
+    ConversationVersionConflict: (409, "conversation_version_conflict"),
+    IdempotencyConflict: (409, "idempotency_key_conflict"),
+    OperationExpired: (410, "operation_expired"),
 }
 
 
@@ -239,6 +257,7 @@ def create_app(
     api_url: URL,
     cli_authority: str,
     browser_origin: str | None = None,
+    cursor_key: bytes | None = None,
 ) -> FastAPI:
     """Compose the ASGI application using deployment-supplied role credentials."""
     if auth_url.username != "mimir_auth":
@@ -246,6 +265,8 @@ def create_app(
     auth_db = AuthDatabase(auth_url)
     profiles = PostgresProfiles(api_url)
     clock = SystemClock()
+    archive = ArchiveDatabase(api_url, clock)
+    cursors = ArchiveCursors(cursor_key)
     auth = AuthService(
         PostgresAuthRepository(auth_db), PasswordService(), SessionTokens(), clock
     )
@@ -256,6 +277,7 @@ def create_app(
         try:
             yield
         finally:
+            await archive.close()
             await profiles.engine.dispose()
             await auth_db.close()
 
@@ -267,4 +289,5 @@ def create_app(
         redirect_slashes=False,
     )
     AuthHTTP(auth, profiles, clock, guard).install(app)
+    ArchiveHTTP(archive, clock, guard, cursors, JSONRequestRoute).install(app)
     return app

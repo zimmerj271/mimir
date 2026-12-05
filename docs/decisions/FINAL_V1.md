@@ -73,7 +73,77 @@ run/ingestion cancellation and physical cleanup; T37 retains journal/restore rep
 No production fence mutation privilege, deletion endpoint, new public status,
 persisted active-run reference or restoration guarantee is added by T10.
 
+## Owner-approved T11 idempotency and title resolution
+
+The owner explicitly authorized forward-only V009 in T11 to extend the existing
+`runtime.operation_ledger` with `project_create` and its project identity. Creation
+and acceptance commit atomically; identical concurrent requests resolve one
+identity and fingerprint conflicts return 409 `idempotency_key_conflict`.
+Preserve owner scope, FORCE RLS, acceptance integrity, immutable evidence and the
+existing 30-day retention/30-day tombstone/unresolved-evidence policies. No separate
+ledger or unrelated privilege expansion is authorized. Preserve V001–V008.
+
+Conversation creation with omitted title uses `New conversation`; explicit null
+is invalid. Explicit conversation create/update/branch titles have 1–200
+characters. For either branch mode, omitted/null title copies the immediate
+parent's current title once, under the same ownership/version/parent-lock
+transaction as branch creation. Later independent renames do not propagate;
+duplicate titles are permitted, with no generated suffix or model-based naming.
+Resolve titles in the domain service. Accepted branch replay resolves the original
+branch before parent version checks or inherited-title resolution.
+
+T11 owns the migration, domain changes, HTTP resources and unit/real PostgreSQL
+tests for rollback, concurrency, replay, isolation and title behavior. The owner
+authorized corresponding decision/task/migration documentation and shared title
+schema/fixture/manifest updates. Public operation recovery currently has no
+`project_create` operation or project identity: that contract discrepancy must be
+resolved before T23 implementation, without adding its endpoint in T11.
+
+The owner additionally approved existing 410 `operation_expired` for project,
+conversation and branch create POST replays after retained identity expires.
+Preserve evidence and never create a replacement. Add the matching OpenAPI
+response entries; fingerprint mismatch remains 409 `idempotency_key_conflict`.
+
+## T11-R1 independent-review correction: permitted archive text
+
+The owner requested correction of the T11 PR's independent-review findings.
+Reject U+0000 in project create/patch name/description and conversation
+create/patch/explicit branch titles as 422 `invalid_request` before archive
+persistence or operation acceptance. PostgreSQL text cannot represent that code
+point. Do not silently remove, replace or encode it into different stored text.
+Preserve other valid Unicode/control characters, existing omission/null and
+UTF-8/length rules, and genuine typed 503 database failures. Canonical request
+patterns, agreement fixtures and real HTTP/PostgreSQL regressions record the
+correction. No migration or unrelated message/auth/run text policy changes.
+
+## Owner-approved T11-R2 compatibility disposition and release governance
+
+On 2026-12-05 the owner acknowledged R2 as valid against the frozen S01 baseline
+and explicitly approved an initial-development-baseline compatibility exception:
+retain contract `1.0.0` and `/api/v1` for the explicit branch-title bounds,
+applicable creation-replay 410 responses and T11-R1 U+0000/422 correction. No API
+major change or legacy compatibility layer is introduced. The
+[compatibility record](T11_CONTRACT_COMPATIBILITY.md) identifies the approved
+commit/manifest, actual request/response diff, affected implementation owners and
+released-consumer audit.
+
+An initial development contract freeze is distinct from first public release
+acceptance. Before that release, an explicitly owner-authorized correction,
+including an incompatible one, may retain `1.0.0` only with explicit behavior and
+compatibility approval, a baseline diff, producer/consumer/fixture/downstream
+reconciliation, consistent canonical artifacts/checksums, released-consumer
+dependency verification, independent review, required validation and affirmative
+human merge approval. Escalate an independently released consumer that requires
+the superseded baseline. Identify development baselines by approved Git commit
+and contract manifest. No agent may infer change authorization from this policy.
+
+Strict semantic versioning and API migration requirements apply following the
+first explicitly accepted public release of Mimir v1. Existing security,
+conformance, acceptance and review gates remain unchanged; this decision grants
+neither implementation acceptance nor merge/release authorization.
+
 ## API and execution
+
 - Backend-owned versioned OpenAPI 3.1, SSE schema, error catalog, fixtures, checksum, `/api/v1`, semver independently of app; `/api/v1/meta` compatible public discovery. Contract-first S01; no absent public details invented by implementation agents. snake_case JSON, UUIDv7 persistent new IDs, UTC RFC3339, typed errors, exact omission/null rules. Canonical `text/v1` message content **max 1 MiB UTF-8 for user AND assistant**; max generation tokens configured per model; no silent truncation. Projects/conversations page 50 max 200; messages page 100 max 500.
 - Username/password login, Argon2id server verifier; opaque random 256-bit bearer session, server SHA-256 token hash; sliding idle 30d, absolute 90d, **no auth refresh endpoint**. Persistent Linux/macOS OS keyring by default; protected-file fallback opt-in 0700/0600, reject unsafe perms/symlinks; logout locally removes secret regardless of remote revocation outcome.
 - Explicit conversation > explicit project > sticky conversation > sticky project > standalone; mismatched explicit project/conversation rejected. Standalone durable run, no canonical archive or memory ingestion, completed result retained 7d. Project-only creates a conversation. Client sticky state account/backend scoped, generation CAS and short locks; TUI navigation does not silently change one-shot selection. Model override affects invocation/TUI session only.
