@@ -169,6 +169,10 @@ class ArchiveHTTP:
         values = body.model_dump(exclude_unset=True)
         for value in values.values():
             if isinstance(value, str):
+                # PostgreSQL text cannot represent U+0000. Reject caller input
+                # before a transaction, retaining 503 for real storage failures.
+                if "\x00" in value:
+                    raise InvalidArchiveRequest
                 try:
                     if len(value.encode("utf-8")) > 1_048_576:
                         raise InvalidArchiveRequest

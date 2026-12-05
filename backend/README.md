@@ -23,6 +23,10 @@ The domain service resolves omitted conversation titles to `New conversation`
 and omitted/null branch titles to the locked immediate parent's current title.
 Explicit create/update/branch titles have 1–200 characters; subsequent titles are
 independent. Internal project instructions are not serialized into public Project.
+Project create/patch names/descriptions and conversation create/patch/branch
+titles reject U+0000 as 422 before archive persistence or ledger acceptance.
+Other valid Unicode and controls keep their exact content under existing limits;
+real storage failures remain 503. This corrects independent review finding R1.
 Only detail includes nullable `active_run_id`; its metadata/run eligibility shares
 T10's authoritative read snapshot. Dependency failures remain typed 503 errors.
 

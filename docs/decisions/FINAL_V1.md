@@ -104,6 +104,44 @@ conversation and branch create POST replays after retained identity expires.
 Preserve evidence and never create a replacement. Add the matching OpenAPI
 response entries; fingerprint mismatch remains 409 `idempotency_key_conflict`.
 
+## T11-R1 independent-review correction: permitted archive text
+
+The owner requested correction of the T11 PR's independent-review findings.
+Reject U+0000 in project create/patch name/description and conversation
+create/patch/explicit branch titles as 422 `invalid_request` before archive
+persistence or operation acceptance. PostgreSQL text cannot represent that code
+point. Do not silently remove, replace or encode it into different stored text.
+Preserve other valid Unicode/control characters, existing omission/null and
+UTF-8/length rules, and genuine typed 503 database failures. Canonical request
+patterns, agreement fixtures and real HTTP/PostgreSQL regressions record the
+correction. No migration or unrelated message/auth/run text policy changes.
+
+## Owner-approved T11-R2 compatibility disposition and release governance
+
+On 2026-12-05 the owner acknowledged R2 as valid against the frozen S01 baseline
+and explicitly approved an initial-development-baseline compatibility exception:
+retain contract `1.0.0` and `/api/v1` for the explicit branch-title bounds,
+applicable creation-replay 410 responses and T11-R1 U+0000/422 correction. No API
+major change or legacy compatibility layer is introduced. The
+[compatibility record](T11_CONTRACT_COMPATIBILITY.md) identifies the approved
+commit/manifest, actual request/response diff, affected implementation owners and
+released-consumer audit.
+
+An initial development contract freeze is distinct from first public release
+acceptance. Before that release, an explicitly owner-authorized correction,
+including an incompatible one, may retain `1.0.0` only with explicit behavior and
+compatibility approval, a baseline diff, producer/consumer/fixture/downstream
+reconciliation, consistent canonical artifacts/checksums, released-consumer
+dependency verification, independent review, required validation and affirmative
+human merge approval. Escalate an independently released consumer that requires
+the superseded baseline. Identify development baselines by approved Git commit
+and contract manifest. No agent may infer change authorization from this policy.
+
+Strict semantic versioning and API migration requirements apply following the
+first explicitly accepted public release of Mimir v1. Existing security,
+conformance, acceptance and review gates remain unchanged; this decision grants
+neither implementation acceptance nor merge/release authorization.
+
 ## API and execution
 
 - Backend-owned versioned OpenAPI 3.1, SSE schema, error catalog, fixtures, checksum, `/api/v1`, semver independently of app; `/api/v1/meta` compatible public discovery. Contract-first S01; no absent public details invented by implementation agents. snake_case JSON, UUIDv7 persistent new IDs, UTC RFC3339, typed errors, exact omission/null rules. Canonical `text/v1` message content **max 1 MiB UTF-8 for user AND assistant**; max generation tokens configured per model; no silent truncation. Projects/conversations page 50 max 200; messages page 100 max 500.

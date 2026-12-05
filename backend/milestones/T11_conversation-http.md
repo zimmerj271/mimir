@@ -35,6 +35,22 @@ for project/conversation/branch create POST replays after retained identity expi
 with matching shared OpenAPI responses, preserved evidence and no replacement.
 Contract checks, owner-scoped CRUD/history, stable pagination and 404 isolation. Add pertinent failure, auth, boundary and concurrency tests. Prefer deterministic unit tests where possible and real-service integration tests when persistence/provider guarantees are involved.
 
+T11-R1 review correction: reject U+0000 in project create/patch name/description
+and conversation create/patch/branch title as canonical 422 before persistence.
+Record the scoped permitted-text contract and test every text path against a real
+healthy PostgreSQL instance, with no domain/ledger changes on rejection and exact
+Unicode/control-text acceptance afterward. Preserve genuine 503 storage errors.
+
+T11-R2 owner decision, 2026-12-05: retain contract 1.0.0 and /api/v1 with no legacy
+layer for the approved branch-title bounds, creation-replay 410 responses and
+U+0000/422 correction. This is an explicit initial-development-baseline exception,
+not a claim of backward compatibility or merge approval. Record the prior
+approved commit/manifest, compatibility diff, producer/consumer/fixture/downstream
+reconciliation and released-consumer audit in
+[the decision record](../../docs/decisions/T11_CONTRACT_COMPATIBILITY.md).
+Keep all review, validation, security and acceptance gates. Strict semantic
+versioning/API migration requirements follow first approved public release.
+
 ## Required engineering review
 - Read `AGENTS.md`, `CODING_STANDARDS.md`, `ARCHITECTURE.md` and relevant domain documents before coding.
 - Favor cohesive OOP services/models/adapters, composition and dependency injection. Do not introduce speculative frameworks or standalone business-logic functions.

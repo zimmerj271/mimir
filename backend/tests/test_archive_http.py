@@ -379,3 +379,89 @@ def test_approved_title_contract_positive_negative_and_expiry_responses():
             "application/json"
         ]["schema"]
         assert schema["$ref"].endswith("/ErrorResponse")
+
+
+ARCHIVE_TEXT_PATHS = [
+    ("post", "projects", "name", None),
+    ("post", "projects", "description", None),
+    ("patch", "project", "name", None),
+    ("patch", "project", "description", None),
+    ("post", "conversations", "title", None),
+    ("patch", "conversation", "title", None),
+    ("post", "branch", "title", "after_revision"),
+    ("post", "branch", "title", "replace_message"),
+]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("method,resource,field,mode", ARCHIVE_TEXT_PATHS)
+async def test_null_character_rejected_before_archive_transaction(
+    method, resource, field, mode
+):
+    from unittest.mock import patch
+
+    h = ReadHarness()
+    body = {"name": "Synthetic"} if resource == "projects" else {}
+    if resource in ("conversation", "branch"):
+        body["expected_conversation_version"] = 1
+    if resource == "branch":
+        body.update(mode=mode, source_revision_id=str(uuid7()))
+    body[field] = "invalid\x00synthetic"
+    path = {
+        "project": f"projects/{h.project.project_id}",
+        "conversation": f"conversations/{h.detail.conversation_id}",
+        "branch": f"conversations/{h.detail.conversation_id}/branches",
+    }.get(resource, resource)
+    async with h.client() as client:
+        with patch.object(h, "transaction") as transaction:
+            response = await getattr(client, method)(
+                path,
+                json=body,
+                headers={"Idempotency-Key": "null-text-boundary"},
+            )
+            transaction.assert_not_called()
+        assert response.status_code == 422
+        validate("Error", response.json())
+        assert response.json()["error"]["code"] == "invalid_request"
+        assert response.json()["error"]["details"] == {}
+        assert "synthetic" not in response.text
+
+
+@pytest.mark.parametrize(
+    "schema,field,body",
+    [
+        ("ProjectCreate", "name", {"name": "Synthetic"}),
+        ("ProjectCreate", "description", {"name": "Synthetic"}),
+        ("ProjectPatch", "name", {}),
+        ("ProjectPatch", "description", {}),
+        ("ConversationCreate", "title", {}),
+        ("ConversationPatch", "title", {"expected_conversation_version": 1}),
+        (
+            "BranchAfterRevision",
+            "title",
+            {
+                "mode": "after_revision",
+                "source_revision_id": "0199a1b2-c3d4-7e8f-9123-123456789abc",
+                "expected_conversation_version": 1,
+            },
+        ),
+        (
+            "BranchReplaceMessage",
+            "title",
+            {
+                "mode": "replace_message",
+                "source_revision_id": "0199a1b2-c3d4-7e8f-9123-123456789abc",
+                "expected_conversation_version": 1,
+            },
+        ),
+    ],
+)
+def test_archive_text_contract_rejects_only_null_character(schema, field, body):
+    for bad in ("\x00Valid", "Valid\x00text", "Valid\x00", "Valid\x00\n"):
+        with pytest.raises(jsonschema.ValidationError):
+            validate(schema, {**body, field: bad})
+    for good in ("Valid\n\r\té🌿", "Valid\x01\x1f\x7f", r"Literal\u0000"):
+        validate(schema, {**body, field: good})
+    validate(schema, body)
+    if field == "description" or schema.startswith("Branch"):
+        validate(schema, {**body, field: None})

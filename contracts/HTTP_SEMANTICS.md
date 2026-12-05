@@ -14,6 +14,23 @@ This supplement is contract-owned and must be checked with `openapi.yaml`, `erro
 
 ## T11 — Owner-approved titles and project acceptance
 
+The owner's 2026-12-05 T11-R2 decision retains development contract 1.0.0 and
+/api/v1 for these corrections, including technically incompatible request
+constraints. This is an explicit initial-baseline compatibility disposition,
+not a general version-policy waiver. See [the version policy](README.md) and
+[the exact baseline/diff/consumer audit](../docs/decisions/T11_CONTRACT_COMPATIBILITY.md).
+
+T11-R1 permitted archive text: ProjectCreate/ProjectPatch name and description,
+ConversationCreate/ConversationPatch title, and explicit titles in either branch
+mode must not contain U+0000. PostgreSQL text cannot represent that code point;
+reject it as 422 `invalid_request` before archive persistence or ledger acceptance.
+Do not remove, replace or escape it into different stored text. Other valid
+Unicode and controls, including newline, carriage return and tab, retain their
+existing meaning and exact content subject to existing field/UTF-8 limits.
+Nullability and omission rules are unchanged. Genuine database/dependency failures
+retain their typed 503 classification. This restriction is scoped to the T11
+archive fields; it does not change unrelated authentication/message/run contracts.
+
 Omitted conversation-create title resolves in the domain service to the exact
 text `New conversation`. Explicit null is invalid. Explicit conversation
 create/update/branch titles contain 1–200 characters; empty/oversized titles use

@@ -1937,10 +1937,12 @@ components:
       additionalProperties: false
       properties:
         name:
+          pattern: '^[^\u0000]*$'
           type: string
           minLength: 1
           maxLength: 200
         description:
+          pattern: '^[^\u0000]*$'
           oneOf:
           - *id006
           - type: 'null'
@@ -1951,10 +1953,12 @@ components:
       additionalProperties: false
       properties:
         name:
+          pattern: '^[^\u0000]*$'
           type: string
           minLength: 1
           maxLength: 200
         description:
+          pattern: '^[^\u0000]*$'
           oneOf:
           - *id006
           - type: 'null'
@@ -1972,6 +1976,7 @@ components:
           - *id004
           - type: 'null'
         title:
+          pattern: '^[^\u0000]*$'
           description: Omitted title resolves in the domain service to New conversation. Explicit null is invalid.
           type: string
           minLength: 1
@@ -1986,6 +1991,7 @@ components:
           - *id004
           - type: 'null'
         title:
+          pattern: '^[^\u0000]*$'
           type: string
           minLength: 1
           maxLength: 200
@@ -2069,6 +2075,7 @@ components:
           type: integer
           minimum: 1
         title:
+          pattern: '^[^\u0000]*$'
           description: Omitted or null copies the immediate parent title once in the branch transaction; later renames are independent.
           minLength: 1
           maxLength: 200
@@ -2092,6 +2099,7 @@ components:
           type: integer
           minimum: 1
         title:
+          pattern: '^[^\u0000]*$'
           description: Omitted or null copies the immediate parent title once in the branch transaction; later renames are independent.
           minLength: 1
           maxLength: 200

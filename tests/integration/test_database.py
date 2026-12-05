@@ -6653,3 +6653,67 @@ async def test_t11_http_expired_replay_preserves_evidence_without_replacement(t1
         ).stdout.strip()
         == "3"
     )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "method,resource,field,mode",
+    [
+        ("post", "projects", "name", None),
+        ("post", "projects", "description", None),
+        ("patch", "project", "name", None),
+        ("patch", "project", "description", None),
+        ("post", "conversations", "title", None),
+        ("patch", "conversation", "title", None),
+        ("post", "branch", "title", "after_revision"),
+        ("post", "branch", "title", "replace_message"),
+    ],
+)
+async def test_t11_http_null_text_rejected_without_domain_or_ledger_changes(
+    t11_http,
+    method,
+    resource,
+    field,
+    mode,
+):
+    h, rows = t11_http, t11_http.cases
+    state_sql = """
+        SELECT jsonb_agg(to_jsonb(p) ORDER BY project_id) FROM archive.projects p;
+        SELECT jsonb_agg(to_jsonb(c) ORDER BY conversation_id) FROM archive.conversations c;
+        SELECT count(*) FROM archive.messages;
+        SELECT count(*) FROM archive.message_revisions;
+        SELECT count(*) FROM archive.conversation_branch_revisions;
+        SELECT jsonb_agg(to_jsonb(o) ORDER BY operation_type,idempotency_key)
+            FROM runtime.operation_ledger o;
+    """
+    before = rows.actor(state_sql).stdout
+    body = {"name": "Synthetic"} if resource == "projects" else {}
+    if resource in ("conversation", "branch"):
+        body["expected_conversation_version"] = 1
+    if resource == "branch":
+        body.update(mode=mode, source_revision_id=rows.revision)
+    body[field] = "invalid\x00synthetic"
+    path = {
+        "project": f"projects/{rows.project}",
+        "conversation": f"conversations/{rows.conversation}",
+        "branch": f"conversations/{rows.conversation}/branches",
+    }.get(resource, resource)
+    headers = {"Idempotency-Key": "null-text-boundary"}
+    response = await getattr(h.client, method)(path, json=body, headers=headers)
+    assert response.status_code == 422
+    t11_validate("Error", response.json())
+    assert response.json()["error"]["code"] == "invalid_request"
+    assert response.json()["error"]["details"] == {}
+    assert "synthetic" not in response.text
+    assert rows.actor(state_sql).stdout == before
+
+    # A healthy storage boundary still accepts other controls and Unicode,
+    # preserving exact text. Reusing a rejected create key is safe: no acceptance
+    # was written for the invalid request.
+    body[field] = "Valid\n\t\ré🌿"
+    valid = await getattr(h.client, method)(path, json=body, headers=headers)
+    assert valid.status_code == (201 if method == "post" else 200)
+    assert valid.json()[field] == body[field]
+    assert rows.actor(
+        "SELECT count(*) FROM runtime.operation_ledger"
+    ).stdout.strip() == ("1" if method == "post" else "0")

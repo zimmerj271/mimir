@@ -89,6 +89,10 @@
       "schema": "#/components/schemas/Operation"
     },
     {
+      "path": "project-create-text-controls.json",
+      "schema": "#/components/schemas/ProjectCreate"
+    },
+    {
       "path": "project-create.json",
       "schema": "#/components/schemas/ProjectCreate"
     },
