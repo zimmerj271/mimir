@@ -24,3 +24,28 @@ checkpoint in [release validation](../../RELEASE_VALIDATION.md); record its
 approved commit and contract manifest. See the
 [canonical version policy](../../contracts/README.md) and the
 [T11-R2 disposition](../decisions/T11_CONTRACT_COMPATIBILITY.md).
+
+## Repository maintenance tasks
+
+Use `MAINT-NN` (two decimal digits, starting with `MAINT-01`) for a single,
+explicitly human-assigned repository maintenance, development tooling, or
+governance task outside the application implementation sequence. Allocate a new,
+unused identifier in `TASK_GRAPH.json`; never reuse a completed application or
+maintenance task ID. Register `type: maintenance`, a specification, explicit
+prerequisites, and supporting acceptance coverage before implementation. The
+branch convention is `feature/maint-nn-<slug>` with lowercase letters, for example
+`feature/maint-01-agent-orchestration`.
+
+`MAINT-01` is the [agent orchestration setup](AGENT_ORCHESTRATION_SETUP.md),
+dependent on merged S00. Maintenance tasks do not alter application task
+prerequisites or execution order and do not authorize application development.
+They retain the same protected-artifact authorization, mandatory checks,
+independent review, explicit human merge approval, and STOP boundaries.
+
+Supporting `task_coverage` in the [acceptance registry](../acceptance/registry.json)
+may reference existing source-qualified acceptance requirements without changing
+their normative owners, status, or historical verification evidence. MAINT-01
+references GOV-01 from `docs/acceptance/REQUIREMENTS.md`; registration is coverage
+mapping, not evidence that the orchestration framework passed runtime validation.
+See the [setup validation evidence](MAINT-01_VALIDATION.md) for actual outcomes
+and pending evidence.

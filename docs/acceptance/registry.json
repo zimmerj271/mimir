@@ -1176,6 +1176,19 @@
         "tests/integration/test_database.py"
       ],
       "evidence": "T12 scoped atomic message/revision/pending-run/version/ledger and canonical Unicode validation. Commands/results/submitted SHA belong to its PR; source-qualified normative ownership and downstream verification remain unchanged."
+    },
+    "MAINT-01": {
+      "specification": "docs/governance/AGENT_ORCHESTRATION_SETUP.md",
+      "requirements": [
+        {
+          "source": "docs/acceptance/REQUIREMENTS.md",
+          "id": "GOV-01"
+        }
+      ],
+      "tests": [
+        "tests/governance/test_checks.py"
+      ],
+      "evidence": "Supporting GOV-01 coverage only; does not change normative ownership, requirement status, or historical evidence. Runtime orchestration outcomes and limitations are recorded separately in docs/governance/MAINT-01_VALIDATION.md and the PR."
     }
   }
 }

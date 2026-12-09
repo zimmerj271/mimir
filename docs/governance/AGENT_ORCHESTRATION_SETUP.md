@@ -1,10 +1,10 @@
 # Mimir Agent Orchestration — Setup and Acceptance Specification
 
-**Identifier:** GOV-ORCH-01
+**Identifier:** MAINT-01
 
-**Classification:** Development governance and tooling
+**Classification:** Maintenance — development governance and tooling
 
-**Status:** Proposed
+**Status:** Human-authorized setup candidate; independent review and human merge approval pending
 
 ## 1. Objective
 

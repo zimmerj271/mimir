@@ -41,6 +41,8 @@ REMEDIATION
 - Report the new commit SHA to the coordinator.
 
 RESTRICTIONS
+- Never spawn additional agents or assume the
+  coordinator role.
 - Never merge a pull request.
 - Never approve your own implementation.
 - Never weaken tests or quality gates.

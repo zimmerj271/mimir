@@ -795,13 +795,15 @@
       ]
     },
     {
-        "id": "MAINT-01",
-        "type": "maintenance",
-        "component": "governance",
-        "file": "docs/governance/AGENT_ORCHESTRATION_SETUP.md",
-        "phase": "Maintenance",
-        "scope": "Establish and validate coordinator-managed multi-agent development",
-        "depends_on": ["S00"]
+      "id": "MAINT-01",
+      "type": "maintenance",
+      "component": "governance",
+      "file": "docs/governance/AGENT_ORCHESTRATION_SETUP.md",
+      "phase": "Maintenance",
+      "scope": "Establish and validate coordinator-managed multi-agent development",
+      "depends_on": [
+        "S00"
+      ]
     }
   ]
 }

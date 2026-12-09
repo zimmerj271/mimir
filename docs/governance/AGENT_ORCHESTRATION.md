@@ -13,11 +13,16 @@ Automate the implementation, independent review, and remediation lifecycle of a 
 
 ## Coordinator authority
 
-The primary Codex session acts as the coordinator.
+Only an explicit human assignment to execute an orchestrated task activates this
+protocol. The primary Codex session then acts as the coordinator. Ordinary
+questions, investigations, and manual sessions do not activate orchestration.
 
 The coordinator must delegate implementation to the `implementation` subagent and independent review to the `pr_reviewer` subagent.
 
-The coordinator must not implement application code, perform the independent review itself, waive findings, or authorize changes reserved for the human.
+The coordinator must not perform implementation or independent review in place
+of the designated subagents, waive findings, or authorize changes reserved for
+the human. Subordinate agents must not spawn agents or assume the coordinator
+role.
 
 ## Workflow
 

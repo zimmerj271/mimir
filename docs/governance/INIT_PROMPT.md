@@ -1,4 +1,4 @@
-Execute governance setup task GOV-ORCH-01, defined in:
+Execute governance setup task MAINT-01, defined in:
 
 `docs/governance/AGENT_ORCHESTRATION_SETUP.md`
 
@@ -23,7 +23,7 @@ Verify the installed Codex version and consult current official Codex documentat
 
 The intended architecture is the primary Codex session acting as coordinator, directly managing the implementation and PR review subagents. Do not introduce an additional orchestrator subagent or external orchestration infrastructure.
 
-I explicitly authorize narrowly scoped modifications to Codex configuration and governance artifacts necessary to satisfy GOV-ORCH-01, including reconciliation of existing mandatory STOP and independent review requirements with coordinator-managed handoffs.
+I explicitly authorize narrowly scoped modifications to Codex configuration and governance artifacts necessary to satisfy MAINT-01, including reconciliation of existing mandatory STOP and independent review requirements with coordinator-managed handoffs.
 
 This authorization does not permit changes to application functionality, contracts, SQL migrations, security requirements, mandatory quality gates, or human merge authority.
 
