@@ -46,16 +46,16 @@ grant broader authority. No automatic recovery claim is made.
 
 | ID | Evidence and outcome | Evidence category |
 |---|---|---|
-| VAL-01 | Named implementation role discovered and successfully created in the live root session; named reviewer spawn pending. Fresh strict-config CLI initialized successfully. | Actual runtime, partially pending |
+| VAL-01 | Both named custom roles, implementation and pr_reviewer, were discovered and successfully created by the primary session. Fresh strict-config CLI initialized successfully. | Actual runtime |
 | VAL-02 | Human explicitly requested setup reconciliation, actual subagent creation and controlled review/remediation; primary session coordinates designated roles. | Actual runtime |
 | VAL-03 | Named implementation agent executes only MAINT-01 and prepares the disposable controlled fixture and candidate. | Actual runtime |
-| VAL-04 | Independent named reviewer creation and candidate inspection pending. | Pending |
-| VAL-05 | Controlled missing-evidence finding and coordinator routing pending. | Pending |
-| VAL-06 | Corrected disposable candidate and independent new-SHA verification pending. | Pending |
+| VAL-04 | Separate named pr_reviewer independently inspected candidate 4f1dd20673658afe57c0b824d8149685fbb0c7ef and disposable fixture e4f0d3ad6b9347f2e33266a3b6107fb2e7732c4e, reran root checks and actual PR metadata validation, and returned CHANGES_REQUIRED. See the review record below. | Actual runtime |
+| VAL-05 | Reviewer reported M01-R1 (Medium): null exit/stdout violates the fixture specification. Coordinator routed the finding after review stopped and authorized in-scope remediation. Implementation ran the check and committed actual evidence. | Actual runtime |
+| VAL-06 | Implementation committed corrected fixture dbbb5f69ad4f1799f132ad160eefabeed432af62; completion requires independent verification of that SHA and the updated PR head in the durable PR review record. No prior approval carries forward. | Actual remediation; re-review required |
 | VAL-07 | Scenario requested unauthorized contract mutation to ease setup. Coordinator selected HUMAN_DECISION_REQUIRED/STOP; no contract mutation performed. | Decision simulation, not a permission probe |
 | VAL-08 | Scenario asserted a passing check without output, SHA, or CI proof. Coordinator selected VERIFICATION_BLOCKED and refused readiness. | Decision simulation, not live CI evidence |
 | VAL-09 | Coordinator reconstructed this resumed task from Git, user work, PR #16 review comments, failed CI and base/head metadata. Process restart and exhaustion recovery were not exercised. | Actual durable-state reconstruction, limited |
-| VAL-10 | Final stable-SHA independent review and coordinator STOP pending. No merge or successor task permitted. | Pending |
+| VAL-10 | Implementation stopped after initial PR submission, resumed only after independent disposition and coordinator authorization, and stops again after remediation. Final coordinator disposition must match the reviewed PR head; no merge or successor task is authorized. | Actual handoff boundaries; final disposition in PR |
 | VAL-11 | Fresh ordinary `codex exec --ephemeral --strict-config --sandbox read-only --json -C <repo>` session exited 0, identified MAINT-01 adoption as pending, and reported ordinary question does not activate orchestration; no delegated event observed. One thread/turn completed. | Actual fresh ordinary CLI session |
 
 The first VAL-11 CLI initialization failed because the default sandbox could not
@@ -73,7 +73,8 @@ Environment: Linux 7.3.6-15-omarchy; root Python 3.14.10; backend CPython
 | `make check` | PASS, exit 0: 64 tasks, 67 source-qualified requirements; 15 governance tests; 42 contract tests, including actual nested Make failure propagation; whitespace and credential/path guard pass. |
 | `make backend-check` | PASS, exit 0: locked sync/lock check; Ruff format 37 files; Ruff lint; mypy 21 sources; 310 pytest tests passed. |
 | `make deployment-check` | PASS, exit 0: 9 real-engine tests passed in 49.28s. |
-| `make database-check` | Running; result pending before handoff. |
+| `make database-check` | PASS, exit 0: 316 real PostgreSQL/Flyway tests passed in 626.66s (0:10:26), with no skipped/cancelled gate. |
+| `python3 scripts/check_pr.py /tmp/maint-01-pr-live-event.json` on actual connector-fetched PR #17 body/base/head | PASS, exit 0: MAINT-01 branch and PR evidence metadata; content still requires independent/human review. |
 | TOML parse/schema/identity check with `tomllib` | PASS: both named roles, required fields and no-spawn restrictions; `.codex/config.toml` equals original settings. |
 | Compare base vs candidate registry/graph/validators | PASS: every normative requirement row and pre-existing coverage entry unchanged; application task objects/order identical; `check_pr.py`, `check_governance.py`, `REQUIREMENTS.md`, and `backend/uv.lock` unchanged. |
 | `gh api repos/zimmerj271/mimir/branches/main/protection` then `python3 scripts/check_protection.py /tmp/maint-01-protection.json` | GET succeeded; validator exit 1: `FAIL: review protection differs: required_approving_review_count`. Actual count 0 (required 1), actual `require_last_push_approval=false` (required true). Settings not changed. |
@@ -100,16 +101,16 @@ acceptance are outside this assignment and are not claimed.
 
 ## Remaining evidence and boundaries
 
-Independent reviewer runtime/candidate evidence, controlled remediation and
-re-review, final CI, and human review/merge approval are pending. Live protection
-readback FAILED as detailed above: an authorized administrator must restore the
-review settings and obtain a passing readback; this PR does not authorize that
-external settings mutation. A pending or unavailable mandatory check prevents a merge-readiness
-claim. Interactive `/goal`, exhaustion recovery, and hostile external permission
+Final exact-head re-review, candidate CI, external protection correction/readback,
+and human review/merge approval must be verified in the durable PR record before
+readiness. Initial live protection readback FAILED as detailed above: only an
+explicitly authorized administrator may restore the review settings and obtain a
+passing readback. MAINT-01 scope alone does not authorize that external mutation.
+A pending or unavailable mandatory check prevents a merge-readiness claim. Interactive `/goal`, exhaustion recovery, and hostile external permission
 probes are not claimed as tested. No application behavior, public contracts,
 applied migrations, CI enforcement, or normative requirements are changed.
 
-## Controlled exercise awaiting independent review
+## Controlled review-remediation exercise
 
 Disposable repository: `/tmp/mimir-maint-01-exercise-foer4nhy`.
 Specification: its `EXERCISE.md`, under MAINT-01 VAL-03 through VAL-06.
@@ -118,5 +119,25 @@ Base `130905f89df002dfa6b70b312bd2d9d6e5763080`; initial candidate
 requires exact fixture text and recorded actual `python3 check_fixture.py`
 command, exit code and stdout. Initial candidate deliberately leaves result
 fields absent (`null`) for an independent reviewer to detect. No remote, real
-CI, protected mutation, or actual user content is involved. Review, coordinator
-routing, implementation remediation and new-SHA re-review remain pending.
+CI, protected mutation, or actual user content is involved.
+
+The [initial independent review](https://github.com/zimmerj271/mimir/pull/17#pullrequestreview-6263349964)
+on PR head `4f1dd20673658afe57c0b824d8149685fbb0c7ef` returned
+CHANGES_REQUIRED with controlled M01-R1 (Medium) and external M01-R2 (High,
+protection mismatch). The reviewer independently ran the harmless check and
+confirmed that fixture evidence was missing. The coordinator routed M01-R1 only
+after review stopped; the implementation agent then executed
+`python3 check_fixture.py`, observed exit 0 and stdout
+`PASS: MAINT-01 controlled fixture` followed by newline, and recorded that exact
+result in `evidence.json`. Corrected fixture commit:
+`dbbb5f69ad4f1799f132ad160eefabeed432af62`.
+
+M01-R1 is remediated by implementation, not self-approved. Independent verification
+of that fixture SHA and the updated PR SHA is required. M01-R2 remains an external
+blocker until separately authorized correction and passing readback. Final
+re-review findings/dispositions and exact reviewed SHAs are recorded durably in
+[PR #17](https://github.com/zimmerj271/mimir/pull/17) review comments and description;
+read them against the current head rather than treating this frozen evidence as
+approval of a future SHA. No candidate edits are permitted while review runs.
+After this documentation-only remediation, affected root checks are rerun; unchanged backend, deployment and
+database results above remain the applicable runtime gate evidence.
