@@ -26,6 +26,7 @@ If documents conflict, a public contract is incomplete, a security requirement i
 3. Submit one reviewable PR; **STOP**. A separate agent/session reviews actual diff and evidence (Critical/High block; Medium requires correction or explicit human acceptance; Low may be tracked).
 4. Human reviews and explicitly authorizes merge; only an authorized human/delegate merges. Material changes require renewed agent/human review. No automatic merge.
 5. Record merged SHA and **STOP again**. No next task without a fresh human assignment. Milestones require cumulative acceptance and human sign-off.
+6. When the authorized multi-agent orchestration protocol is active, implementation STOP boundaries apply to the implementation subagent. The coordinator may continue independent review, remediation handoffs, and completion verification as authorized by the orchestration protocol. The mandatory human merge and subsequent task assignment boundaries remain unchanged.
 
 No agent may start, run or merge another task based solely on an earlier approval. Serial execution by default; independent parallel tasks need explicit human authorization and disjoint edit ownership. No secrets, prompts, bearer tokens or personal memory content in logs, artifacts or commits.
 
