@@ -2,7 +2,11 @@
 
 Canonical graph: `TASK_GRAPH.json`; all listed prerequisites must be merged before a task begins. Suggested earliest sequence: S00 → S01 (freeze shared contract) alongside T01/CLI-01 after S00; T02 → T03 → T04 → T05 → T06 → T07 sequential Flyway migrations; then scoped backend auth/archive/inference and Go consumer work as prerequisites permit; Mem0 feasibility T29 precedes actual adapter T31; verified conformance tasks T20–T28; integrated CLI-16A/B/C and DEPLOY-01; then cumulative human release gates. No unapproved parallel branches. S01 is *not* permission to modify runtime code. Backend T41 release gate requires complete application deployment evidence from DEPLOY-01 in its final acceptance, without circular graph prerequisite.
 
-Agent review of actual diff and tests must be a separate session; Critical/High defects block, Medium require correction or affirmative acceptance. Shared contracts, SQL, CI, AGENTS and design are protected. All changes to public behavior request human specification approval first. Historical CLI-12/16 briefs are non-normative in appendices.
+Agent review of actual diff and supporting test evidence must occur in an independent working context. When the [Mimir Agent Orchestration Protocol](AGENT_ORCHESTRATION.md) is active, a distinct PR review subagent thread satisfies the separate-session requirement under the conditions defined in the root [AGENTS.md](../../AGENTS.md). Otherwise, independent review must occur in a separate agent session. 
+
+Critical/High defects block approval; medium defects require correction or explicit human acceptance. 
+
+Shared contracts, SQL, CI, AGENTS and design are protected. All changes to public behavior require prior human specification approval. Historical CLI-12/16 briefs are non-normative in appendices. 
 
 ## Development contract freeze and public release acceptance
 
