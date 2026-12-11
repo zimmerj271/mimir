@@ -40,21 +40,43 @@ Save the GET response to a local file and run `python3 scripts/check_protection.
 it does not require credentials or mutate repository settings.
 
 Required checks are `foundation (ubuntu-24.04)` and `foundation (macos-15)` from
-GitHub Actions (app ID 15368). Protection requires an up-to-date branch, one
-approving review, dismissed stale reviews, approval after the latest push,
-resolved conversations, linear history, no force pushes/deletions and no admin
-bypass. Auto-merge is off. GitHub personal repositories do not support user/team
-push restrictions (the API rejects those with HTTP 422), so merger identity is
-a procedural human authorization obligation rather than a push allowlist.
+GitHub Actions (app ID 15368). Protection requires an up-to-date branch, pull
+requests, resolved conversations, linear history, no force pushes/deletions,
+and enforcement for administrators. Auto-merge is off. GitHub personal
+repositories do not support user/team push restrictions (the API rejects those
+with HTTP 422), so merger identity is a procedural human authorization
+obligation rather than a push allowlist.
 
-CODEOWNERS assigns the owner all paths, including AGENTS, contracts, architecture,
-migrations, requirements, governance and CI. All paths receive the same strict
-branch review gate. Required code-owner approval is disabled because the sole
-owner may also author the PR and cannot approve their own PR. An eligible second
-reviewer with write access must provide the required GitHub approval; independent
-agent review must be recorded against the actual reviewed SHA. The human owner
-then explicitly authorizes and performs/delegates merge. An implementation agent
-must not create approval evidence or merge its own PR.
+### Single-maintainer policy — authorized 2026-12-10
+
+Mimir has one maintainer. Implementation and independent review agents use that
+maintainer's GitHub identity; GitHub does not allow the PR author to approve
+their own PR. The human explicitly authorized
+`required_approving_review_count: 0` and `require_last_push_approval: false` in
+`main-protection.json`. This supersedes the earlier one-review/latest-push
+approval configuration only in those two fields. Every other protection setting
+is preserved, including `dismiss_stale_reviews: true` and
+`require_code_owner_reviews: false`. See the [M01-R2 decision and readback](MAINT-01_VALIDATION.md#single-maintainer-decision-and-m01-r2-remediation).
+
+GitHub still requires PRs: keep `required_pull_request_reviews` as a non-null
+object. The [REST protection API](https://docs.github.com/en/rest/branches/branch-protection#update-branch-protection)
+distinguishes zero required reviewers from disabling the object with `null`.
+The live `main` [GraphQL protection rule](https://docs.github.com/en/graphql/reference/branches#branchprotectionrule)
+must also report `requiresApprovingReviews: true` with
+`requiredApprovingReviewCount: 0`. Never remove the PR configuration, permit
+administrator bypass, or remove required CI to accommodate a sole maintainer.
+
+CODEOWNERS continues to assign the owner all paths, including AGENTS, contracts,
+architecture, migrations, requirements, governance and CI. Required code-owner
+approval remains disabled because the owner may also author the PR. Independent
+agent review is a procedural gate performed in an independent working context
+against the exact candidate SHA. A matching GitHub identity does not make
+implementation and review the same agent context, and an agent's COMMENT is not
+human approval. After that review, the human must explicitly authorize merge of
+the reviewed candidate; agents must not merge or begin another task. A changed
+head requires renewed independent review and human approval. These obligations
+remain mandatory even when GitHub requires no approving review count. See
+[protected-branch behavior](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging).
 
 GitHub cannot prove that an agent review used a separate session or that written
 human approval follows that review. Those are mandatory documented review
