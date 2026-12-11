@@ -1,6 +1,7 @@
 # MAINT-01 setup validation evidence
 
-Date: 2026-12-09. Specification: [MAINT-01](AGENT_ORCHESTRATION_SETUP.md).
+Initial validation: 2026-12-09; single-maintainer reconciliation: 2026-12-10.
+Specification: [MAINT-01](AGENT_ORCHESTRATION_SETUP.md).
 This is a setup candidate, not adoption or runtime acceptance by coverage
 registration. Human review and merge approval remain pending.
 
@@ -63,7 +64,7 @@ initialize app-server state; scoped automatic approval allowed a retry while the
 child session remained read-only. No bypass flags or settings changes were used.
 Raw prompts/session logs are intentionally not committed.
 
-## Commands and quality gates
+## Initial commands and quality gates — 2026-12-09
 
 Environment: Linux 7.3.6-15-omarchy; root Python 3.14.10; backend CPython
 3.14.7; uv 0.13.12; Docker Engine 29.10.1; Compose 5.8.1.
@@ -101,13 +102,13 @@ acceptance are outside this assignment and are not claimed.
 
 ## Remaining evidence and boundaries
 
-Final exact-head re-review, candidate CI, external protection correction/readback,
-and human review/merge approval must be verified in the durable PR record before
-readiness. Initial live protection readback FAILED as detailed above: only an
-explicitly authorized administrator may restore the review settings and obtain a
-passing readback. MAINT-01 scope alone does not authorize that external mutation.
-A pending or unavailable mandatory check prevents a merge-readiness claim. Interactive `/goal`, exhaustion recovery, and hostile external permission
-probes are not claimed as tested. No application behavior, public contracts,
+Final exact-head re-review, candidate CI and human review/merge approval must be
+verified in the durable PR record before readiness. The initial protection
+readback failure above is retained as historical evidence against the earlier
+1/true policy; the human revised only those two policy fields on 2026-12-10, as
+recorded below. A pending or unavailable mandatory check prevents a
+merge-readiness claim. Interactive `/goal`, exhaustion recovery, and hostile
+external permission probes are not claimed as tested. No application behavior, public contracts,
 applied migrations, CI enforcement, or normative requirements are changed.
 
 ## Controlled review-remediation exercise
@@ -132,12 +133,124 @@ after review stopped; the implementation agent then executed
 result in `evidence.json`. Corrected fixture commit:
 `dbbb5f69ad4f1799f132ad160eefabeed432af62`.
 
-M01-R1 is remediated by implementation, not self-approved. Independent verification
-of that fixture SHA and the updated PR SHA is required. M01-R2 remains an external
-blocker until separately authorized correction and passing readback. Final
+M01-R1 was independently CLOSED in the [exact-head re-review](https://github.com/zimmerj271/mimir/pull/17#pullrequestreview-6263479090)
+on PR head `9225841f29f33c9b8adbd17979f92cac3adafc19`; the reviewer executed
+and verified corrected fixture `dbbb5f69ad4f1799f132ad160eefabeed432af62`.
+That completed cycle is historical runtime evidence, not approval of a later PR
+SHA. M01-R2 remained OPEN under the earlier protection policy; its human-authorized
+reconciliation is recorded below and requires new independent disposition. Final
 re-review findings/dispositions and exact reviewed SHAs are recorded durably in
 [PR #17](https://github.com/zimmerj271/mimir/pull/17) review comments and description;
 read them against the current head rather than treating this frozen evidence as
 approval of a future SHA. No candidate edits are permitted while review runs.
 After this documentation-only remediation, affected root checks are rerun; unchanged backend, deployment and
 database results above remain the applicable runtime gate evidence.
+
+
+## Single-maintainer decision and M01-R2 remediation
+
+On 2026-12-10 the human explicitly authorized the single-maintainer policy:
+Mimir's implementation and independent review agents use the maintainer's GitHub
+identity, which cannot approve its own PR. The human approved changing only
+`required_approving_review_count` from 1 to 0 and `require_last_push_approval`
+from true to false. All other branch protection, independent agent review,
+exact-head verification, explicit human merge approval and no-agent-merge
+requirements remain mandatory. This is a new approved governance decision,
+not a waiver or a claim that the historical failed readbacks passed.
+It supersedes the earlier 1/true settings recorded above and in historical
+[verification evidence](../verification/S01_SECOND_REMEDIATION.md); those records
+and normative acceptance ownership/status/evidence remain intact.
+
+Before remediation, implementation fetched and fast-forwarded to the user's
+remote head `f1c4ede37a662653e7009e4b92c1feecf2f63b43`, preserving new user
+commits `99b40cf` (coordinator STOP clarification), `0b516be` (independent review
+context clarification), and `f1c4ede` (the two authorized protection fields).
+The uncommitted user edit in `GOAL_PROMPT.md` was preserved and excluded from
+this candidate; MAINT-01 remains the task and M01-R2 is its review finding.
+Only trailing whitespace was removed from the user's sequence wording to meet
+mandatory whitespace validation. No force-push or history rewrite was used.
+
+A programmatic before/after comparison against base main
+`574c0d26302e29a9a82daeb17507340b375606ec` proved that replacing exactly those
+two review fields reproduces the complete current desired protection payload.
+Every other desired key/value is unchanged: required CI check names, app IDs and
+strictness, administrator enforcement, stale-review dismissal, code-owner policy,
+push restrictions, linear history, force-push/deletion restrictions, branch
+creation policy, conversation resolution, branch lock and fork-sync policy.
+All governance/PR/protection validators remain byte-identical to base.
+
+### Fresh live enforcement verification — 2026-12-10
+
+Read-only REST GET of `repos/zimmerj271/mimir/branches/main/protection` saved to
+`/tmp/maint-01-r2-protection-20261210.json`. The unchanged command
+`python3 scripts/check_protection.py /tmp/maint-01-r2-protection-20261210.json`
+returned exit 0: `PASS: live main protection matches S00 CI/review/admin/force-push/deletion settings`.
+A complete normalization/comparison of every desired control against that GET
+also passed, including fields beyond the validator's comparison subset. No
+external protection setting was mutated: the existing live values already
+matched the newly approved policy.
+
+| Observed protection | Fresh live result |
+|---|---|
+| REST PR configuration | Non-null `required_pull_request_reviews` object; approval count 0; latest-push approval false; stale dismissal true; code-owner review false; no bypass allowances |
+| GraphQL effective main rule | `pattern: main`, `requiresApprovingReviews: true`, `requiredApprovingReviewCount: 0`, `requireLastPushApproval: false` |
+| Required CI | `foundation (ubuntu-24.04)` and `foundation (macos-15)`, each app ID 15368; strict up-to-date branch required |
+| Preserved enforcement | Admin enforcement, conversation resolution and linear history true; force pushes, deletions, branch lock, creation block and fork sync false; push restrictions null |
+
+The GraphQL result was saved to
+`/tmp/maint-01-r2-graphql-protection-20261210.json` using a read-only query of
+`repository.ref(qualifiedName: "refs/heads/main").branchProtectionRule`.
+Its full requested control set matched the expected values. Together with the
+non-null REST configuration, `requiresApprovingReviews: true` verifies that PR
+protection is still enabled even though no GitHub approving reviewer is required.
+No direct main push or merge probe was attempted.
+
+The current [REST API reference](https://docs.github.com/en/rest/branches/branch-protection#update-branch-protection)
+defines zero as no required reviewers and `null` as disabling the PR-review
+object. The [GraphQL schema](https://docs.github.com/en/graphql/reference/branches#branchprotectionrule)
+describes the rule-enabled flag separately from its review count. See also
+[protected-branch behavior](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches#require-pull-request-reviews-before-merging).
+These primary references were checked on 2026-12-10. GitHub-enforced PRs/CI and
+procedural independent-agent/human approval obligations are distinguished in
+[bootstrap operations](BOOTSTRAP.md#single-maintainer-policy--authorized-2026-12-10).
+
+### Revised regression and candidate evidence
+
+The prior remote-head [PR CI run 48633920730](https://github.com/zimmerj271/mimir/actions/runs/48633920730)
+failed on both platforms solely because the old regression treated approval
+count 0 as forbidden: `fault='approval'`, `AssertionError: ValueError not raised`.
+The revised tests accept the approved single-maintainer configuration, reject a
+missing/null/empty PR configuration, and reject drift in review policy or the
+remaining admin, CI/name/app/strictness, conversation, stale-review, linear-history,
+force-push and deletion controls. `check_protection.py` was not weakened or changed.
+
+Current remediation environment remains root Python 3.14.10, backend CPython
+3.14.7 and uv 0.13.12 on Linux. Current results:
+
+| Command/check | Remediation result |
+|---|---|
+| `make check` | PASS, exit 0: 64 tasks/67 source-qualified requirements, 263-file hygiene/whitespace, 17 governance tests and 42 contract tests in 19.113s; semantic nested-Make failure probes pass |
+| `make backend-check` | PASS, exit 0: locked sync/lock check, Ruff format 37 files, Ruff lint, mypy 21 sources, 310 pytest tests in 10.33s |
+| Full desired-policy normalization and invariants | PASS: exactly two authorized review-policy changes; all other desired/live controls match; validators, normative requirement rows, existing coverage, application task objects/order, runtime/contracts/migrations/CI/lock unchanged |
+| Live REST validator plus effective GraphQL rule | PASS as detailed above; mandatory PR configuration remains enabled; no settings mutation |
+| Current-head PR metadata, required CI/security and independent re-review | Final exact-SHA outcomes are recorded in PR #17; they must pass before readiness and are not inferred from prior-head results |
+
+Sanitized actual output is available locally at
+`/tmp/maint-01-r2-make-check-20261210.log` and
+`/tmp/maint-01-r2-backend-check-20261210.log`; the prior failing CI log is
+`/tmp/maint-01-r2-prior-ci-failure-20261210.log`. No raw prompts or session logs
+are committed. The local user prompt edit remains outside the candidate.
+Earlier local deployment/database results above and old-head CI are historical;
+unchanged runtime does not require a redundant long local integration run for
+this governance remediation. Final-head required CI reruns the configured
+workflow, including Linux deployment/database gates, and must pass.
+Old head `9225841f29f33c9b8adbd17979f92cac3adafc19` eventually passed the
+[PR-event matrix](https://github.com/zimmerj271/mimir/actions/runs/48337426833)
+after runner-capacity retry; that is not evidence for a new SHA.
+
+M01-R2 is corrected by implementation under the explicit human decision and the
+passing live readback, pending independent exact-head review and formal finding
+disposition. It is not self-closed. Final current-SHA CI/security, independent
+review disposition and explicit human merge approval must be checked in
+[PR #17](https://github.com/zimmerj271/mimir/pull/17). The PR remains draft at
+implementation handoff; no agent merges or begins another task.

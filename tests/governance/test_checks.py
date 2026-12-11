@@ -112,26 +112,70 @@ class GovernanceTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "sensitive tracked path"):
                 check_hygiene(root, [".env"])
 
-    def test_protection_rejects_missing_or_weakened_enforcement(self):
+    def protection(self):
         desired = json.loads((ROOT / "docs/governance/main-protection.json").read_text())
         actual = copy.deepcopy(desired)
         for key in ("enforce_admins", "required_linear_history", "allow_force_pushes",
                     "allow_deletions", "required_conversation_resolution", "lock_branch"):
             actual[key] = {"enabled": desired[key]}
+        return actual, desired
+
+    def test_single_maintainer_protection_retains_required_pr_configuration(self):
+        actual, desired = self.protection()
+        self.assertIsInstance(actual["required_pull_request_reviews"], dict)
+        self.assertEqual(desired["required_pull_request_reviews"], {
+            "dismiss_stale_reviews": True,
+            "require_code_owner_reviews": False,
+            "required_approving_review_count": 0,
+            "require_last_push_approval": False,
+        })
         check_protection(actual, desired)
-        for fault in ("admin", "approval", "checks", "force_push", "stale"):
+
+    def test_protection_rejects_removed_required_pr_configuration(self):
+        actual, desired = self.protection()
+        for fault in ("missing", "null", "empty"):
+            with self.subTest(fault=fault):
+                changed = copy.deepcopy(actual)
+                if fault == "missing":
+                    changed.pop("required_pull_request_reviews")
+                else:
+                    changed["required_pull_request_reviews"] = None if fault == "null" else {}
+                with self.assertRaises((ValueError, KeyError, TypeError)):
+                    check_protection(changed, desired)
+
+    def test_protection_rejects_changed_policy_and_other_weakened_controls(self):
+        actual, desired = self.protection()
+        for fault in ("admin", "approval_policy", "latest_push_policy", "checks",
+                      "check_app", "strict", "force_push", "deletion", "linear",
+                      "conversation", "stale", "codeowner_policy", "lock"):
             with self.subTest(fault=fault):
                 changed = copy.deepcopy(actual)
                 if fault == "admin":
                     changed["enforce_admins"]["enabled"] = False
-                elif fault == "approval":
-                    changed["required_pull_request_reviews"]["required_approving_review_count"] = 0
+                elif fault == "approval_policy":
+                    changed["required_pull_request_reviews"]["required_approving_review_count"] = 1
+                elif fault == "latest_push_policy":
+                    changed["required_pull_request_reviews"]["require_last_push_approval"] = True
                 elif fault == "checks":
                     changed["required_status_checks"]["checks"].pop()
+                elif fault == "check_app":
+                    changed["required_status_checks"]["checks"][0]["app_id"] = -1
+                elif fault == "strict":
+                    changed["required_status_checks"]["strict"] = False
                 elif fault == "force_push":
                     changed["allow_force_pushes"]["enabled"] = True
-                else:
+                elif fault == "deletion":
+                    changed["allow_deletions"]["enabled"] = True
+                elif fault == "linear":
+                    changed["required_linear_history"]["enabled"] = False
+                elif fault == "conversation":
+                    changed["required_conversation_resolution"]["enabled"] = False
+                elif fault == "stale":
                     changed["required_pull_request_reviews"]["dismiss_stale_reviews"] = False
+                elif fault == "codeowner_policy":
+                    changed["required_pull_request_reviews"]["require_code_owner_reviews"] = True
+                else:
+                    changed["lock_branch"]["enabled"] = True
                 with self.assertRaises(ValueError):
                     check_protection(changed, desired)
 
