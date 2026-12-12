@@ -13,6 +13,23 @@ Mandatory matrix columns: `requirement ID | normative source | implementation ow
 
 Examples to seed the matrix (not test-pass claims): auth/session renewal → T24/CLI-04; conversation reassignment → T25/CLI-05; idempotent creation → T26/CLI-05; accepted-op recovery → T23/CLI-07; SSE/status/cancel reconciliation → T27/CLI-14/CLI-15; account deletion fences → T35; restore safety → T37; cross-tenant memory isolation → T31/T34.
 
+## T14 scoped working-context verification
+
+Acceptance IDs: CTX-01, CTX-02 and CTX-03. The standalone input case in the
+T14 brief is covered at the assembler boundary.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `CTX-01` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact mandatory content and framing. Stable outputs and redacted diagnostics. Request-local concurrent reuse. |
+| `CTX-02` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact chronological branch revisions and one current revision. Complete newest turns, provider-order memory admission, canonical serialization, deduplication, capacity redistribution and omission reasons. |
+| `CTX-03` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact overhead and margin boundary, typed overflow, whole optional units, final recount and untrusted escaped data |
+
+Standalone tests exercise an explicit project input, no mandatory archive ID,
+allowed memory and degraded or bypassed retrieval. Runtime authorization,
+provenance verification, persistence, inference execution and end-to-end
+standalone acceptance remain assigned to their existing owners. The isolated
+assembler uses a synthetic counter with known token counts for verification.
+
 ## T13 scoped inference port verification
 
 Acceptance IDs: INFER-01 (port/fake subset), INF-01 and INF-02 (stream-only subsets).
