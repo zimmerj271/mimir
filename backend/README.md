@@ -2,6 +2,52 @@
 
 # Mimir Server — Backend v1 authoritative design package
 
+## Internal inference port and deterministic fake (T13)
+
+`inference.InferenceProvider` is a structural streaming protocol with explicit
+`ProviderRequest`, typed event payloads and request-local `CancellationToken`.
+`ModelRegistry` separates provider endpoint configuration from configured model
+identity, tokenizer, context/output capacities and capabilities. Construction
+performs no I/O. `InferenceService` receives the registry and adapter instances;
+unknown/disabled models, unsupported capabilities and output requests above the
+configured maximum fail with typed admission exceptions before adapter calls.
+Streaming is required; usage and cooperative cancellation are discoverable
+capabilities. Usage may be omitted even when supported.
+
+For an admitted, fully consumed stream the service emits `started`, ordered
+`text_delta` payloads, optional `usage` and exactly one terminal payload:
+`completed`, `failed`, `cancelled` or `interrupted`. Every envelope retains the
+request's run ID and a contiguous internal sequence counting **all** events.
+These are internal events, distinct from the public SSE text-only sequence;
+T18 owns public serialization. Collecting deltas yields the complete output on
+`completed`; unsuccessful output remains provisional for the later executor.
+Text is preserved exactly, with canonical scalar validation and a cumulative
+1 MiB UTF-8 output limit before invalid/oversized deltas become visible.
+
+Premature provider exhaustion becomes `interrupted`; provider errors and cleanup
+failures become redacted typed failures. The service never retries or switches
+providers. It closes the adapter iterator on terminal, failure or consumer closure.
+Closing/cancelling the consuming Python task propagates that lifecycle signal;
+it cannot deliver a terminal event to an absent consumer. Cooperative cancellation
+signals are distinct from durable run cancellation; a late signal cannot revise
+an outcome already returned. Durable transactions, first-commit-wins cancellation,
+checkpoint recovery and client-disconnect behavior belong to T16/T18/T19.
+
+`inference_fake.FakeInferenceProvider` replays immutable `FakeStep` payloads,
+optionally waiting on explicit asyncio gates. Its script must have exactly one
+terminal outcome at the end, with at most one usage payload after text. Every
+invocation has its own cursor and cancellation signal, so one fake instance can
+serve concurrent runs. It does no network I/O, logging, persistence or prompt
+echoing. Prompt, text-delta and endpoint fields are omitted from representations;
+callers must still never log full request/event serialization.
+
+`tests/test_inference.py` provides T13-scoped INFER-01, INF-01 and INF-02 coverage.
+The Ollama implementation remains T15; finalization/checkpoint and public SSE
+requirements remain successor work. No HTTP `/models` route, real provider,
+context assembler, persistence, dependency or shared contract is added. Existing
+T12 submission model selection is unchanged. Run `make backend-check` and
+`make check`; literal validation and exact candidate SHA are recorded in the PR.
+
 ## Conversation/project HTTP resources (T11)
 
 The existing `auth_http.create_app` composition root installs authenticated
