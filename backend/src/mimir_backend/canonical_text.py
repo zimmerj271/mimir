@@ -22,14 +22,18 @@ class CanonicalText:
     """Validate without normalizing, replacing, stripping or truncating text."""
 
     @staticmethod
-    def validate(value: str) -> str:
+    def encode_scalar_utf8(value: str) -> bytes:
+        """Encode scalar text for callers with their own size boundary."""
         if "\x00" in value:
             raise InvalidCanonicalText
         try:
-            encoded = value.encode("utf-8", errors="strict")
+            return value.encode("utf-8", errors="strict")
         except UnicodeEncodeError:
             raise InvalidCanonicalText from None
-        if len(encoded) > MAX_TEXT_BYTES:
+
+    @classmethod
+    def validate(cls, value: str) -> str:
+        if len(cls.encode_scalar_utf8(value)) > MAX_TEXT_BYTES:
             raise CanonicalTextTooLarge
         return value
 
