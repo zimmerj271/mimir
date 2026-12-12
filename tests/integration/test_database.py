@@ -63,7 +63,34 @@ from mimir_backend.conversations import (
     ProjectService,
     UUID7IDs,
 )
+from mimir_backend.inference import (
+    Cancelled,
+    Capability,
+    Completed,
+    InferenceService,
+    Interrupted,
+    ModelConfiguration,
+    ModelRegistry,
+    ProviderConfiguration,
+    TextDelta,
+    Usage,
+)
 from mimir_backend.provision import MaintenanceCommand
+from mimir_backend.run_executor import (
+    RunExecutor,
+    RunLeaseLost,
+    RunSettled,
+    RunStorageError,
+    RunTarget,
+    RunUnavailable,
+)
+from mimir_backend.run_postgres import PostgresRunStore
+from mimir_backend.working_context import (
+    ContextPolicy,
+    CountMode,
+    TokenCount,
+    WorkingContextAssembler,
+)
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "deployment"))
@@ -7248,3 +7275,587 @@ async def test_t12_distinct_conversations_accept_concurrently(t12_http):
     )
     assert all(r.status_code == 201 for r in responses)
     assert responses[0].json()["run_id"] != responses[1].json()["run_id"]
+
+
+# T16 exercises the worker role and actual T12 durable submissions. Temporary
+# standalone rows model already accepted work without adding T21 submission.
+class T16Counter:
+    def count(self, tokenizer_id, value):
+        assert tokenizer_id == "synthetic-t16-tokenizer"
+        return TokenCount(len(value), CountMode.EXACT)
+
+
+class T16Provider:
+    def __init__(self, *events, before_terminal=None):
+        self.events = events
+        self.before_terminal = before_terminal
+        self.requests = []
+        self.closed = 0
+
+    async def stream(self, request, cancellation):
+        self.requests.append(request)
+        try:
+            for event in self.events:
+                yield event
+            if self.before_terminal is not None:
+                await self.before_terminal()
+        finally:
+            self.closed += 1
+
+
+class T16Harness:
+    def __init__(self, http):
+        self.http = http
+        self.rows = http.cases
+        self.url = http.services.auth_database.engine.url.set(
+            username="mimir_worker",
+            password=self.rows.database.passwords["mimir_worker"].read_text().strip(),
+        )
+        self.store = self.new_store()
+        self.registry = ModelRegistry(
+            (
+                ProviderConfiguration(
+                    provider_config_id="synthetic-inference", endpoint="synthetic"
+                ),
+            ),
+            (
+                ModelConfiguration(
+                    model_config_id="synthetic-t12-model",
+                    provider_config_id="synthetic-inference",
+                    model_id="synthetic",
+                    tokenizer_id="synthetic-t16-tokenizer",
+                    context_tokens=2_000_000,
+                    max_output_tokens=4,
+                    capabilities=frozenset({Capability.STREAMING, Capability.USAGE}),
+                ),
+            ),
+            "synthetic-t12-model",
+        )
+        self.assembler = WorkingContextAssembler(
+            "Trusted synthetic guidance", ContextPolicy(1, 0, 0, 0, 0), T16Counter()
+        )
+
+    def new_store(self):
+        return PostgresRunStore(self.url, UUID7IDs(), "synthetic-memory")
+
+    def executor(self, provider, *, store=None, heartbeat=30):
+        return RunExecutor(
+            self.store if store is None else store,
+            self.registry,
+            InferenceService(self.registry, {"synthetic-inference": provider}),
+            self.assembler,
+            heartbeat_seconds=heartbeat,
+        )
+
+    async def submit(self, *, conversation=None, key="synthetic-t16-key"):
+        result = await t12_post(self.http, conversation=conversation, key=key)
+        assert result.status_code == 201, result.text
+        body = result.json()
+        return RunTarget(uuid.UUID(self.rows.user), uuid.UUID(body["run_id"])), body
+
+    def standalone(self):
+        target = RunTarget(uuid.UUID(self.rows.user), uuid.uuid7())
+        self.rows.actor(f"""
+            INSERT INTO runtime.model_runs (run_id,user_id,kind,model_config_id,input_text)
+            VALUES ('{target.run_id}','{target.owner_id}','standalone','synthetic-t12-model','temporary synthetic');
+            {self.rows.operation_sql(f"synthetic-t16-{target.run_id}", target.run_id, "standalone_submit")}
+        """)
+        return target
+
+    def expire(self, target):
+        self.rows.actor(
+            "UPDATE runtime.model_runs SET lease_expires_at=clock_timestamp()-interval '1 second' "
+            f"WHERE run_id='{target.run_id}'",
+            role="worker",
+        )
+
+    def record(self, target):
+        return json.loads(
+            self.rows.actor(f"""
+            SELECT row_to_json(r) FROM runtime.model_runs r WHERE run_id='{target.run_id}'
+        """).stdout
+        )
+
+    def state(self):
+        return self.rows.actor("""
+            SELECT count(*) FROM archive.conversations;
+            SELECT count(*) FROM archive.messages;
+            SELECT count(*) FROM archive.message_revisions;
+            SELECT count(*) FROM runtime.jobs;
+            SELECT count(*) FROM runtime.memory_ingestions;
+        """).stdout.splitlines()
+
+    async def checkpointed_lease(self, target, delta="synthetic partial"):
+        lease = await self.store.claim(target)
+        assert not isinstance(lease, str)
+        inputs = await self.store.load_context(lease)
+        diagnostics = self.assembler.assemble(
+            inputs, self.registry.model(), reserved_output_tokens=4
+        ).diagnostics
+        assert not await self.store.begin_attempt(
+            lease, "synthetic-inference", diagnostics
+        )
+        await self.store.checkpoint(lease, 0, delta)
+        return lease
+
+
+@pytest_asyncio.fixture
+async def t16(t12_http):
+    harness = T16Harness(t12_http)
+    try:
+        yield harness
+    finally:
+        await harness.store.close()
+
+
+@pytest.mark.asyncio
+async def test_t16_conversational_finalization_uses_exact_revision_pair_and_canonical_unicode(
+    t16,
+):
+    rows = t16.rows
+    child = await rows.branch()
+    target, accepted = await t16.submit(conversation=child.conversation_id)
+    provider = T16Provider(
+        TextDelta(text="é e\u0301 "),
+        TextDelta(text="中文 🌿\n\t"),
+        Usage(input_tokens=9, output_tokens=2),
+        Completed(),
+    )
+    assert await t16.executor(provider).execute(target) == "completed"
+    assert await t16.executor(provider).execute(target) == "completed"
+    assert len(provider.requests) == provider.closed == 1
+    trusted, assembled = provider.requests[0].request.prompt.split("\n", 1)
+    assert trusted == "Trusted synthetic guidance"
+    blocks = json.loads(assembled)
+    assert [block["kind"] for block in blocks] == ["project", "history", "user_input"]
+    assert blocks[1]["source_id"] == rows.revision
+    assert blocks[2]["text"] == t12_body()["content"]["text"]
+    async with rows.archive.transaction(rows.session) as unit:
+        history = (await rows.service(unit).history(child.conversation_id)).items
+        detail = await unit.conversations.get(child.conversation_id)
+        parent = await unit.conversations.get(uuid.UUID(rows.conversation))
+    assert parent.conversation_version == 1
+    assert detail.conversation_version == accepted["conversation_version"] + 1
+    assert detail.active_run_id is None
+    assert [item.ordinal for item in history] == [1, 2, 3]
+    assert history[1].message_id == uuid.UUID(accepted["message_id"])
+    assert history[2].role == "assistant"
+    assert history[2].content_text == "é e\u0301 中文 🌿\n\t"
+    assert history[2].message_id.version == history[2].revision_id.version == 7
+    assert (run := t16.record(target))["checkpoint_text"] == history[2].content_text
+    assert run["checkpoint_sequence"] == 2
+    assert run["assistant_message_id"] == str(history[2].message_id)
+    assert run["execution_token"] is run["lease_expires_at"] is None
+    assert not run["cancellation_requested"]
+    assert (
+        rows.actor(
+            f"SELECT outcome,output_visible,input_tokens,output_tokens FROM runtime.model_run_attempts WHERE run_id='{target.run_id}'"
+        ).stdout.strip()
+        == "completed|t|9|2"
+    )
+    ingestion_sql = f"""
+        SELECT row_to_json(i), j.payload, j.status
+        FROM runtime.memory_ingestions i JOIN runtime.jobs j USING (user_id,job_id)
+        WHERE i.run_id='{target.run_id}' AND j.job_type='memory_ingest'
+    """
+    record, payload, job_status = rows.actor(ingestion_sql).stdout.strip().split("|")
+    payload = json.loads(payload)
+    assert job_status == "pending"
+    assert payload == {
+        "event_version": 1,
+        "user_id": rows.user,
+        "project_id": rows.project,
+        "conversation_id": str(child.conversation_id),
+        "user_revision_id": str(history[1].revision_id),
+        "assistant_revision_id": str(history[2].revision_id),
+        "run_id": str(target.run_id),
+        "committed_at": datetime.fromisoformat(run["completed_at"])
+        .isoformat()
+        .replace("+00:00", "Z"),
+        "provider_config_id": "synthetic-memory",
+    }
+    assert json.loads(record)["user_revision_id"] == payload["user_revision_id"]
+    assert (
+        json.loads(record)["assistant_revision_id"] == payload["assistant_revision_id"]
+    )
+    assert (
+        rows.actor(
+            f"SELECT status,conversation_version FROM runtime.operation_ledger WHERE run_id='{target.run_id}'"
+        ).stdout.strip()
+        == f"completed|{accepted['conversation_version']}"
+    )
+    diagnostic = json.loads(
+        rows.actor(f"""
+        SELECT row_to_json(d) FROM runtime.context_assembly_records d WHERE run_id='{target.run_id}'
+    """).stdout
+    )
+    assert diagnostic["policy_version"] == "mimir-context-v1"
+    assert diagnostic["selected_revision_ids"] == [rows.revision]
+    assert "text" not in diagnostic and "prompt" not in diagnostic
+    replay = await t12_post(
+        t16.http, conversation=child.conversation_id, key="synthetic-t16-key"
+    )
+    assert replay.status_code == 201 and replay.json() == accepted
+
+
+@pytest.mark.asyncio
+async def test_t16_standalone_keeps_result_and_checkpoints_operational(t16):
+    target = t16.standalone()
+    before = t16.state()
+    provider = T16Provider(TextDelta(text="résultat 🌿"), Completed())
+    assert await t16.executor(provider).execute(target) == "completed"
+    run = t16.record(target)
+    assert run["final_text"] == run["checkpoint_text"] == "résultat 🌿"
+    assert run["conversation_id"] is run["assistant_message_id"] is None
+    assert datetime.fromisoformat(run["result_expires_at"]) - datetime.fromisoformat(
+        run["completed_at"]
+    ) == timedelta(hours=168)
+    assert t16.state() == before
+    assert json.loads(provider.requests[0].request.prompt.split("\n", 1)[1]) == [
+        {
+            "kind": "user_input",
+            "source_id": "current",
+            "text": "temporary synthetic",
+            "trust": "untrusted",
+        }
+    ]
+    assert (
+        t16.rows.actor(
+            f"SELECT status FROM runtime.operation_ledger WHERE run_id='{target.run_id}'"
+        ).stdout.strip()
+        == "completed"
+    )
+
+
+@pytest.mark.asyncio
+async def test_t16_running_checkpoint_cancel_and_separate_owner_scoped_claim(t16):
+    target, accepted = await t16.submit()
+    entered = asyncio.Event()
+
+    async def pause():
+        entered.set()
+        await asyncio.Event().wait()
+
+    provider = T16Provider(
+        TextDelta(text="visible synthetic partial"), before_terminal=pause
+    )
+    runner = asyncio.create_task(t16.executor(provider, heartbeat=1).execute(target))
+    try:
+        await asyncio.wait_for(entered.wait(), timeout=15)
+        expected = t16.record(target)
+        assert expected["status"] == "running"
+        assert expected["checkpoint_text"] == "visible synthetic partial"
+        assert expected["checkpoint_sequence"] == 1
+        assert (
+            t16.rows.database.sql("""
+            SELECT count(*) FROM pg_stat_activity WHERE usename='mimir_worker'
+            AND state='idle in transaction'
+        """).stdout.strip()
+            == "0"
+        )
+        other = T16Provider(Completed())
+        second = t16.new_store()
+        try:
+            assert await t16.executor(other, store=second).execute(target) == "running"
+        finally:
+            await second.close()
+        assert other.requests == []
+        duplicate = await t12_post(
+            t16.http,
+            body=t12_body(version=accepted["conversation_version"]),
+            key="second-t16-submit",
+        )
+        assert duplicate.status_code == 409
+        assert duplicate.json()["error"]["code"] == "active_run_conflict"
+        before = t16.state()
+        # The API writer may briefly wait for a worker heartbeat row lock.
+        # Keep the event loop running so that heartbeat can commit.
+        await asyncio.to_thread(
+            t16.rows.actor,
+            f"UPDATE runtime.model_runs SET cancellation_requested=true WHERE run_id='{target.run_id}'",
+        )
+        assert await asyncio.wait_for(runner, timeout=15) == "cancelled"
+    finally:
+        runner.cancel()
+        await asyncio.gather(runner, return_exceptions=True)
+    assert provider.closed == 1
+    run = t16.record(target)
+    assert run["status"] == "cancelled"
+    assert run["checkpoint_text"] == expected["checkpoint_text"]
+    assert run["checkpoint_sequence"] == expected["checkpoint_sequence"]
+    assert not run["cancellation_requested"]
+    assert t16.state() == before
+    assert (
+        t16.rows.actor(
+            f"SELECT outcome,output_visible FROM runtime.model_run_attempts WHERE run_id='{target.run_id}'"
+        ).stdout.strip()
+        == "cancelled|t"
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+async def test_t16_pending_cancellation_wins_without_creating_attempt(t16, standalone):
+    target = t16.standalone() if standalone else (await t16.submit())[0]
+    before = t16.state()
+    t16.rows.actor(
+        f"UPDATE runtime.model_runs SET cancellation_requested=true WHERE run_id='{target.run_id}'"
+    )
+    provider = T16Provider(Completed())
+    assert await t16.executor(provider).execute(target) == "cancelled"
+    assert await t16.executor(provider).execute(target) == "cancelled"
+    run = t16.record(target)
+    assert run["status"] == "cancelled" and not run["cancellation_requested"]
+    assert run["started_at"] is run["execution_token"] is None
+    assert (
+        t16.rows.actor(
+            f"SELECT count(*) FROM runtime.model_run_attempts WHERE run_id='{target.run_id}'"
+        ).stdout.strip()
+        == "0"
+    )
+    assert t16.state() == before
+    assert provider.requests == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+async def test_t16_expired_executor_is_fenced_and_restart_never_replays(
+    t16, standalone
+):
+    target = t16.standalone() if standalone else (await t16.submit())[0]
+    lease = await t16.checkpointed_lease(target)
+    before = t16.state()
+    with pytest.raises(RunLeaseLost):
+        await t16.store.checkpoint(
+            replace(lease, token=uuid.uuid7()), 1, "mismatched token"
+        )
+    with pytest.raises(RunLeaseLost):
+        await t16.store.finish(
+            replace(lease, generation=lease.generation + 1), Completed()
+        )
+    t16.expire(target)
+    with pytest.raises(RunLeaseLost):
+        await t16.store.renew(lease)
+    with pytest.raises(RunLeaseLost):
+        await t16.store.checkpoint(lease, 1, "late synthetic delta")
+    with pytest.raises(RunLeaseLost):
+        await t16.store.finish(lease, Completed())
+    provider = T16Provider(Completed())
+    recovered = t16.new_store()
+    try:
+        assert (
+            await t16.executor(provider, store=recovered).execute(target)
+            == "interrupted"
+        )
+        assert (
+            await t16.executor(provider, store=recovered).execute(target)
+            == "interrupted"
+        )
+        with pytest.raises(RunSettled, match="interrupted"):
+            await t16.store.finish(lease, Completed())
+    finally:
+        await recovered.close()
+    assert provider.requests == []
+    run = t16.record(target)
+    assert run["status"] == "interrupted"
+    assert (
+        run["checkpoint_text"] == "synthetic partial"
+        and run["checkpoint_sequence"] == 1
+    )
+    assert run["execution_generation"] == lease.generation
+    assert run["execution_token"] is run["lease_expires_at"] is None
+    assert (
+        t16.rows.actor(
+            f"SELECT outcome,output_visible FROM runtime.model_run_attempts WHERE run_id='{target.run_id}'"
+        ).stdout.strip()
+        == "interrupted|t"
+    )
+    assert t16.state() == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("first", ("race", "completed", "cancelled"))
+async def test_t16_competing_completion_and_cancellation_have_one_terminal_commit(
+    t16, first
+):
+    target, _ = await t16.submit()
+    lease = await t16.checkpointed_lease(target)
+    t16.rows.actor(
+        f"UPDATE runtime.model_runs SET cancellation_requested=true WHERE run_id='{target.run_id}'"
+    )
+    before = list(map(int, t16.state()))
+    second = t16.new_store()
+
+    async def finish(store, terminal):
+        try:
+            return "winner", await store.finish(lease, terminal)
+        except RunSettled as settled:
+            return "settled", settled.state
+
+    try:
+        if first == "race":
+            outcomes = await asyncio.wait_for(
+                asyncio.gather(
+                    finish(t16.store, Completed()), finish(second, Cancelled())
+                ),
+                timeout=15,
+            )
+        else:
+            winner, loser = (
+                (Completed(), Cancelled())
+                if first == "completed"
+                else (Cancelled(), Completed())
+            )
+            outcomes = [await finish(t16.store, winner), await finish(second, loser)]
+    finally:
+        await second.close()
+    run = t16.record(target)
+    winning_state = run["status"]
+    assert sorted(outcomes) == [("settled", winning_state), ("winner", winning_state)]
+    if first != "race":
+        assert winning_state == first
+    assert (
+        winning_state in {"completed", "cancelled"}
+        and not run["cancellation_requested"]
+    )
+    increments = [0, 1, 1, 1, 1] if winning_state == "completed" else [0] * 5
+    assert list(map(int, t16.state())) == [
+        value + delta for value, delta in zip(before, increments, strict=True)
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("deferred", (False, True))
+async def test_t16_real_finalization_failure_rolls_back_entire_commit(t16, deferred):
+    target, accepted = await t16.submit()
+    lease = await t16.checkpointed_lease(target)
+    before = t12_state(t16.rows)
+    counts = t16.state()
+    table = "runtime.memory_ingestions"
+    function = "runtime.t16_reject_" + uuid.uuid4().hex
+    trigger = "t16_reject_insert"
+    t16.rows.database.sql(f"""
+        CREATE FUNCTION {function}() RETURNS trigger LANGUAGE plpgsql AS $body$
+        BEGIN IF NEW.user_id='{t16.rows.user}' THEN RAISE EXCEPTION 'synthetic T16 rollback' USING ERRCODE='23514'; END IF; RETURN NEW; END $body$;
+        CREATE {"CONSTRAINT" if deferred else ""} TRIGGER {trigger}
+        {"AFTER" if deferred else "BEFORE"} INSERT ON {table}
+        {"DEFERRABLE INITIALLY DEFERRED" if deferred else ""}
+        FOR EACH ROW EXECUTE FUNCTION {function}();
+    """)
+    try:
+        with pytest.raises(RunStorageError, match="^Run storage unavailable$"):
+            await t16.store.finish(lease, Completed())
+        assert t16.state() == counts and t12_state(t16.rows) == before
+        run = t16.record(target)
+        assert run["status"] == "running"
+        assert run["checkpoint_text"] == "synthetic partial"
+        assert run["assistant_message_id"] is None
+        assert (
+            t16.rows.actor(
+                f"SELECT completed_at IS NULL FROM runtime.model_run_attempts WHERE run_id='{target.run_id}'"
+            ).stdout.strip()
+            == "t"
+        )
+        assert (
+            t16.rows.actor(
+                f"SELECT status,resolved_at IS NULL,conversation_version FROM runtime.operation_ledger WHERE run_id='{target.run_id}'"
+            ).stdout.strip()
+            == f"accepted|t|{accepted['conversation_version']}"
+        )
+    finally:
+        t16.rows.database.sql(
+            f"DROP TRIGGER {trigger} ON {table}; DROP FUNCTION {function}()"
+        )
+    # An active executor can retry the same durable transaction without new inference.
+    assert await t16.store.finish(lease, Completed()) == "completed"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("fence", ("ancestor", "account", "inactive"))
+async def test_t16_owner_scope_and_established_fences_prevent_execution_and_finalization(
+    t16, fence
+):
+    child = await t16.rows.branch()
+    target, _ = await t16.submit(conversation=child.conversation_id)
+    standalone = t16.standalone()
+    before = t16.state()
+    foreign = await t16.http.foreign.get("users/me")
+    assert foreign.status_code == 200
+    foreign_id = uuid.UUID(foreign.json()["user_id"])
+    provider = T16Provider(Completed())
+    for candidate in (target, standalone):
+        with pytest.raises(RunUnavailable):
+            await t16.executor(provider).execute(
+                RunTarget(foreign_id, candidate.run_id)
+            )
+    lease = await t16.checkpointed_lease(target)
+    if fence == "ancestor":
+        t16.rows.fence(t16.rows.conversation)
+    elif fence == "account":
+        t16.rows.account_fence("fenced")
+    else:
+        t16.rows.database.sql(
+            f"UPDATE archive.users SET status='disabled' WHERE user_id='{target.owner_id}'"
+        )
+    with pytest.raises(RunUnavailable):
+        await t16.executor(provider).execute(target)
+    with pytest.raises(RunUnavailable):
+        await t16.store.checkpoint(lease, 1, "fenced synthetic output")
+    with pytest.raises(RunUnavailable):
+        await t16.store.finish(lease, Completed())
+    if fence != "ancestor":
+        with pytest.raises(RunUnavailable):
+            await t16.executor(provider).execute(standalone)
+    assert t16.state() == before
+    assert provider.requests == []
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "outputs,expected,error",
+    (
+        (("é" * 524288,), "completed", None),
+        (("é" * 524288, "a"), "failed", "payload_too_large"),
+        (("prefix", "bad\x00"), "failed", "dependency_unavailable"),
+    ),
+)
+async def test_t16_utf8_output_limit_and_invalid_scalar_leave_no_failed_assistant(
+    t16, outputs, expected, error
+):
+    target, _ = await t16.submit()
+    before = list(map(int, t16.state()))
+    provider = T16Provider(*(TextDelta(text=value) for value in outputs), Completed())
+    assert await t16.executor(provider).execute(target) == expected
+    run = t16.record(target)
+    assert run["error_code"] == error
+    assert run["checkpoint_text"] == outputs[0]
+    assert run["checkpoint_sequence"] == 1
+    if expected == "completed":
+        assert run["assistant_message_id"] is not None
+        assert (
+            t16.rows.actor(f"""
+            SELECT octet_length(content_text) FROM archive.message_revisions
+            WHERE message_id='{run["assistant_message_id"]}'
+        """).stdout.strip()
+            == "1048576"
+        )
+        assert list(map(int, t16.state())) == [
+            value + delta for value, delta in zip(before, [0, 1, 1, 1, 1], strict=True)
+        ]
+    else:
+        assert run["assistant_message_id"] is None
+        assert list(map(int, t16.state())) == before
+
+
+@pytest.mark.asyncio
+async def test_t16_interrupted_provider_preserves_only_operational_partial_state(t16):
+    target, _ = await t16.submit()
+    before = t16.state()
+    provider = T16Provider(
+        TextDelta(text="interrupted synthetic partial"), Interrupted()
+    )
+    assert await t16.executor(provider).execute(target) == "interrupted"
+    assert await t16.executor(provider).execute(target) == "interrupted"
+    assert len(provider.requests) == provider.closed == 1
+    assert t16.record(target)["checkpoint_text"] == "interrupted synthetic partial"
+    assert t16.state() == before
