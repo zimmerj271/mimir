@@ -13,6 +13,22 @@ Mandatory matrix columns: `requirement ID | normative source | implementation ow
 
 Examples to seed the matrix (not test-pass claims): auth/session renewal → T24/CLI-04; conversation reassignment → T25/CLI-05; idempotent creation → T26/CLI-05; accepted-op recovery → T23/CLI-07; SSE/status/cancel reconciliation → T27/CLI-14/CLI-15; account deletion fences → T35; restore safety → T37; cross-tenant memory isolation → T31/T34.
 
+## T15 scoped Ollama adapter verification
+
+The owner authorized this additive T15 implementation-evidence entry.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `INFER-01` | docs/acceptance/REQUIREMENTS.md | T15 Ollama adapter | backend/tests/test_inference_ollama.py | fake HTTP transport and opt-in Compose Ollama smoke | Candidate | Submitted SHA in T15 PR | Shared typed port, local Compose endpoint, installed model capability check, exact prompt mapping, disabled prompt truncation and context shifting. |
+| `INF-01` | backend/ACCEPTANCE_TESTS.md | T15 Ollama stream subset | backend/tests/test_inference_ollama.py | fake HTTP transport | Candidate | Submitted SHA in T15 PR | Ordered NDJSON deltas, usage and terminal mapping. Typed errors for malformed frames, context overflow, HTTP errors and timeouts. |
+| `INF-02` | backend/ACCEPTANCE_TESTS.md | T15 Ollama stream subset | backend/tests/test_inference_ollama.py | fake HTTP transport | Candidate | Submitted SHA in T15 PR | Cancellation during metadata lookup and generation, early consumer close, interrupted output and request-local cleanup with another run on the shared provider. |
+
+The optional smoke test uses an already-installed local model selected with
+`MIMIR_OLLAMA_SMOKE_MODEL` and runs from the private Compose network. Run
+`uv run --locked pytest -q tests/test_inference_ollama.py -k live` there.
+Durable finalization, crash recovery, public SSE, integration conformance and
+release acceptance retain their existing assignments.
+
 ## T14 scoped working-context verification
 
 Acceptance IDs: CTX-01, CTX-02 and CTX-03. The standalone input case in the
