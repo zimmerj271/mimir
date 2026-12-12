@@ -13,6 +13,23 @@ Mandatory matrix columns: `requirement ID | normative source | implementation ow
 
 Examples to seed the matrix (not test-pass claims): auth/session renewal → T24/CLI-04; conversation reassignment → T25/CLI-05; idempotent creation → T26/CLI-05; accepted-op recovery → T23/CLI-07; SSE/status/cancel reconciliation → T27/CLI-14/CLI-15; account deletion fences → T35; restore safety → T37; cross-tenant memory isolation → T31/T34.
 
+## T13 scoped inference port verification
+
+Acceptance IDs: INFER-01 (port/fake subset), INF-01 and INF-02 (stream-only subsets).
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `INFER-01` | docs/acceptance/REQUIREMENTS.md | T13 port/fake; T15 Ollama; T28 conformance | backend/tests/test_inference.py | deterministic unit/fake | Candidate; port/fake subset only | Submitted SHA in T13 PR | Structural typed provider seam; immutable model/provider configuration; capabilities and admission validation; no OpenVINO or real provider |
+| `INF-01` | backend/ACCEPTANCE_TESTS.md | T13 stream; T16 durable finalization | backend/tests/test_inference.py | deterministic unit/fake | Candidate; stream subset only | Submitted SHA in T13 PR | Ordered lossless deltas, run identity, contiguous internal event sequence, optional usage and exactly one terminal outcome; malformed provider ordering, byte/scalar boundaries and cleanup failures |
+| `INF-02` | backend/ACCEPTANCE_TESTS.md | T13 cooperative stream; T16/T19 durable execution/control | backend/tests/test_inference.py | deterministic unit/fake | Candidate; stream subset only | Submitted SHA in T13 PR | Cancellation before/during generation and completion races, producer interruption, consumer cleanup, concurrent run isolation and no retries after visible output |
+
+This evidence does not claim Ollama compatibility, durable assistant/run/job
+atomicity, checkpoint/crash recovery, first-commit-wins durable cancellation,
+public SSE serialization/handoff, HTTP authentication or release acceptance.
+T14/T15/T16/T18/T19/T28 retain those assigned responsibilities. Internal sequences
+count all events; public contiguous text-only sequences remain unchanged.
+No normative requirement ownership, broader acceptance status or contract changes.
+
 ## T12 scoped atomic submission verification
 
 Owner-approved clarifications and compatibility disposition are recorded in
