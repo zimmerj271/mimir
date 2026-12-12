@@ -8,6 +8,7 @@ from uuid import uuid4
 import httpx
 import pytest
 
+from mimir_backend.canonical_text import MAX_TEXT_BYTES
 from mimir_backend.inference import (
     CancellationToken,
     Cancelled,
@@ -28,6 +29,16 @@ from mimir_backend.inference import (
     Usage,
 )
 from mimir_backend.inference_ollama import OLLAMA_ENDPOINT, OllamaInferenceProvider
+from mimir_backend.working_context import (
+    ContextInput,
+    ContextPolicy,
+    CountMode,
+    CurrentPrompt,
+    MemoryContext,
+    MemoryStatus,
+    TokenCount,
+    WorkingContextAssembler,
+)
 
 _NDJSON = {"content-type": "application/x-ndjson"}
 _TERMINAL = b'{"response":"","done":true,"done_reason":"stop"}\n'
@@ -37,6 +48,7 @@ def _service(
     provider: OllamaInferenceProvider,
     *,
     endpoint: str = OLLAMA_ENDPOINT,
+    model: ModelConfiguration | None = None,
     capabilities: frozenset[Capability] = frozenset(Capability),
     model_id: str = "test-model:local",
     context_tokens: int = 2048,
@@ -44,14 +56,18 @@ def _service(
     configuration = ProviderConfiguration(
         provider_config_id="ollama", endpoint=endpoint
     )
-    model = ModelConfiguration(
-        model_config_id="test",
-        provider_config_id="ollama",
-        model_id=model_id,
-        context_tokens=context_tokens,
-        max_output_tokens=32,
-        tokenizer_id="test",
-        capabilities=capabilities,
+    model = (
+        model
+        if model is not None
+        else ModelConfiguration(
+            model_config_id="test",
+            provider_config_id="ollama",
+            model_id=model_id,
+            context_tokens=context_tokens,
+            max_output_tokens=32,
+            tokenizer_id="test",
+            capabilities=capabilities,
+        )
     )
     registry = ModelRegistry((configuration,), (model,), default="test")
     return InferenceService(registry, {"ollama": provider})
@@ -100,6 +116,80 @@ class _Body(httpx.AsyncByteStream):
 
 def _installed() -> httpx.Response:
     return httpx.Response(200, json={"capabilities": ["completion"]})
+
+
+class _CharacterTokenCounter:
+    """Synthetic tokenizer with one token per Unicode scalar."""
+
+    def count(self, tokenizer_id: str, text: str) -> TokenCount:
+        assert tokenizer_id == "fixture-characters"
+        return TokenCount(len(text), CountMode.EXACT)
+
+
+@pytest.mark.asyncio
+async def test_accepts_in_budget_assembled_prompt_above_canonical_message_byte_cap() -> (
+    None
+):
+    model = ModelConfiguration(
+        model_config_id="test",
+        provider_config_id="ollama",
+        model_id="test-model:local",
+        context_tokens=263_000,
+        max_output_tokens=32,
+        tokenizer_id="fixture-characters",
+        capabilities=frozenset(Capability),
+    )
+    message = "🌱" * (MAX_TEXT_BYTES // 4)
+    assert len(message.encode("utf-8")) == MAX_TEXT_BYTES
+    context = WorkingContextAssembler(
+        "Static fixture guidance.",
+        ContextPolicy(0, 0, 0, 2, 1),
+        _CharacterTokenCounter(),
+    ).assemble(
+        ContextInput(CurrentPrompt(message), MemoryContext(MemoryStatus.BYPASSED)),
+        model,
+        reserved_output_tokens=8,
+    )
+    assert len(context.prompt.encode("utf-8")) > MAX_TEXT_BYTES
+    calls = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(request.url.path)
+        if request.url.path == "/api/show":
+            return _installed()
+        assert request.url.path == "/api/generate"
+        payload = json.loads(request.content)
+        assert payload["prompt"].encode("utf-8") == context.prompt.encode("utf-8")
+        assert payload["options"] == {"num_ctx": model.context_tokens, "num_predict": 8}
+        assert payload["truncate"] is False
+        return httpx.Response(200, headers=_NDJSON, content=_TERMINAL)
+
+    provider = OllamaInferenceProvider(httpx.MockTransport(handler))
+    try:
+        events = await _collect(
+            _service(provider, model=model), _request(prompt=context.prompt)
+        )
+        assert calls == ["/api/show", "/api/generate"]
+        assert [event.payload for event in events] == [Started(), Completed()]
+    finally:
+        await provider.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("prompt", ["", "\x00", "\ud800"])
+async def test_rejects_invalid_assembled_prompt_before_http(prompt: str) -> None:
+    def unexpected(request: httpx.Request) -> httpx.Response:
+        pytest.fail(f"Unexpected upstream path {request.url.path}")
+
+    provider = OllamaInferenceProvider(httpx.MockTransport(unexpected))
+    try:
+        events = await _collect(_service(provider), _request(prompt=prompt))
+        assert [event.payload for event in events] == [
+            Started(),
+            Failed(error_code=FailureCode.INVALID_REQUEST),
+        ]
+    finally:
+        await provider.aclose()
 
 
 def _fixture_provider(

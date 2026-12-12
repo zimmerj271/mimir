@@ -19,7 +19,7 @@ The owner authorized this additive T15 implementation-evidence entry.
 
 | requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
 |---|---|---|---|---|---|---|---|
-| `INFER-01` | docs/acceptance/REQUIREMENTS.md | T15 Ollama adapter | backend/tests/test_inference_ollama.py | fake HTTP transport and opt-in Compose Ollama smoke | Candidate | Submitted SHA in T15 PR | Shared typed port, local Compose endpoint, installed model capability check, exact prompt mapping, disabled prompt truncation and context shifting. |
+| `INFER-01` | docs/acceptance/REQUIREMENTS.md | T15 Ollama adapter | backend/tests/test_inference_ollama.py | fake HTTP transport and opt-in Compose Ollama smoke | Candidate | Submitted SHA in T15 PR | Shared typed port, local Compose endpoint, installed model capability check, scalar validation, lossless transport of in-budget assembled context above the canonical message byte cap, disabled prompt truncation and context shifting. |
 | `INF-01` | backend/ACCEPTANCE_TESTS.md | T15 Ollama stream subset | backend/tests/test_inference_ollama.py | fake HTTP transport | Candidate | Submitted SHA in T15 PR | Ordered NDJSON deltas, usage and terminal mapping. Typed errors for malformed frames, context overflow, HTTP errors and timeouts. |
 | `INF-02` | backend/ACCEPTANCE_TESTS.md | T15 Ollama stream subset | backend/tests/test_inference_ollama.py | fake HTTP transport | Candidate | Submitted SHA in T15 PR | Cancellation during metadata lookup and generation, early consumer close, interrupted output and request-local cleanup with another run on the shared provider. |
 

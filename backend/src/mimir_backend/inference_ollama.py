@@ -122,8 +122,10 @@ class OllamaInferenceProvider:
         prompt = request.request.prompt
         if request.provider.endpoint not in (OLLAMA_ENDPOINT, f"{OLLAMA_ENDPOINT}/"):
             raise InferenceFailure(FailureCode.DEPENDENCY_UNAVAILABLE)
+        # Assembled context includes framing and other text blocks. Its size is
+        # governed by the model's token budget, independent of canonical messages.
         try:
-            CanonicalText.validate(prompt)
+            CanonicalText.encode_scalar_utf8(prompt)
         except InvalidCanonicalText:
             raise InferenceFailure(FailureCode.INVALID_REQUEST) from None
         if not prompt:
