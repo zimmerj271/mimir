@@ -1,6 +1,7 @@
 """Execute one durable, trusted owner-scoped run independently of HTTP or SSE."""
 
 import asyncio
+from collections.abc import AsyncGenerator
 from contextlib import aclosing
 from dataclasses import dataclass
 from typing import Literal, Protocol
@@ -27,6 +28,7 @@ from mimir_backend.inference import (
 from mimir_backend.working_context import (
     ContextDiagnostics,
     ContextInput,
+    HistoryTurn,
     WorkingContextAssembler,
 )
 
@@ -70,11 +72,17 @@ class RunLease:
     model_config_id: str
 
 
+@dataclass(frozen=True, slots=True)
+class RunContext:
+    inputs: ContextInput
+    history: AsyncGenerator[HistoryTurn]
+
+
 class RunStore(Protocol):
     """Each call ends its own transaction before returning to the executor."""
 
     async def claim(self, target: RunTarget) -> RunLease | RunState: ...
-    async def load_context(self, lease: RunLease) -> ContextInput: ...
+    async def load_context(self, lease: RunLease) -> RunContext: ...
     async def begin_attempt(
         self, lease: RunLease, provider_config_id: str, diagnostics: ContextDiagnostics
     ) -> bool: ...
@@ -149,10 +157,14 @@ class RunExecutor:
     ) -> TerminalState:
         try:
             model = self._models.model(lease.model_config_id)
-            inputs = await self._store.load_context(lease)
-            context = self._assembler.assemble(
-                inputs, model, reserved_output_tokens=model.max_output_tokens
-            )
+            context_input = await self._store.load_context(lease)
+            async with aclosing(context_input.history) as history:
+                context = await self._assembler.assemble_run_history(
+                    context_input.inputs,
+                    model,
+                    history,
+                    reserved_output_tokens=model.max_output_tokens,
+                )
         except UnknownModel:
             return await self._store.finish(
                 lease, Failed(error_code=FailureCode.DEPENDENCY_UNAVAILABLE)

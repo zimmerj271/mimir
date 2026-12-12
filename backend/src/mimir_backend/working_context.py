@@ -1,7 +1,7 @@
 """Assemble working context from inputs authorized and gathered by the caller."""
 
 import json
-from collections.abc import Iterator
+from collections.abc import AsyncIterable, Iterator
 from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Literal, Protocol
@@ -250,6 +250,14 @@ class _Selection:
         self.omissions.append(ContextOmission("memory", (result.memory_id,), reason))
 
 
+@dataclass(frozen=True, slots=True)
+class _MandatoryPrompt:
+    project: str | None = field(repr=False)
+    current: str = field(repr=False)
+    rendered: str = field(repr=False)
+    count: TokenCount
+
+
 class WorkingContextAssembler:
     """Allocate optional context and recount the resulting model input.
 
@@ -273,6 +281,51 @@ class WorkingContextAssembler:
         *,
         reserved_output_tokens: int,
     ) -> AssembledContext:
+        mandatory, selection = self._prepare(inputs, model, reserved_output_tokens)
+        turns = self._recent_turns(inputs.history)
+        if self._policy.history_soft_min_turns:
+            for messages in turns:
+                self._select_turn(inputs, model, messages, selection)
+                if len(selection.turns) == self._policy.history_soft_min_turns:
+                    break
+        self._select_memories(inputs, model, selection)
+        for messages in turns:
+            self._select_turn(inputs, model, messages, selection)
+        return self._complete(
+            inputs, model, mandatory, selection, reserved_output_tokens
+        )
+
+    async def assemble_run_history(
+        self,
+        inputs: ContextInput,
+        model: ModelConfiguration,
+        newest_first: AsyncIterable[HistoryTurn],
+        *,
+        reserved_output_tokens: int,
+    ) -> AssembledContext:
+        """Consume chronological whole turns from newest to oldest for a T16 run.
+
+        Without retrieved memories, the ordered history scan is identical on
+        both sides of the soft minimum. Consume each turn as it arrives so only
+        admitted history is kept for the final model count.
+        """
+        if inputs.history or inputs.memory.results:
+            raise InvalidInferenceRequest
+        mandatory, selection = self._prepare(inputs, model, reserved_output_tokens)
+        async for turn in newest_first:
+            self._select_turn(inputs, model, turn.messages, selection)
+            # Release a rejected turn before requesting the next one.
+            del turn
+        return self._complete(
+            inputs, model, mandatory, selection, reserved_output_tokens
+        )
+
+    def _prepare(
+        self,
+        inputs: ContextInput,
+        model: ModelConfiguration,
+        reserved_output_tokens: int,
+    ) -> tuple[_MandatoryPrompt, _Selection]:
         if (
             type(reserved_output_tokens) is not int
             or not 0 < reserved_output_tokens <= model.max_output_tokens
@@ -296,20 +349,19 @@ class WorkingContextAssembler:
         if mandatory_count.tokens > available:
             raise ContextBudgetExceeded
 
-        # Only the complete prompt has a provider-compatible count. In the
-        # first pass, approximate marginal costs with each serialized unit and
-        # its separating comma, then verify the whole string in the second.
-        selection = _Selection(available, mandatory_count.tokens)
-        turns = self._recent_turns(inputs.history)
-        if self._policy.history_soft_min_turns:
-            for messages in turns:
-                self._select_turn(inputs, model, messages, selection)
-                if len(selection.turns) == self._policy.history_soft_min_turns:
-                    break
-        self._select_memories(inputs, model, selection)
-        for messages in turns:
-            self._select_turn(inputs, model, messages, selection)
+        return (
+            _MandatoryPrompt(project, current, mandatory_prompt, mandatory_count),
+            _Selection(available, mandatory_count.tokens),
+        )
 
+    def _complete(
+        self,
+        inputs: ContextInput,
+        model: ModelConfiguration,
+        mandatory: _MandatoryPrompt,
+        selection: _Selection,
+        reserved_output_tokens: int,
+    ) -> AssembledContext:
         # Provider order controls admission. Score and identity control the
         # serialization order and which memory is least relevant on recount.
         selection.memories.sort(
@@ -318,16 +370,21 @@ class WorkingContextAssembler:
         selection.turns.sort(key=lambda turn: turn.messages[-1].ordinal)
         provisional_memory_count = len(selection.memories)
         prompt, count = self._fit_final(
-            model, selection, project, current, mandatory_prompt, mandatory_count
+            model,
+            selection,
+            mandatory.project,
+            mandatory.current,
+            mandatory.rendered,
+            mandatory.count,
         )
         if len(selection.memories) < provisional_memory_count:
             selection, prompt, count = self._reallocate_history(
                 inputs,
                 model,
                 selection,
-                project,
-                current,
-                mandatory_count,
+                mandatory.project,
+                mandatory.current,
+                mandatory.count,
                 (prompt, count),
             )
         return AssembledContext(
@@ -425,6 +482,8 @@ class WorkingContextAssembler:
             _Block("history", str(m.revision_id), m.content_text).encode()
             for m in messages
         )
+        # Count each marginal unit with its separator, then verify the entire
+        # model input in _fit_final.
         cost = self._count(model, ",".join(blocks) + ",").tokens
         return _SelectedTurn(messages, blocks, cost)
 

@@ -1,7 +1,8 @@
 """Short owner-bound PostgreSQL transactions for the durable run executor."""
 
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Mapping
 from contextlib import asynccontextmanager
+from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
@@ -35,6 +36,7 @@ from mimir_backend.inference import (
     Usage,
 )
 from mimir_backend.run_executor import (
+    RunContext,
     RunLease,
     RunLeaseLost,
     RunSettled,
@@ -66,6 +68,9 @@ _VISIBLE = (
     "AND (r.conversation_id IS NULL OR EXISTS (SELECT FROM archive.visible_conversations c "
     "WHERE c.user_id=r.user_id AND c.conversation_id=r.conversation_id))"
 )
+# A transfer limit, independent of admission or model behavior. V003 bounds
+# each content_text to MAX_TEXT_BYTES, including legacy archive revisions.
+_HISTORY_PAGE_ROWS = 8
 
 
 class _Run(ArchiveModel):
@@ -78,6 +83,13 @@ class _Run(ArchiveModel):
     execution_token: UUID | None = Field(repr=False)
     execution_generation: int
     lease_live: bool
+
+
+@dataclass(frozen=True, slots=True)
+class _HistoryStart:
+    conversation_id: UUID
+    through: int
+    inherited_revisions: int
 
 
 class PostgresRunStore:
@@ -153,10 +165,36 @@ class PostgresRunStore:
             )
             return RunLease(target, token, generation, run.model_config_id)
 
-    async def load_context(self, lease: RunLease) -> ContextInput:
+    async def load_context(self, lease: RunLease) -> RunContext:
         async with self._transaction(lease.target, snapshot=True) as unit:
             run = await unit.read(lease)
-            return await unit.context(run)
+            inputs, start = await unit.context(run)
+        return RunContext(inputs, self._history(lease, start))
+
+    async def _history(
+        self, lease: RunLease, start: _HistoryStart | None
+    ) -> AsyncGenerator[HistoryTurn]:
+        if start is None:
+            return
+        through = start.through
+        group: list[VisibleMessage] = []
+        # Local and inherited ordinals before the accepted input are immutable.
+        # Each page revalidates lease and visibility in a fresh short snapshot.
+        while through > 0:
+            first = max(1, through - _HISTORY_PAGE_ROWS + 1)
+            async with self._transaction(lease.target, snapshot=True) as unit:
+                if (await unit.read(lease)).conversation_id != start.conversation_id:
+                    raise RunUnavailable
+                page = await unit.history_page(start, first, through)
+            for message in page:
+                group.append(message)
+                if message.role == "user":
+                    yield HistoryTurn(tuple(reversed(group)))
+                    group.clear()
+            del page
+            through = first - 1
+        if group:
+            yield HistoryTurn(tuple(reversed(group)))
 
     async def begin_attempt(
         self, lease: RunLease, provider_config_id: str, diagnostics: ContextDiagnostics
@@ -306,7 +344,7 @@ class _RunTransaction:
         ):
             raise RunLeaseLost
 
-    async def context(self, run: _Run) -> ContextInput:
+    async def context(self, run: _Run) -> tuple[ContextInput, _HistoryStart | None]:
         memory = MemoryContext(MemoryStatus.BYPASSED)
         if run.conversation_id is None:
             row = await self.one(
@@ -315,54 +353,75 @@ class _RunTransaction:
             prompt = row["input_text"]
             if not isinstance(prompt, str):
                 raise InvalidInferenceRequest
-            return ContextInput(CurrentPrompt(CanonicalText.validate(prompt)), memory)
+            return ContextInput(
+                CurrentPrompt(CanonicalText.validate(prompt)), memory
+            ), None
 
         conversation = run.conversation_id
-        messages = await self.rows(
-            "WITH visible AS (SELECT message_id,revision_id,conversation_id,ordinal "
-            "FROM archive.conversation_visible_revisions WHERE user_id=:owner "
-            "AND conversation_id=:conversation) "
-            "SELECT v.message_id,v.revision_id,v.conversation_id,v.ordinal,"
-            "m.role,m.created_at,r.content_text FROM visible v "
-            "JOIN archive.messages m ON m.user_id=:owner AND m.message_id=v.message_id "
-            "JOIN archive.message_revisions r ON r.user_id=:owner "
-            "AND r.message_id=v.message_id AND r.revision_id=v.revision_id "
-            "WHERE v.ordinal<=(SELECT ordinal FROM visible WHERE message_id=:input) "
-            "ORDER BY v.ordinal",
+        row = await self.one(
+            "SELECT m.ordinal,c.inherited_revision_count,c.project_id,"
+            "r.revision_id,r.content_text FROM archive.messages m "
+            "JOIN archive.visible_conversations c USING (user_id,conversation_id) "
+            "JOIN archive.message_revisions r ON r.user_id=m.user_id "
+            "AND r.message_id=m.message_id AND r.revision_id=m.current_revision_id "
+            "WHERE m.user_id=:owner AND m.conversation_id=:conversation "
+            "AND m.message_id=:input AND m.role='user'",
             {"conversation": conversation, "input": run.input_message_id},
         )
-        if not messages:
-            raise RunStorageError("Run input revision is unavailable")
-        current = self._sql.model(VisibleMessage, messages.pop())
-        if current.message_id != run.input_message_id or current.role != "user":
+        ordinal = row["ordinal"]
+        inherited = row["inherited_revision_count"]
+        revision = row["revision_id"]
+        content = row["content_text"]
+        if not (
+            isinstance(ordinal, int)
+            and isinstance(inherited, int)
+            and isinstance(revision, UUID)
+            and isinstance(content, str)
+        ):
             raise RunStorageError("Invalid run input revision")
-        turns: list[HistoryTurn] = []
-        group: list[VisibleMessage] = []
-        for row in messages:
-            message = self._sql.model(VisibleMessage, row)
-            if message.role == "user" and group:
-                turns.append(HistoryTurn(tuple(group)))
-                group = []
-            group.append(message)
-        if group:
-            turns.append(HistoryTurn(tuple(group)))
-
-        row = await self.one(
-            "SELECT project_id FROM archive.visible_conversations "
-            "WHERE user_id=:owner AND conversation_id=:conversation",
-            {"conversation": conversation},
-        )
         project = None
         if isinstance(project_id := row["project_id"], UUID):
             owned = await PostgresProjects(self._sql).get(project_id)
             if owned.instructions is not None:
                 project = ProjectInstructions(project_id, owned.instructions)
-        return ContextInput(
-            CurrentPrompt(current.content_text, current.revision_id),
-            memory,
-            tuple(turns),
-            project,
+        return (
+            ContextInput(CurrentPrompt(content, revision), memory, project=project),
+            _HistoryStart(conversation, ordinal + inherited - 1, inherited),
         )
+
+    async def history_page(
+        self, start: _HistoryStart, first: int, through: int
+    ) -> tuple[VisibleMessage, ...]:
+        # Use V004's exact prefix-and-local projection, with separate indexed
+        # ordinal ranges before the union. Applying a range only after the
+        # visible-ordinal arithmetic can scan unrelated local history.
+        rows = await self.rows(
+            "WITH page AS ("
+            "SELECT ordinal,message_id,revision_id FROM archive.conversation_branch_revisions "
+            "WHERE user_id=:owner AND conversation_id=:conversation AND ordinal BETWEEN :first AND :through "
+            "UNION ALL SELECT ordinal+:inherited,message_id,current_revision_id FROM archive.messages "
+            "WHERE user_id=:owner AND conversation_id=:conversation AND ordinal BETWEEN :local_first AND :local_through) "
+            "SELECT p.message_id,p.revision_id,CAST(:conversation AS uuid) AS conversation_id,"
+            "p.ordinal,m.role,m.created_at,r.content_text FROM page p "
+            "JOIN archive.messages m ON m.user_id=:owner AND m.message_id=p.message_id "
+            "JOIN archive.message_revisions r ON r.user_id=:owner "
+            "AND r.message_id=p.message_id AND r.revision_id=p.revision_id "
+            "ORDER BY p.ordinal DESC",
+            {
+                "conversation": start.conversation_id,
+                "first": first,
+                "through": through,
+                "inherited": start.inherited_revisions,
+                "local_first": first - start.inherited_revisions,
+                "local_through": through - start.inherited_revisions,
+            },
+        )
+        page = tuple(self._sql.model(VisibleMessage, row) for row in rows)
+        if tuple(message.ordinal for message in page) != tuple(
+            range(through, first - 1, -1)
+        ):
+            raise RunStorageError("Invalid stored run history page")
+        return page
 
     async def begin_attempt(
         self,

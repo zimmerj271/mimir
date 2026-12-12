@@ -19,12 +19,19 @@ from mimir_backend.inference import (
     Usage,
 )
 from mimir_backend.inference_fake import FakeInferenceProvider, FakeStep
-from mimir_backend.run_executor import RunExecutor, RunLease, RunSettled, RunTarget
+from mimir_backend.run_executor import (
+    RunContext,
+    RunExecutor,
+    RunLease,
+    RunSettled,
+    RunTarget,
+)
 from mimir_backend.working_context import (
     ContextInput,
     ContextPolicy,
     CountMode,
     CurrentPrompt,
+    HistoryTurn,
     MemoryContext,
     MemoryStatus,
     TokenCount,
@@ -41,6 +48,7 @@ class RecordingStore:
     current: str = "synthetic user input"
     cancelled_before_attempt: bool = False
     winner: str | None = None
+    turns: tuple[HistoryTurn, ...] = ()
     calls: list[tuple] = field(default_factory=list)
 
     async def claim(self, target):
@@ -50,9 +58,16 @@ class RecordingStore:
     async def load_context(self, lease):
         assert lease == LEASE
         self.calls.append(("load_context",))
-        return ContextInput(
-            CurrentPrompt(self.current), MemoryContext(MemoryStatus.BYPASSED)
+        return RunContext(
+            ContextInput(
+                CurrentPrompt(self.current), MemoryContext(MemoryStatus.BYPASSED)
+            ),
+            self.history(),
         )
+
+    async def history(self):
+        for turn in self.turns:
+            yield turn
 
     async def begin_attempt(self, lease, provider_config_id, diagnostics):
         assert lease == LEASE

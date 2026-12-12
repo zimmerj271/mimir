@@ -47,7 +47,7 @@ from mimir_backend.auth_postgres import (
     PostgresAuthRepository,
     PostgresProvisioningRepository,
 )
-from mimir_backend.conversation_postgres import ArchiveDatabase
+from mimir_backend.conversation_postgres import ArchiveDatabase, ArchiveSQL
 from mimir_backend.conversations import (
     ArchiveNotFound,
     ArchiveStorageError,
@@ -7388,10 +7388,16 @@ class T16Harness:
     async def checkpointed_lease(self, target, delta="synthetic partial"):
         lease = await self.store.claim(target)
         assert not isinstance(lease, str)
-        inputs = await self.store.load_context(lease)
-        diagnostics = self.assembler.assemble(
-            inputs, self.registry.model(), reserved_output_tokens=4
-        ).diagnostics
+        context = await self.store.load_context(lease)
+        async with contextlib.aclosing(context.history) as history:
+            diagnostics = (
+                await self.assembler.assemble_run_history(
+                    context.inputs,
+                    self.registry.model(),
+                    history,
+                    reserved_output_tokens=4,
+                )
+            ).diagnostics
         assert not await self.store.begin_attempt(
             lease, "synthetic-inference", diagnostics
         )
@@ -7859,3 +7865,135 @@ async def test_t16_interrupted_provider_preserves_only_operational_partial_state
     assert len(provider.requests) == provider.closed == 1
     assert t16.record(target)["checkpoint_text"] == "interrupted synthetic partial"
     assert t16.state() == before
+
+
+@pytest.mark.asyncio
+async def test_t16_history_reads_are_bounded_per_transaction_and_preserve_whole_branch_turns(
+    t16, monkeypatch
+):
+    rows = t16.rows
+    older_reply = str(uuid.uuid7())
+    branch_tip = str(uuid.uuid7())
+    oversized_text = "repeat('é',65536)"
+    rows.actor(
+        ";".join(
+            [
+                rows.message_sql(
+                    2, revision=older_reply, role="assistant", text="'older reply'"
+                ),
+                *(
+                    rows.message_sql(ordinal, text=oversized_text)
+                    for ordinal in range(3, 12)
+                ),
+                rows.message_sql(12, revision=branch_tip, text=oversized_text),
+            ]
+        )
+    )
+    child = await rows.branch(source=branch_tip)
+    rows.actor(rows.message_sql(13, text="'outside the frozen prefix'"))
+    with patch.object(rows, "conversation", str(child.conversation_id)):
+        rows.actor(
+            ";".join(
+                [
+                    *(
+                        rows.message_sql(ordinal, text=oversized_text)
+                        for ordinal in range(1, 20)
+                    ),
+                    rows.message_sql(20, text="'short start of a large turn'"),
+                    *(
+                        rows.message_sql(ordinal, role="assistant", text=oversized_text)
+                        for ordinal in range(21, 29)
+                    ),
+                ]
+            )
+        )
+    target, accepted = await t16.submit(conversation=child.conversation_id)
+    with patch.object(rows, "conversation", str(child.conversation_id)):
+        rows.actor(rows.message_sql(30, text="'after the admitted input'"))
+    current_revision = rows.actor(
+        f"SELECT current_revision_id FROM archive.messages WHERE message_id='{accepted['message_id']}'"
+    ).stdout.strip()
+    model = t16.registry.model().model_copy(update={"context_tokens": 512})
+    t16.registry = ModelRegistry(
+        (t16.registry.provider(model.provider_config_id),),
+        (model,),
+        model.model_config_id,
+    )
+
+    original = ArchiveSQL.rows
+    work_by_transaction = {}
+
+    async def observe(sql, statement, params):
+        result = await original(sql, statement, params)
+        if "r.content_text" in statement and "ORDER BY" in statement:
+            transaction = sql.connection.get_transaction()
+            assert transaction is not None
+            count, size = work_by_transaction.get(transaction, (0, 0))
+            work_by_transaction[transaction] = (
+                count + len(result),
+                size + sum(len(row["content_text"].encode("utf-8")) for row in result),
+            )
+        return result
+
+    class OutsideTransactionCounter(T16Counter):
+        def count(self, tokenizer_id, value):
+            assert all(not transaction.is_active for transaction in work_by_transaction)
+            return super().count(tokenizer_id, value)
+
+    monkeypatch.setattr(ArchiveSQL, "rows", observe)
+    t16.assembler = WorkingContextAssembler(
+        "Trusted synthetic guidance",
+        ContextPolicy(1, 0, 0, 0, 0),
+        OutsideTransactionCounter(),
+    )
+    provider = T16Provider(TextDelta(text="synthetic result"), Completed())
+    assert await t16.executor(provider).execute(target) == "completed"
+
+    observed = list(work_by_transaction.values())
+    assert len(observed) > 1
+    assert sum(count for count, _ in observed) == 40
+    assert sum(size for _, size in observed) >= 4 * 1024 * 1024
+    assert max(count for count, _ in observed) <= 8
+    assert max(size for _, size in observed) <= 1024 * 1024
+    assert [count for count, _ in observed][:2] == [8, 8]
+    prompt = provider.requests[0].request.prompt
+    assert len(prompt) + model.max_output_tokens <= model.context_tokens
+    blocks = json.loads(prompt.split("\n", 1)[1])
+    assert [block["kind"] for block in blocks] == [
+        "project",
+        "history",
+        "history",
+        "user_input",
+    ]
+    assert [block["source_id"] for block in blocks[1:-1]] == [
+        rows.revision,
+        older_reply,
+    ]
+    assert blocks[-1]["source_id"] == current_revision
+    assert blocks[-1]["text"] == t12_body()["content"]["text"]
+
+
+@pytest.mark.asyncio
+async def test_t16_history_refreshes_established_ancestor_fence_between_pages(t16):
+    rows = t16.rows
+    tip = str(uuid.uuid7())
+    rows.actor(
+        ";".join(
+            [
+                *(rows.message_sql(ordinal) for ordinal in range(2, 12)),
+                rows.message_sql(12, revision=tip),
+            ]
+        )
+    )
+    child = await rows.branch(source=tip)
+    target, _ = await t16.submit(conversation=child.conversation_id)
+    lease = await t16.store.claim(target)
+    assert not isinstance(lease, str)
+    context = await t16.store.load_context(lease)
+    async with contextlib.aclosing(context.history) as history:
+        for ordinal in range(12, 4, -1):
+            turn = await anext(history)
+            assert turn.messages[0].ordinal == ordinal
+        rows.fence(rows.conversation)
+        with pytest.raises(RunUnavailable):
+            await anext(history)
