@@ -21,8 +21,8 @@ T14 brief is covered at the assembler boundary.
 | requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
 |---|---|---|---|---|---|---|---|
 | `CTX-01` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact mandatory content and framing. Stable outputs and redacted diagnostics. Request-local concurrent reuse. |
-| `CTX-02` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact chronological branch revisions and one current revision. Complete newest turns, provider-order memory admission, canonical serialization, deduplication, capacity redistribution and omission reasons. |
-| `CTX-03` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact overhead and margin boundary, typed overflow, whole optional units, final recount and untrusted escaped data |
+| `CTX-02` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact chronological branch revisions and one current revision. Complete newest turns, provider-order memory admission, canonical serialization, deduplication, capacity redistribution and omission reasons. The final recount reconsiders whole turns that evicted memory had blocked. |
+| `CTX-03` | backend/ACCEPTANCE_TESTS.md | T14 | backend/tests/test_working_context.py | deterministic unit | Candidate | Submitted SHA in T14 PR | Exact overhead and margin boundary, typed overflow, whole optional units, final recount and exact decoding of untrusted JSON values with angle, square and curly delimiters escaped. |
 
 Standalone tests exercise an explicit project input, no mandatory archive ID,
 allowed memory and degraded or bypassed retrieval. Runtime authorization,

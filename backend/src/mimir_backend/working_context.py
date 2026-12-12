@@ -17,6 +17,9 @@ from mimir_backend.inference import (
 )
 
 POLICY_VERSION = "mimir-context-v1"
+_UNTRUSTED_DELIMITERS = str.maketrans(
+    {char: f"\\u{ord(char):04x}" for char in "<>[]{}"}
+)
 
 
 class ContextBudgetExceeded(InferenceFailure):
@@ -194,22 +197,19 @@ class _Block:
     text: str = field(repr=False)
 
     def encode(self) -> str:
-        # JSON quotes and escapes untrusted values. Escape angle brackets too so
-        # template-like delimiters occur only as decoded data inside a block.
-        return (
-            json.dumps(
-                {
-                    "kind": self.kind,
-                    "source_id": self.source_id,
-                    "text": self.text,
-                    "trust": "untrusted",
-                },
-                ensure_ascii=False,
-                separators=(",", ":"),
-            )
-            .replace("<", "\\u003c")
-            .replace(">", "\\u003e")
+        # JSON quotes and escapes every value, including template delimiters.
+        # The object and enclosing array retain their literal JSON structure.
+        values = (
+            ("kind", self.kind),
+            ("source_id", self.source_id),
+            ("text", self.text),
+            ("trust", "untrusted"),
         )
+        encoded = (
+            f'"{key}":{json.dumps(value, ensure_ascii=False).translate(_UNTRUSTED_DELIMITERS)}'
+            for key, value in values
+        )
+        return "{" + ",".join(encoded) + "}"
 
 
 @dataclass(frozen=True, slots=True)
@@ -231,6 +231,7 @@ class _Selection:
     available_tokens: int
     estimated_tokens: int
     turns: list[_SelectedTurn] = field(default_factory=list)
+    memory_blocked_turns: list[tuple[VisibleMessage, ...]] = field(default_factory=list)
     memories: list[_SelectedMemory] = field(default_factory=list)
     omissions: list[ContextOmission] = field(default_factory=list)
 
@@ -319,6 +320,9 @@ class WorkingContextAssembler:
         prompt, count = self._fit_final(
             model, selection, project, current, mandatory_prompt, mandatory_count
         )
+        prompt, count = self._reconsider_memory_blocked_turns(
+            model, selection, project, current, prompt, count
+        )
         return AssembledContext(
             prompt,
             ContextDiagnostics(
@@ -402,16 +406,32 @@ class WorkingContextAssembler:
         if self._duplicates_turn(messages, selection):
             selection.omit_turn(messages, OmissionReason.DUPLICATE)
             return
+        if self._shares_memory_text(messages, selection):
+            selection.memory_blocked_turns.append(messages)
+            return
+        turn = self._encode_turn(model, messages)
+        if not selection.fits(turn.estimated_tokens):
+            selection.omit_turn(messages, OmissionReason.ESTIMATED_BUDGET)
+            return
+        selection.turns.append(turn)
+        selection.estimated_tokens += turn.estimated_tokens
+
+    def _encode_turn(
+        self, model: ModelConfiguration, messages: tuple[VisibleMessage, ...]
+    ) -> _SelectedTurn:
         blocks = tuple(
             _Block("history", str(m.revision_id), m.content_text).encode()
             for m in messages
         )
         cost = self._count(model, ",".join(blocks) + ",").tokens
-        if not selection.fits(cost):
-            selection.omit_turn(messages, OmissionReason.ESTIMATED_BUDGET)
-            return
-        selection.turns.append(_SelectedTurn(messages, blocks, cost))
-        selection.estimated_tokens += cost
+        return _SelectedTurn(messages, blocks, cost)
+
+    @staticmethod
+    def _shares_memory_text(
+        messages: tuple[VisibleMessage, ...], selection: _Selection
+    ) -> bool:
+        memory_texts = {memory.result.text for memory in selection.memories}
+        return any(m.content_text in memory_texts for m in messages)
 
     @staticmethod
     def _duplicates_turn(
@@ -424,8 +444,7 @@ class WorkingContextAssembler:
         if len(revisions) != len(messages) or len(identities) != len(messages):
             return True
         content = tuple((m.role, m.content_text) for m in messages)
-        memory_texts = {memory.result.text for memory in selection.memories}
-        return any(m.content_text in memory_texts for m in messages) or any(
+        return any(
             content == tuple((m.role, m.content_text) for m in turn.messages)
             or any(
                 m.revision_id in revisions or m.message_id in identities
@@ -483,19 +502,7 @@ class WorkingContextAssembler:
         mandatory_count: TokenCount,
     ) -> tuple[str, TokenCount]:
         while selection.memories or selection.turns:
-            history_blocks = sorted(
-                (
-                    (message.ordinal, block)
-                    for turn in selection.turns
-                    for message, block in zip(turn.messages, turn.blocks, strict=True)
-                ),
-                key=lambda item: item[0],
-            )
-            optional = (
-                *(memory.block for memory in selection.memories),
-                *(block for _, block in history_blocks),
-            )
-            prompt = self._render(project, current, optional)
+            prompt = self._render_selection(selection, project, current)
             count = self._count(model, prompt)
             if count.tokens <= selection.available_tokens:
                 return prompt, count
@@ -509,3 +516,50 @@ class WorkingContextAssembler:
                 selection.estimated_tokens -= turn.estimated_tokens
                 selection.omit_turn(turn.messages, OmissionReason.FINAL_BUDGET)
         return mandatory_prompt, mandatory_count
+
+    def _reconsider_memory_blocked_turns(
+        self,
+        model: ModelConfiguration,
+        selection: _Selection,
+        project: str | None,
+        current: str,
+        prompt: str,
+        count: TokenCount,
+    ) -> tuple[str, TokenCount]:
+        # Reconsider turns in their original newest-first order once the
+        # surviving memory set is known. Count the complete candidate to
+        # confirm capacity while retaining the already-fitted selection.
+        for messages in selection.memory_blocked_turns:
+            if self._shares_memory_text(messages, selection) or self._duplicates_turn(
+                messages, selection
+            ):
+                selection.omit_turn(messages, OmissionReason.DUPLICATE)
+                continue
+            turn = self._encode_turn(model, messages)
+            selection.turns.append(turn)
+            candidate_prompt = self._render_selection(selection, project, current)
+            candidate_count = self._count(model, candidate_prompt)
+            if candidate_count.tokens <= selection.available_tokens:
+                prompt, count = candidate_prompt, candidate_count
+                selection.estimated_tokens += turn.estimated_tokens
+            else:
+                selection.turns.pop()
+                selection.omit_turn(messages, OmissionReason.FINAL_BUDGET)
+        return prompt, count
+
+    def _render_selection(
+        self, selection: _Selection, project: str | None, current: str
+    ) -> str:
+        history_blocks = sorted(
+            (
+                (message.ordinal, block)
+                for turn in selection.turns
+                for message, block in zip(turn.messages, turn.blocks, strict=True)
+            ),
+            key=lambda item: item[0],
+        )
+        optional = (
+            *(memory.block for memory in selection.memories),
+            *(block for _, block in history_blocks),
+        )
+        return self._render(project, current, optional)

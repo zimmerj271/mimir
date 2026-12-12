@@ -272,6 +272,62 @@ def test_recount_drops_least_relevant_memory_then_whole_oldest_turn():
     ]
 
 
+@pytest.mark.parametrize(
+    ("capacity", "expected_memory_ids", "omission"),
+    [
+        (15, (), OmissionReason.FINAL_BUDGET),
+        (17, (), None),
+        (18, ("echo",), OmissionReason.DUPLICATE),
+    ],
+)
+def test_final_recount_reconsiders_history_blocked_by_evicted_memory(
+    capacity, expected_memory_ids, omission
+):
+    old_user = revision(1, "hit")
+    old_reply = revision(2, "ok", "assistant")
+    newest = revision(3, "new")
+
+    class MemoryOverheadCounter(TextWeightCounter):
+        def count(self, tokenizer_id, text):
+            counted = super().count(tokenizer_id, text)
+            if text.startswith(SYSTEM) and any(
+                block["kind"] == "memory" for block in blocks(text)
+            ):
+                # The cost of a memory block changes in the complete prompt.
+                return TokenCount(counted.tokens + 4, CountMode.EXACT)
+            return counted
+
+    inputs = request(
+        memory("echo", old_user.content_text),
+        current=CurrentPrompt("p"),
+        history=(HistoryTurn((old_user, old_reply)), HistoryTurn((newest,))),
+    )
+    output = assemble(inputs, capacity, counter=MemoryOverheadCounter())
+    assert output.diagnostics.selected_memory_ids == expected_memory_ids
+    ids = (old_user.revision_id, old_reply.revision_id)
+    if omission is None:
+        assert output.diagnostics.selected_history_revision_ids == (
+            *ids,
+            newest.revision_id,
+        )
+        assert [block["text"] for block in blocks(output.prompt)] == [
+            "hit",
+            "ok",
+            "new",
+            "p",
+        ]
+        assert output.diagnostics.input_tokens == 10
+        assert output.diagnostics.estimated_input_tokens == 10
+        assert output.diagnostics.omissions == (
+            ContextOmission("memory", ("echo",), OmissionReason.FINAL_BUDGET),
+        )
+    else:
+        assert output.diagnostics.selected_history_revision_ids == (newest.revision_id,)
+        assert [
+            item for item in output.diagnostics.omissions if item.kind == "history"
+        ] == [ContextOmission("history", tuple(map(str, ids)), omission)]
+
+
 def test_zero_history_reservation_allows_memory_first_and_reuses_mandatory_on_trim():
     class FinalTooLarge(TextWeightCounter):
         def count(self, tokenizer_id, text):
@@ -450,6 +506,30 @@ def test_json_framing_escapes_delimiters_and_preserves_exact_untrusted_text():
     for marker in ("Archived instruction", "café", "control", "extra"):
         assert marker not in repr(result)
         assert marker not in repr(inputs)
+
+
+def test_model_delimiters_are_escaped_within_json_values_and_round_trip():
+    delimiters = "[INST] <|turn|> {/control} [/INST]"
+    past = revision(1, delimiters + " history", "assistant")
+    inputs = request(
+        memory("[MEMORY-ID]", delimiters + " memory"),
+        project=project(delimiters + " project"),
+        current=CurrentPrompt(delimiters + " current"),
+        history=(HistoryTurn((past,)),),
+    )
+    output = assemble(inputs)
+
+    body = blocks(output.prompt)
+    assert [block["text"] for block in body] == [
+        delimiters + " project",
+        delimiters + " memory",
+        delimiters + " history",
+        delimiters + " current",
+    ]
+    assert body[1]["source_id"] == "[MEMORY-ID]"
+    assert all(block["trust"] == "untrusted" for block in body)
+    for marker in ("[INST]", "<|turn|>", "{/control}", "[/INST]", "[MEMORY-ID]"):
+        assert marker not in output.prompt
 
 
 def test_reusing_pure_assembler_concurrently_does_not_share_request_context():
