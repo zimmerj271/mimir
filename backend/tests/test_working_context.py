@@ -328,6 +328,139 @@ def test_final_recount_reconsiders_history_blocked_by_evicted_memory(
         ] == [ContextOmission("history", tuple(map(str, ids)), omission)]
 
 
+@pytest.mark.parametrize(
+    ("capacity", "with_survivor", "middle_estimate_padding", "expected_memory_ids"),
+    [
+        (18, False, 0, ()),
+        (19, True, 0, ("survivor",)),
+        (19, True, 30, ("survivor",)),
+        (22, False, 0, ("echo",)),
+    ],
+)
+def test_final_recount_prefers_newly_eligible_middle_pair_over_oldest_turn(
+    capacity, with_survivor, middle_estimate_padding, expected_memory_ids
+):
+    oldest = revision(1, "past")
+    survivor_duplicate = revision(2, "r")
+    mid_user = revision(3, "hit")
+    mid_reply = revision(4, "ok", "assistant")
+    newest = revision(5, "new")
+
+    class MemoryOverheadCounter(TextWeightCounter):
+        def count(self, tokenizer_id, text):
+            counted = super().count(tokenizer_id, text)
+            if text.startswith(SYSTEM):
+                if any(b["source_id"] == "echo" for b in blocks(text)):
+                    return TokenCount(counted.tokens + 4, CountMode.EXACT)
+            elif str(mid_user.revision_id) in text:
+                return TokenCount(
+                    counted.tokens + middle_estimate_padding, CountMode.EXACT
+                )
+            return counted
+
+    memories = (memory("echo", mid_user.content_text, 0.1),)
+    history = (
+        HistoryTurn((mid_reply, mid_user)),
+        HistoryTurn((oldest,)),
+        HistoryTurn((newest,)),
+    )
+    if with_survivor:
+        memories += (memory("survivor", "r", 1.0),)
+        history += (HistoryTurn((survivor_duplicate,)),)
+    result = assemble(
+        request(
+            *memories,
+            current=CurrentPrompt("p"),
+            history=history,
+        ),
+        capacity,
+        counter=MemoryOverheadCounter(),
+    )
+    assert result.diagnostics.selected_memory_ids == expected_memory_ids
+    if expected_memory_ids == ("echo",):
+        assert result.diagnostics.selected_history_revision_ids == (
+            oldest.revision_id,
+            newest.revision_id,
+        )
+        assert result.diagnostics.input_tokens == 16
+        assert result.diagnostics.omissions == (
+            ContextOmission(
+                "history",
+                (str(mid_user.revision_id), str(mid_reply.revision_id)),
+                OmissionReason.DUPLICATE,
+            ),
+        )
+    else:
+        assert result.diagnostics.selected_history_revision_ids == (
+            mid_user.revision_id,
+            mid_reply.revision_id,
+            newest.revision_id,
+        )
+        assert result.diagnostics.input_tokens == 10 + with_survivor
+        assert result.diagnostics.estimated_input_tokens == (
+            result.diagnostics.input_tokens + middle_estimate_padding
+        )
+        reasons = [ContextOmission("memory", ("echo",), OmissionReason.FINAL_BUDGET)]
+        if with_survivor:
+            reasons.append(
+                ContextOmission(
+                    "history",
+                    (str(survivor_duplicate.revision_id),),
+                    OmissionReason.DUPLICATE,
+                )
+            )
+        reasons.append(
+            ContextOmission(
+                "history", (str(oldest.revision_id),), OmissionReason.FINAL_BUDGET
+            )
+        )
+        assert result.diagnostics.omissions == tuple(reasons)
+
+
+def test_history_reallocation_preserves_fit_with_a_non_additive_surviving_memory():
+    oldest = revision(1, "past")
+    middle = revision(2, "hit")
+    newest = revision(3, "new")
+
+    class NonAdditiveCounter(TextWeightCounter):
+        def count(self, tokenizer_id, text):
+            counted = super().count(tokenizer_id, text)
+            if text.startswith(SYSTEM):
+                refs = {b["source_id"] for b in blocks(text)}
+                if "echo" in refs:
+                    return TokenCount(counted.tokens + 4, CountMode.EXACT)
+                if "survivor" in refs and str(oldest.revision_id) not in refs:
+                    return TokenCount(counted.tokens + 20, CountMode.EXACT)
+            return counted
+
+    result = assemble(
+        request(
+            memory("echo", middle.content_text, 0.1),
+            memory("survivor", "r", 1.0),
+            current=CurrentPrompt("p"),
+            history=(
+                HistoryTurn((oldest,)),
+                HistoryTurn((middle,)),
+                HistoryTurn((newest,)),
+            ),
+        ),
+        19,
+        counter=NonAdditiveCounter(),
+    )
+    assert result.diagnostics.selected_memory_ids == ("survivor",)
+    assert result.diagnostics.selected_history_revision_ids == (
+        oldest.revision_id,
+        newest.revision_id,
+    )
+    assert result.diagnostics.input_tokens == 10
+    assert result.diagnostics.omissions == (
+        ContextOmission("memory", ("echo",), OmissionReason.FINAL_BUDGET),
+        ContextOmission(
+            "history", (str(middle.revision_id),), OmissionReason.FINAL_BUDGET
+        ),
+    )
+
+
 def test_zero_history_reservation_allows_memory_first_and_reuses_mandatory_on_trim():
     class FinalTooLarge(TextWeightCounter):
         def count(self, tokenizer_id, text):

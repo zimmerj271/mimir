@@ -231,7 +231,6 @@ class _Selection:
     available_tokens: int
     estimated_tokens: int
     turns: list[_SelectedTurn] = field(default_factory=list)
-    memory_blocked_turns: list[tuple[VisibleMessage, ...]] = field(default_factory=list)
     memories: list[_SelectedMemory] = field(default_factory=list)
     omissions: list[ContextOmission] = field(default_factory=list)
 
@@ -317,12 +316,20 @@ class WorkingContextAssembler:
             key=lambda item: (-item.result.score, item.result.memory_id)
         )
         selection.turns.sort(key=lambda turn: turn.messages[-1].ordinal)
+        provisional_memory_count = len(selection.memories)
         prompt, count = self._fit_final(
             model, selection, project, current, mandatory_prompt, mandatory_count
         )
-        prompt, count = self._reconsider_memory_blocked_turns(
-            model, selection, project, current, prompt, count
-        )
+        if len(selection.memories) < provisional_memory_count:
+            selection, prompt, count = self._reallocate_history(
+                inputs,
+                model,
+                selection,
+                project,
+                current,
+                mandatory_count,
+                (prompt, count),
+            )
         return AssembledContext(
             prompt,
             ContextDiagnostics(
@@ -400,14 +407,9 @@ class WorkingContextAssembler:
         messages: tuple[VisibleMessage, ...],
         selection: _Selection,
     ) -> None:
-        if any(m.revision_id == inputs.current.revision_id for m in messages):
-            selection.omit_turn(messages, OmissionReason.CURRENT_REVISION)
-            return
-        if self._duplicates_turn(messages, selection):
-            selection.omit_turn(messages, OmissionReason.DUPLICATE)
-            return
-        if self._shares_memory_text(messages, selection):
-            selection.memory_blocked_turns.append(messages)
+        omission = self._turn_omission(inputs.current.revision_id, messages, selection)
+        if omission is not None:
+            selection.omit_turn(messages, omission)
             return
         turn = self._encode_turn(model, messages)
         if not selection.fits(turn.estimated_tokens):
@@ -426,12 +428,20 @@ class WorkingContextAssembler:
         cost = self._count(model, ",".join(blocks) + ",").tokens
         return _SelectedTurn(messages, blocks, cost)
 
-    @staticmethod
-    def _shares_memory_text(
-        messages: tuple[VisibleMessage, ...], selection: _Selection
-    ) -> bool:
+    def _turn_omission(
+        self,
+        current_revision_id: UUID | None,
+        messages: tuple[VisibleMessage, ...],
+        selection: _Selection,
+    ) -> OmissionReason | None:
+        if any(m.revision_id == current_revision_id for m in messages):
+            return OmissionReason.CURRENT_REVISION
         memory_texts = {memory.result.text for memory in selection.memories}
-        return any(m.content_text in memory_texts for m in messages)
+        if any(
+            m.content_text in memory_texts for m in messages
+        ) or self._duplicates_turn(messages, selection):
+            return OmissionReason.DUPLICATE
+        return None
 
     @staticmethod
     def _duplicates_turn(
@@ -517,35 +527,59 @@ class WorkingContextAssembler:
                 selection.omit_turn(turn.messages, OmissionReason.FINAL_BUDGET)
         return mandatory_prompt, mandatory_count
 
-    def _reconsider_memory_blocked_turns(
+    def _reallocate_history(
         self,
+        inputs: ContextInput,
         model: ModelConfiguration,
-        selection: _Selection,
+        fitted: _Selection,
         project: str | None,
         current: str,
-        prompt: str,
-        count: TokenCount,
-    ) -> tuple[str, TokenCount]:
-        # Reconsider turns in their original newest-first order once the
-        # surviving memory set is known. Count the complete candidate to
-        # confirm capacity while retaining the already-fitted selection.
-        for messages in selection.memory_blocked_turns:
-            if self._shares_memory_text(messages, selection) or self._duplicates_turn(
-                messages, selection
-            ):
-                selection.omit_turn(messages, OmissionReason.DUPLICATE)
+        mandatory_count: TokenCount,
+        fitted_prompt: tuple[str, TokenCount],
+    ) -> tuple[_Selection, str, TokenCount]:
+        # A memory eviction can change which history is eligible. Allocate all
+        # turns again in newest-first order while holding surviving memory fixed.
+        selection = _Selection(
+            fitted.available_tokens,
+            mandatory_count.tokens + sum(m.estimated_tokens for m in fitted.memories),
+            memories=fitted.memories,
+            omissions=[item for item in fitted.omissions if item.kind == "memory"],
+        )
+        prior_turns = {turn.messages: turn for turn in fitted.turns}
+        prompt = self._render_selection(selection, project, current)
+        count = self._count(model, prompt)
+        # A non-additive tokenizer can count the memory-only prompt above the
+        # limit while the fitted prompt with history is within it. Retain that
+        # proven fit until a rebuilt prefix fits by a complete count.
+        using_prior_fit = count.tokens > selection.available_tokens
+        if using_prior_fit:
+            prompt, count = fitted_prompt
+
+        for messages in self._recent_turns(inputs.history):
+            omission = self._turn_omission(
+                inputs.current.revision_id, messages, selection
+            )
+            if omission is not None:
+                selection.omit_turn(messages, omission)
                 continue
-            turn = self._encode_turn(model, messages)
+            prior_turn = prior_turns.get(messages)
+            turn = (
+                prior_turn
+                if prior_turn is not None
+                else self._encode_turn(model, messages)
+            )
             selection.turns.append(turn)
             candidate_prompt = self._render_selection(selection, project, current)
             candidate_count = self._count(model, candidate_prompt)
             if candidate_count.tokens <= selection.available_tokens:
                 prompt, count = candidate_prompt, candidate_count
-                selection.estimated_tokens += turn.estimated_tokens
-            else:
+                using_prior_fit = False
+            elif not (using_prior_fit and prior_turn is not None):
                 selection.turns.pop()
                 selection.omit_turn(messages, OmissionReason.FINAL_BUDGET)
-        return prompt, count
+                continue
+            selection.estimated_tokens += turn.estimated_tokens
+        return selection, prompt, count
 
     def _render_selection(
         self, selection: _Selection, project: str | None, current: str
