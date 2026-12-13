@@ -1177,6 +1177,19 @@
       ],
       "evidence": "T12 scoped atomic message/revision/pending-run/version/ledger and canonical Unicode validation. Commands/results/submitted SHA belong to its PR; source-qualified normative ownership and downstream verification remain unchanged."
     },
+    "T17": {
+      "specification": "backend/milestones/T17_event-bus.md",
+      "requirements": [
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "SSE-02"
+        }
+      ],
+      "tests": [
+        "backend/tests/test_event_bus.py"
+      ],
+      "evidence": "Owner-authorized supporting evidence for bounded internal subscriptions and overflow disconnect. The T17 PR records the submitted SHA and test results. T18/T27 retain SSE transport, authorization and reconnect acceptance. Normative requirement owners, status and verification metadata are unchanged."
+    },
     "MAINT-01": {
       "specification": "docs/governance/AGENT_ORCHESTRATION_SETUP.md",
       "requirements": [
