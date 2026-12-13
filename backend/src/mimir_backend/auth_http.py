@@ -45,7 +45,7 @@ from mimir_backend.message_submit import (
     InvalidSubmissionModel,
 )
 from mimir_backend.profile import PostgresProfiles, Profiles, User, UserPatch
-from mimir_backend.run_http import RunHTTP
+from mimir_backend.run_http import RunHTTP, RunStreamUnavailable
 from mimir_backend.run_snapshots import PostgresRunSnapshots
 from mimir_backend.session_guard import (
     COOKIE,
@@ -248,6 +248,7 @@ ERROR_RESPONSES: dict[type[Exception], tuple[int, str]] = {
     Forbidden: (403, "forbidden"),
     ProfileMissing: (404, "not_found"),
     AuthStorageError: (503, "dependency_unavailable"),
+    RunStreamUnavailable: (503, "dependency_unavailable"),
     InvalidRequest: (422, "invalid_request"),
     RequestValidationError: (422, "invalid_request"),
     InvalidArchiveRequest: (422, "invalid_request"),

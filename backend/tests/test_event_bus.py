@@ -107,12 +107,19 @@ async def test_overflow_disconnects_only_slow_consumer_and_does_not_replay() -> 
         bus.subscribe(user_id=OWNER, run_id=RUN) as healthy,
         bus.subscribe(user_id=OWNER, run_id=RUN) as slow,
     ):
+        closed = asyncio.create_task(slow.wait_closed())
         # Leave the slow queue unread. Each publish completes before either
         # consumer can run again, even when the slow queue is full.
         for sequence in range(1, 258):
             event = run_event(sequence)
             bus.publish(event)
             assert await anext(healthy) == event
+            assert not healthy.closed
+            if sequence == 256:
+                assert not slow.closed
+
+        await closed
+        assert slow.closed
 
         # Older buffered events are discarded immediately with the attachment.
         with pytest.raises(SubscriptionOverflow):

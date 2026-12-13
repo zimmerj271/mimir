@@ -346,21 +346,15 @@ async def test_snapshot_becoming_inaccessible_during_preflight_has_no_sse_succes
     assert not h.bus._subscriptions
 
 
-@pytest.mark.parametrize("reason", ["overflow", "gap", "revoked", "fenced"])
+@pytest.mark.parametrize("reason", ["gap", "revoked", "fenced"])
 async def test_live_update_failure_ends_transport_and_reattach_recovers(reason):
     h = Harness()
 
     async def read(*_):
         h.publish(Started())
-        if reason == "overflow":
-            for sequence in range(1, 257):
-                h.publish(
-                    TextDelta(text="x"), sequence=sequence + 1, checkpoint=sequence
-                )
-        else:
-            h.publish(
-                TextDelta(text="x"), sequence=2, checkpoint=2 if reason == "gap" else 1
-            )
+        h.publish(
+            TextDelta(text="x"), sequence=2, checkpoint=2 if reason == "gap" else 1
+        )
         return RunSnapshot(status="pending", sequence=0, text="")
 
     h.store.read.side_effect = read
@@ -468,4 +462,151 @@ async def test_keepalive_deadlines_continue_while_visibility_read_is_unresolved(
     assert [event["event"] for event in data] == ["run.snapshot"]
     assert h.store.require_visible.await_count == 2
     assert visibility_cancelled.is_set()
+    assert not h.bus._subscriptions
+
+
+async def test_overflow_during_initial_check_closes_before_sse_success():
+    h = Harness()
+    validating = asyncio.Event()
+    cancelled = asyncio.Event()
+    h.store.read.return_value = RunSnapshot(status="running", sequence=1, text="held")
+
+    async def initial_check(*_):
+        validating.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            cancelled.set()
+
+    h.store.require_visible.side_effect = initial_check
+    async with asyncio.timeout(3), h.client() as client, asyncio.TaskGroup() as tasks:
+        request = tasks.create_task(client.get(h.path()))
+        await validating.wait()
+        for sequence in range(2, 259):
+            h.publish(TextDelta(text="x"), sequence=sequence + 1, checkpoint=sequence)
+        response = await request
+
+    assert response.status_code == 503
+    assert response.headers["content-type"].startswith("application/json")
+    jsonschema.validate(response.json(), ERROR_SCHEMA)
+    assert response.json()["error"]["code"] == "dependency_unavailable"
+    assert b"held" not in response.content
+    assert cancelled.is_set()
+    assert not h.bus._subscriptions
+
+
+@pytest.mark.parametrize("held", ["started", "terminal", "idle"])
+@pytest.mark.parametrize("authorized_at_overflow", [False, True])
+async def test_overflow_ends_attachment_during_authorization(
+    held, authorized_at_overflow
+):
+    h = Harness(heartbeat=0.01 if held == "idle" else 1)
+    validating = asyncio.Event()
+    authorize = asyncio.Event()
+    validation_ended = asyncio.Event()
+    authorized = asyncio.Event()
+    overflowed = asyncio.Event()
+    began = asyncio.Event()
+    chunks = []
+
+    def overflow():
+        h.publish(TextDelta(text="x"), sequence=258, checkpoint=257)
+        overflowed.set()
+
+    async def read(*_):
+        if held == "started":
+            h.publish(Started())
+        elif held == "terminal":
+            h.publish(Completed(), sequence=2, final="held terminal")
+            return RunSnapshot(status="running", sequence=0, text="")
+        return h.store.read.return_value
+
+    async def verify(*_):
+        if h.store.require_visible.await_count == 1:
+            return
+        validating.set()
+        try:
+            await authorize.wait()
+            authorized.set()
+            # Authorize and close in the same turn before the consumer
+            # can act on the successful visibility result.
+            overflow()
+        finally:
+            validation_ended.set()
+
+    async def send(message):
+        if message["type"] == "http.response.start":
+            assert message["status"] == 200
+            began.set()
+        elif body := message["body"]:
+            assert not overflowed.is_set()
+            chunks.append(body)
+
+    async def receive():
+        pytest.fail("ASGI 2.4 observes disconnect through send")
+
+    h.store.read.side_effect = read
+    h.store.require_visible.side_effect = verify
+    async with (
+        asyncio.timeout(3),
+        h.bus.subscribe(user_id=h.owner, run_id=h.run) as healthy,
+        asyncio.TaskGroup() as tasks,
+    ):
+        stream = tasks.create_task(h.call_asgi(receive, send, spec="2.4"))
+        await began.wait()
+        await validating.wait()
+        if held != "idle":
+            assert (await anext(healthy)).event.payload.kind == (
+                "started" if held == "started" else "completed"
+            )
+
+        for sequence in range(1, 257):
+            h.publish(TextDelta(text="x"), sequence=sequence + 1, checkpoint=sequence)
+            assert (await anext(healthy)).checkpoint_sequence == sequence
+        assert len(h.bus._subscriptions[(h.owner, h.run)]) == 2
+        if authorized_at_overflow:
+            authorize.set()
+        else:
+            overflow()
+        await stream
+        assert len(h.bus._subscriptions[(h.owner, h.run)]) == 1
+        assert (await anext(healthy)).checkpoint_sequence == 257
+        assert validation_ended.is_set()
+        assert authorized.is_set() == authorized_at_overflow
+        assert not healthy.closed
+
+    assert [event["event"] for event in frames(b"".join(chunks))] == ["run.snapshot"]
+    if held == "idle":
+        assert b": heartbeat\n\n" in chunks
+    assert not h.bus._subscriptions
+
+    h.store.read.side_effect = None
+    h.store.require_visible.side_effect = None
+    h.store.read.return_value = RunSnapshot(
+        status="completed", sequence=257, text="new snapshot"
+    )
+    async with asyncio.timeout(3), h.client() as client:
+        reattached = await client.get(h.path())
+    assert reattached.status_code == 200
+    [snapshot] = frames(reattached.content)
+    assert snapshot["text"] == "new snapshot" and snapshot["snapshot_sequence"] == 257
+
+
+async def test_closed_subscription_during_header_send_discloses_no_snapshot():
+    h = Harness()
+    chunks = []
+
+    async def send(message):
+        if message["type"] == "http.response.start":
+            assert message["status"] == 200
+            h.bus.disconnect(user_id=h.owner, run_id=h.run)
+        elif body := message["body"]:
+            chunks.append(body)
+
+    async def receive():
+        pytest.fail("ASGI 2.4 observes disconnect through send")
+
+    async with asyncio.timeout(3):
+        await h.call_asgi(receive, send, spec="2.4")
+    assert chunks == []
     assert not h.bus._subscriptions

@@ -15,7 +15,12 @@ from starlette.types import Receive, Scope, Send
 from mimir_backend.archive_http import ErrorResponse
 from mimir_backend.auth import AuthenticationRejected, AuthStorageError, Session
 from mimir_backend.conversations import ArchiveNotFound, ArchiveStorageError
-from mimir_backend.event_bus import RunEvent, RunEventSubscriber, SubscriptionOverflow
+from mimir_backend.event_bus import (
+    RunEvent,
+    RunEventSubscriber,
+    RunEventSubscription,
+    SubscriptionOverflow,
+)
 from mimir_backend.inference import Completed, Failed, Started, TextDelta, Usage
 from mimir_backend.run_snapshots import RunSnapshot
 from mimir_backend.session_guard import Principal, SessionGuard
@@ -36,17 +41,26 @@ class RunSnapshots(Protocol):
     async def require_visible(self, session: Session, run_id: UUID) -> None: ...
 
 
+class RunStreamUnavailable(Exception):
+    """Live delivery became unavailable before the response started."""
+
+
 class _EventStreamResponse(StreamingResponse):
     media_type = "text/event-stream"
 
-    def __init__(self, content: AsyncGenerator[bytes]) -> None:
+    def __init__(
+        self, content: AsyncGenerator[bytes], subscription: RunEventSubscription
+    ) -> None:
         super().__init__(content, headers={"Cache-Control": "no-store"})
         self._content = content
+        self._subscription = subscription
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         # A disconnect during send can bypass the generator's next pull.
         # Explicitly close it so any pending visibility check is cancelled.
         async with aclosing(self._content):
+            if self._subscription.closed:
+                raise RunStreamUnavailable
             await super().__call__(scope, receive, send)
 
 
@@ -132,7 +146,8 @@ class _Attachment:
     run_id: UUID
     actor: Principal
     frames: _Frames
-    live: AsyncIterator[RunEvent]
+    live: RunEventSubscription
+    closed: asyncio.Task[None]
 
 
 class RunHTTP:
@@ -168,15 +183,14 @@ class RunHTTP:
             async with events.subscribe(
                 user_id=actor.session.user_id, run_id=identity
             ) as live:
-                session = await self._guard.revalidate(actor)
-                snapshot = await self._snapshots.read(session, identity)
-                attachment = _Attachment(
-                    identity, actor, _Frames(identity, snapshot), live
-                )
-                # The snapshot may have crossed an expiry or visibility boundary.
-                # Raise the typed HTTP error before the response starts.
-                await self._require_visible(attachment)
-                yield attachment
+                closed = asyncio.create_task(live.wait_closed())
+                try:
+                    snapshot = await self._preflight(actor, identity, live, closed)
+                    yield _Attachment(
+                        identity, actor, _Frames(identity, snapshot), live, closed
+                    )
+                finally:
+                    await self._cancel_task(closed)
 
         attachment_dependency = Depends(attach, scope="request")
 
@@ -189,7 +203,7 @@ class RunHTTP:
         async def subscribe_run(
             attachment: _Attachment = attachment_dependency,
         ) -> _EventStreamResponse:
-            return _EventStreamResponse(self._stream(attachment))
+            return _EventStreamResponse(self._stream(attachment), attachment.live)
 
         app.include_router(router)
 
@@ -198,9 +212,11 @@ class RunHTTP:
         loop = asyncio.get_running_loop()
         visibility: asyncio.Task[None] | None = None
         try:
+            if attachment.live.closed:
+                return
             yield frames.snapshot()
             heartbeat = loop.time() + self._heartbeat_seconds
-            while not frames.terminal:
+            while not frames.terminal and not attachment.live.closed:
                 frame = None
                 if loop.time() < heartbeat:
                     try:
@@ -212,20 +228,34 @@ class RunHTTP:
                         frame = frames.live(update)
                         if frame is None:
                             continue
+                if attachment.live.closed:
+                    return
                 if frame is None:
                     heartbeat = loop.time() + self._heartbeat_seconds
                     yield _HEARTBEAT
+                    if attachment.live.closed:
+                        return
 
                 # Keep one read in flight. Heartbeats have no protected data,
                 # so a pending read does not delay their scheduled writes.
-                visibility = asyncio.create_task(self._require_visible(attachment))
-                while not visibility.done():
+                visibility = asyncio.create_task(
+                    self._require_visible(attachment.actor, attachment.run_id)
+                )
+                while not visibility.done() and not attachment.live.closed:
                     remaining = heartbeat - loop.time()
                     if remaining > 0:
-                        await asyncio.wait({visibility}, timeout=remaining)
+                        await asyncio.wait(
+                            {visibility, attachment.closed},
+                            timeout=remaining,
+                            return_when=asyncio.FIRST_COMPLETED,
+                        )
                     else:
                         heartbeat = loop.time() + self._heartbeat_seconds
                         yield _HEARTBEAT
+                # Closure wins even when authorization completed in the same
+                # loop turn and the closure waiter has yet to be scheduled.
+                if attachment.live.closed:
+                    return
                 visibility.result()
                 visibility = None
                 if frame is not None:
@@ -244,9 +274,43 @@ class RunHTTP:
             return
         finally:
             if visibility is not None:
-                visibility.cancel()
-                await asyncio.gather(visibility, return_exceptions=True)
+                await self._cancel_task(visibility)
 
-    async def _require_visible(self, attachment: _Attachment) -> None:
-        session = await self._guard.revalidate(attachment.actor)
-        await self._snapshots.require_visible(session, attachment.run_id)
+    async def _preflight(
+        self,
+        actor: Principal,
+        run_id: UUID,
+        live: RunEventSubscription,
+        closed: asyncio.Task[None],
+    ) -> RunSnapshot:
+        capture = asyncio.create_task(self._capture(actor, run_id))
+        try:
+            await asyncio.wait({capture, closed}, return_when=asyncio.FIRST_COMPLETED)
+            if not capture.done():
+                raise RunStreamUnavailable
+            snapshot = capture.result()
+            if live.closed:
+                raise RunStreamUnavailable
+            return snapshot
+        finally:
+            await self._cancel_task(capture)
+
+    async def _capture(self, actor: Principal, run_id: UUID) -> RunSnapshot:
+        session = await self._guard.revalidate(actor)
+        snapshot = await self._snapshots.read(session, run_id)
+        # Recheck since the snapshot may have crossed a visibility boundary.
+        await self._require_visible(actor, run_id)
+        return snapshot
+
+    @staticmethod
+    async def _cancel_task(task: asyncio.Task[object]) -> None:
+        if task.done():
+            if not task.cancelled():
+                task.exception()
+            return
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    async def _require_visible(self, actor: Principal, run_id: UUID) -> None:
+        session = await self._guard.revalidate(actor)
+        await self._snapshots.require_visible(session, run_id)
