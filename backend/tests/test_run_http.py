@@ -119,6 +119,28 @@ class Harness:
     def path(self, run=None):
         return f"/api/v1/runs/{run or self.run}/events"
 
+    async def call_asgi(self, receive, send, *, spec="2.0"):
+        path = self.path()
+        await self.app(
+            {
+                "type": "http",
+                "asgi": {"version": "3.0", "spec_version": spec},
+                "http_version": "1.1",
+                "method": "GET",
+                "scheme": "http",
+                "path": path,
+                "raw_path": path.encode(),
+                "root_path": "",
+                "query_string": b"",
+                "headers": [
+                    (b"host", CLI.encode()),
+                    (b"authorization", f"Bearer {self.cli_token}".encode()),
+                ],
+            },
+            receive,
+            send,
+        )
+
 
 def frames(raw):
     assert raw.endswith(b"\n\n")
@@ -136,6 +158,17 @@ def frames(raw):
         assert len(payload.get("text", "").encode()) <= 1048576
         result.append(payload)
     return result
+
+
+async def test_openapi_preserves_the_uuid_parameter_and_stream_success():
+    h = Harness()
+    operation = h.app.openapi()["paths"]["/api/v1/runs/{run_id}/events"]["get"]
+    [parameter] = operation["parameters"]
+    assert parameter["in"] == "path"
+    assert parameter["name"] == "run_id" and parameter["required"]
+    assert parameter["schema"]["format"] == "uuid"
+    assert "text/event-stream" in operation["responses"]["200"]["content"]
+    assert "422" in operation["responses"]
 
 
 @pytest.mark.parametrize(
@@ -169,7 +202,7 @@ async def test_producer_validates_all_frames_and_keeps_controls_out_of_text_sequ
 
     h.store.read.side_effect = read
     async with asyncio.timeout(3), h.client() as client:
-        response = await client.get(h.path())
+        response = await client.get(h.path(str(h.run).upper()))
     assert response.status_code == 200
     assert response.headers["content-type"].startswith("text/event-stream")
     assert response.headers["cache-control"] == "no-store"
@@ -243,6 +276,9 @@ async def test_terminal_attachment_closes_after_the_durable_snapshot(status):
         ("browser-foreign-origin", 403, "forbidden"),
         ("mixed", 400, "ambiguous_credentials"),
         ("malformed", 422, "invalid_request"),
+        ("compact-uuid", 422, "invalid_request"),
+        ("braced-uuid", 422, "invalid_request"),
+        ("urn-uuid", 422, "invalid_request"),
         ("inaccessible", 404, "not_found"),
         ("storage", 503, "dependency_unavailable"),
     ],
@@ -269,6 +305,12 @@ async def test_preflight_returns_typed_json_before_response_starts(
             headers["Cookie"] = f"{COOKIE}={h.web_token}"
         elif case == "malformed":
             path = h.path("not-a-uuid")
+        elif case == "compact-uuid":
+            path = h.path(h.run.hex)
+        elif case == "braced-uuid":
+            path = h.path("{" + str(h.run) + "}")
+        elif case == "urn-uuid":
+            path = h.path(h.run.urn)
         response = await client.get(path, headers=headers)
     assert response.status_code == expected_status
     assert response.headers["content-type"].startswith("application/json")
@@ -276,6 +318,31 @@ async def test_preflight_returns_typed_json_before_response_starts(
     jsonschema.validate(response.json(), ERROR_SCHEMA)
     assert response.json()["error"]["code"] == code
     assert h.store.read.await_count == (case in {"storage", "inaccessible"})
+    assert not h.bus._subscriptions
+
+
+async def test_snapshot_becoming_inaccessible_during_preflight_has_no_sse_success():
+    h = Harness()
+    captured = asyncio.Event()
+
+    async def read(*_):
+        captured.set()
+        return RunSnapshot(status="completed", sequence=1, text="synthetic result")
+
+    async def inaccessible(*_):
+        assert captured.is_set()
+        assert (h.owner, h.run) in h.bus._subscriptions
+        raise ArchiveNotFound
+
+    h.store.read.side_effect = read
+    h.store.require_visible.side_effect = inaccessible
+    async with asyncio.timeout(3), h.client() as client:
+        response = await client.get(h.path())
+    assert response.status_code == 404
+    assert response.headers["content-type"].startswith("application/json")
+    jsonschema.validate(response.json(), ERROR_SCHEMA)
+    assert response.json()["error"]["code"] == "not_found"
+    assert b"synthetic result" not in response.content
     assert not h.bus._subscriptions
 
 
@@ -343,28 +410,62 @@ async def test_keepalive_comment_and_client_disconnect_unregister_attachment():
         await closed.wait()
         return {"type": "http.disconnect"}
 
-    path = h.path()
     async with asyncio.timeout(3):
-        await h.app(
-            {
-                "type": "http",
-                "asgi": {"version": "3.0", "spec_version": "2.0"},
-                "http_version": "1.1",
-                "method": "GET",
-                "scheme": "http",
-                "path": path,
-                "raw_path": path.encode(),
-                "root_path": "",
-                "query_string": b"",
-                "headers": [
-                    (b"host", CLI.encode()),
-                    (b"authorization", f"Bearer {h.cli_token}".encode()),
-                ],
-            },
-            receive,
-            send,
-        )
+        await h.call_asgi(receive, send)
     assert sent[0]["status"] == 200
     assert frames(sent[1]["body"])[0]["event"] == "run.snapshot"
     assert sent[2]["body"] == b": heartbeat\n\n"
+    assert not h.bus._subscriptions
+
+
+@pytest.mark.parametrize("queued", [False, True], ids=["idle", "protected_update"])
+async def test_keepalive_deadlines_continue_while_visibility_read_is_unresolved(queued):
+    from starlette.requests import ClientDisconnect
+
+    h = Harness(heartbeat=0.01)
+    visibility_started = asyncio.Event()
+    visibility_cancelled = asyncio.Event()
+    comments = []
+    data = []
+
+    async def read(*_):
+        if queued:
+            h.publish(Started())
+        return h.store.read.return_value
+
+    async def verify(*_):
+        if h.store.require_visible.await_count == 1:
+            return
+        visibility_started.set()
+        try:
+            await asyncio.Event().wait()
+        finally:
+            visibility_cancelled.set()
+
+    h.store.read.side_effect = read
+    h.store.require_visible.side_effect = verify
+
+    async def send(message):
+        body = message.get("body")
+        if body is None:
+            return
+        if body == b": heartbeat\n\n":
+            comments.append(asyncio.get_running_loop().time())
+            if len(comments) == 3:
+                assert visibility_started.is_set()
+                assert not visibility_cancelled.is_set()
+                raise OSError("synthetic peer disconnect")
+        else:
+            data.extend(frames(body))
+
+    async def receive():
+        pytest.fail("ASGI 2.4 observes disconnect through send")
+
+    async with asyncio.timeout(3):
+        with pytest.raises(ClientDisconnect):
+            await h.call_asgi(receive, send, spec="2.4")
+    assert len(comments) == 3
+    assert [event["event"] for event in data] == ["run.snapshot"]
+    assert h.store.require_visible.await_count == 2
+    assert visibility_cancelled.is_set()
     assert not h.bus._subscriptions

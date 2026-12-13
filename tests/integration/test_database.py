@@ -8190,6 +8190,28 @@ async def test_t18_absent_foreign_fenced_and_expired_runs_conceal_existence(t18)
     ):
         [snapshot] = t18_frames(await h.client.get(path), standalone)
         assert snapshot["text"] == "retained synthetic"
+
+    clock = expiry - timedelta(microseconds=1)
+    real_read = PostgresRunSnapshots.read
+
+    async def expire_after_capture(store, session, run_id):
+        nonlocal clock
+        snapshot = await real_read(store, session, run_id)
+        assert snapshot.status == "completed"
+        assert snapshot.text == "retained synthetic"
+        clock = expiry
+        return snapshot
+
+    with (
+        patch.object(SystemClock, "now", lambda _: clock),
+        patch.object(PostgresRunSnapshots, "read", expire_after_capture),
+    ):
+        expired_during_attachment = await h.client.get(path)
+    assert expired_during_attachment.status_code == 404
+    assert expired_during_attachment.json()["error"] == expected
+    assert b"retained synthetic" not in expired_during_attachment.content
+    assert not t18.events._subscriptions
+
     with patch.object(SystemClock, "now", return_value=expiry):
         expired = await h.client.get(path)
     assert expired.status_code == 404 and expired.json()["error"] == expected
