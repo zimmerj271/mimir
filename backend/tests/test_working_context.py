@@ -725,3 +725,42 @@ def test_invalid_context_inputs_fail_before_returning_prompts():
         replace(POLICY, safety_margin_tokens=-1)
     with pytest.raises(InvalidCanonicalText):
         assemble(request(current=CurrentPrompt("invalid\x00text")))
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("soft_minimum", (0, 2))
+async def test_incremental_run_history_matches_eager_memoryless_assembly(soft_minimum):
+    turns = (
+        HistoryTurn(
+            (revision(1, "older ask"), revision(2, "older reply", "assistant"))
+        ),
+        HistoryTurn((revision(3, "repeated"),)),
+        HistoryTurn((revision(4, "repeated"),)),
+        HistoryTurn((revision(5, "short"), revision(6, "x" * 150, "assistant"))),
+    )
+    inputs = ContextInput(
+        CurrentPrompt("fresh"),
+        MemoryContext(MemoryStatus.BYPASSED),
+        turns,
+    )
+    assembler = setup(replace(POLICY, history_soft_min_turns=soft_minimum))
+    configured = model(50)
+
+    async def newest_first():
+        for turn in reversed(turns):
+            yield turn
+
+    expected = assembler.assemble(inputs, configured, reserved_output_tokens=3)
+    incremental = await assembler.assemble_run_history(
+        replace(inputs, history=()),
+        configured,
+        newest_first(),
+        reserved_output_tokens=3,
+    )
+    assert incremental == expected
+    assert [item["text"] for item in blocks(incremental.prompt)] == [
+        "older ask",
+        "older reply",
+        "repeated",
+        "fresh",
+    ]

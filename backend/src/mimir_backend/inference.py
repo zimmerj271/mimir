@@ -1,7 +1,7 @@
 """Internal inference port; these events are not the public SSE wire format."""
 
 import asyncio
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncGenerator, AsyncIterator, Mapping
 from enum import StrEnum
 from typing import Annotated, Literal, Protocol
 from uuid import UUID
@@ -220,7 +220,7 @@ class InferenceService:
 
     async def stream(
         self, request: InferenceRequest, cancellation: CancellationToken
-    ) -> AsyncIterator[InferenceEvent]:
+    ) -> AsyncGenerator[InferenceEvent]:
         # Admission failures are typed exceptions, before any provider invocation.
         model = self._registry.model(request.model_config_id)
         required = request.required_capabilities | {Capability.STREAMING}

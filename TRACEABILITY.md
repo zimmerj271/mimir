@@ -13,6 +13,21 @@ Mandatory matrix columns: `requirement ID | normative source | implementation ow
 
 Examples to seed the matrix (not test-pass claims): auth/session renewal → T24/CLI-04; conversation reassignment → T25/CLI-05; idempotent creation → T26/CLI-05; accepted-op recovery → T23/CLI-07; SSE/status/cancel reconciliation → T27/CLI-14/CLI-15; account deletion fences → T35; restore safety → T37; cross-tenant memory isolation → T31/T34.
 
+## T16 scoped durable run execution verification
+
+The owner authorized this additive T16 acceptance-to-test mapping.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|
+| `RUN-01` | docs/acceptance/REQUIREMENTS.md | T16 executor, T27 recovery conformance | tests/integration/test_database.py | real PostgreSQL and deterministic fake inference | Candidate | Submitted SHA in T16 PR | T12 submission through worker execution, exact assistant revision and ingestion pair, one active run per conversation, immediate and deferred rollback, stale token/generation and lease expiry fencing, and established owner/deletion fences. |
+| `INF-01` | backend/ACCEPTANCE_TESTS.md | T16 durable finalization subset | backend/tests/test_run_executor.py, tests/integration/test_database.py | deterministic unit and real PostgreSQL | Candidate | Submitted SHA in T16 PR | Ordered checkpoints, one atomic canonical revision on conversational success, and temporary output with a seven-day expiry on standalone success. |
+| `INF-02` | backend/ACCEPTANCE_TESTS.md | T16 durable execution subset | backend/tests/test_run_executor.py, tests/integration/test_database.py | deterministic unit and real PostgreSQL | Candidate | Submitted SHA in T16 PR | Pending and running cancellation, competing terminal outcomes, partial output after interruption, and owner-scoped recovery without replay of started work. |
+| `API-TEXT-01` | docs/acceptance/REQUIREMENTS.md | T16 assistant output subset | backend/tests/test_run_executor.py, tests/integration/test_database.py | deterministic unit and real UTF-8 PostgreSQL | Candidate | Submitted SHA in T16 PR | Exact Unicode and byte limit, redacted invalid-output and overflow failure, and no canonical assistant or ingestion on failure. |
+
+The T16 PR records the commands and results. Public SSE and run control,
+standalone submission and cleanup, end-to-end recovery conformance, managed
+memory I/O, and service-wide restart hardening retain their existing owners.
+
 ## T15 scoped Ollama adapter verification
 
 The owner authorized this additive T15 implementation-evidence entry.
