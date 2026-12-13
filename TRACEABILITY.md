@@ -44,6 +44,16 @@ The optional smoke test uses an already-installed local model selected with
 Durable finalization, crash recovery, public SSE, integration conformance and
 release acceptance retain their existing assignments.
 
+## T17 scoped event distribution verification
+
+The owner authorized this additive T17 evidence entry. T18 and T27 retain
+ownership of `SSE-02`, including authentication and run visibility, snapshot
+recovery, and run behavior after a transport disconnect.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `SSE-02` | backend/ACCEPTANCE_TESTS.md; contracts/SSE_PROTOCOL.md | T18/T27; T17 internal bus subset | backend/tests/test_event_bus.py | deterministic unit | Candidate; internal bus subset | Submitted SHA in T17 PR | Typed fan-out in publication order, owner/run routing, 256 pending events per consumer, immediate overflow disconnect without blocking other deliveries, cancellation cleanup, and fresh subscriptions without replay. |
+
 ## T14 scoped working-context verification
 
 Acceptance IDs: CTX-01, CTX-02 and CTX-03. The standalone input case in the
