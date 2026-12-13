@@ -305,6 +305,18 @@ NUL/invalid scalars with 422 and encoded overflow with 413. Accepted replay bypa
 new version/model checks; matching retained expiry returns 410 without replacement.
 Inference execution, finalization and operation lookup/cleanup remain later tasks.
 
+For T18 streaming, construct one `InProcessRunEventBus` on the running server
+event loop and pass it as `run_events` to `create_app` and as `events` to the
+T16 `PostgresRunStore` used by the run executor in the same process. The
+application also creates a bus in its lifespan when one is not injected. Live
+delivery requires the executor to publish to the same bus as the HTTP route.
+The stream subscribes before reading the committed snapshot and filters queued
+updates already represented there. The worker publishes after committing each
+checkpoint or terminal transition. The HTTP stream rechecks session and run
+visibility before delivery, using short read-only transactions. It releases
+the subscriber when the connection ends. The existing worker path remains
+responsible for durable execution.
+
 Apply migrations through V007 before serving the profile routes. V007 adds
 `archive.session_username(uuid)`, executable by the API role, to resolve the
 identity from the authenticated session under transaction-local owner scope.

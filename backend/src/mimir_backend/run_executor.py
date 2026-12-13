@@ -62,6 +62,8 @@ class RunTarget:
 
     owner_id: UUID
     run_id: UUID
+    job_id: UUID | None = None
+    correlation_id: UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)

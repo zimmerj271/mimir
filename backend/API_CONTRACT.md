@@ -51,7 +51,11 @@ absence; inactive or account-fenced principals retain authentication failure.
 Visibility dependency errors remain failures, never null active-run or empty-page
 fallbacks. The [authorized foundation](../docs/decisions/T10_CONVERSATION_VISIBILITY.md)
 does not implement production DELETE acceptance, cleanup or restore safety.
-Domain events carry run/job/correlation IDs and typed payloads. Publisher/subscriber interface independent of SSE. Future WebSockets **optional**, not required v2; internal event channel initially in-process, connection-independent durable PostgreSQL run state.
+Domain events carry owner, run and correlation IDs and typed payloads. The job ID
+is present when an actual job is associated with the event. Run-only execution
+events have no job ID. Publishers and subscribers are independent of SSE.
+Future WebSockets are optional. The initial event channel is in-process, with
+connection-independent durable PostgreSQL run state.
 
 
 ## Client-required v1 endpoints and semantic constraints

@@ -67,6 +67,8 @@ from mimir_backend.inference import (
     Cancelled,
     Capability,
     Completed,
+    Failed,
+    FailureCode,
     InferenceService,
     Interrupted,
     ModelConfiguration,
@@ -85,6 +87,7 @@ from mimir_backend.run_executor import (
     RunUnavailable,
 )
 from mimir_backend.run_postgres import PostgresRunStore
+from mimir_backend.run_snapshots import PostgresRunSnapshots
 from mimir_backend.working_context import (
     ContextPolicy,
     CountMode,
@@ -7304,13 +7307,14 @@ class T16Provider:
 
 
 class T16Harness:
-    def __init__(self, http):
+    def __init__(self, http, *, events=None):
         self.http = http
         self.rows = http.cases
         self.url = http.services.auth_database.engine.url.set(
             username="mimir_worker",
             password=self.rows.database.passwords["mimir_worker"].read_text().strip(),
         )
+        self.events = events
         self.store = self.new_store()
         self.registry = ModelRegistry(
             (
@@ -7336,7 +7340,9 @@ class T16Harness:
         )
 
     def new_store(self):
-        return PostgresRunStore(self.url, UUID7IDs(), "synthetic-memory")
+        return PostgresRunStore(
+            self.url, UUID7IDs(), "synthetic-memory", events=self.events
+        )
 
     def executor(self, provider, *, store=None, heartbeat=30):
         return RunExecutor(
@@ -7997,3 +8003,244 @@ async def test_t16_history_refreshes_established_ancestor_fence_between_pages(t1
         rows.fence(rows.conversation)
         with pytest.raises(RunUnavailable):
             await anext(history)
+
+
+@pytest_asyncio.fixture
+async def t18(t12_http):
+    harness = T16Harness(t12_http, events=t12_http.app.state.run_events)
+    try:
+        yield harness
+    finally:
+        await harness.store.close()
+
+
+def t18_frames(response, target):
+    import jsonschema
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    validator = jsonschema.Draft202012Validator(
+        json.loads((ROOT / "contracts/sse.schema.json").read_text()),
+        format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER,
+    )
+    frames = []
+    for frame in response.content.decode().strip().split("\n\n"):
+        if frame == ": heartbeat":
+            continue
+        event, data = frame.split("\n")
+        fields = json.loads(data.removeprefix("data: "))
+        validator.validate(fields)
+        assert event == f"event: {fields['event']}"
+        assert fields["run_id"] == str(target.run_id)
+        frames.append(fields)
+    return frames
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+@pytest.mark.parametrize(
+    "outcome",
+    [
+        Completed(),
+        Failed(error_code=FailureCode.BACKEND_TIMEOUT),
+        Cancelled(),
+        Interrupted(),
+    ],
+    ids=["completed", "failed", "cancelled", "interrupted"],
+)
+async def test_t18_durable_overlap_live_terminal_and_reconnect(
+    t18, standalone, outcome
+):
+    target = t18.standalone() if standalone else (await t18.submit())[0]
+    subscribed = asyncio.Event()
+    first_checkpoint_committed = asyncio.Event()
+    captured = asyncio.Event()
+    first = "é e\u0301 🌿\r\n"
+    tail = "界\t!"
+    read_snapshot = PostgresRunSnapshots.read
+
+    async def overlap(snapshot_store, session, run_id):
+        subscribed.set()
+        await first_checkpoint_committed.wait()
+        snapshot = await read_snapshot(snapshot_store, session, run_id)
+        assert snapshot.text == first and snapshot.sequence == 1
+        captured.set()
+        return snapshot
+
+    class ControlledProvider:
+        async def stream(self, request, cancellation):
+            yield TextDelta(text=first)
+            # The executor only requests another item after its last checkpoint
+            # call and transaction-backed publication complete.
+            first_checkpoint_committed.set()
+            await captured.wait()
+            yield TextDelta(text=tail)
+            yield Usage(input_tokens=4, output_tokens=2)
+            yield outcome
+
+    path = f"runs/{target.run_id}/events"
+    async with asyncio.timeout(20), asyncio.TaskGroup() as tasks:
+        with patch.object(PostgresRunSnapshots, "read", overlap):
+            stream = tasks.create_task(t18.http.client.get(path))
+            await subscribed.wait()
+            worker = tasks.create_task(
+                t18.executor(ControlledProvider()).execute(target)
+            )
+            response = await stream
+            assert await worker == outcome.kind
+    snapshot, delta, usage, terminal = t18_frames(response, target)
+    assert (snapshot["event"], snapshot["status"], snapshot["snapshot_sequence"]) == (
+        "run.snapshot",
+        "running",
+        1,
+    )
+    assert snapshot["text"] == first
+    assert (delta["event"], delta["sequence"], delta["text"]) == (
+        "message.delta",
+        2,
+        tail,
+    )
+    assert usage["event"] == "run.usage"
+    assert terminal["event"] == f"run.{outcome.kind}"
+    if outcome.kind == "completed":
+        assert terminal["final_text"] == first + tail
+    if outcome.kind == "failed":
+        assert terminal["error_code"] == "backend_timeout"
+    row = t18.record(target)
+    assert row["status"] == outcome.kind
+    assert row["checkpoint_text"] == snapshot["text"] + delta["text"]
+    if outcome.kind == "completed":
+        if standalone:
+            assert row["final_text"] == first + tail
+        else:
+            async with t18.rows.archive.transaction(t18.rows.session) as unit:
+                history = await t18.rows.service(unit).history(
+                    uuid.UUID(t18.rows.conversation)
+                )
+                assert str(history.items[-1].message_id) == row["assistant_message_id"]
+                assert history.items[-1].content_text == first + tail
+    [reconnect] = t18_frames(
+        await t18.http.client.get(path, headers={"Last-Event-ID": "1"}), target
+    )
+    assert reconnect["text"] == first + tail
+    assert reconnect["status"] == outcome.kind
+    assert reconnect["snapshot_sequence"] == 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+async def test_t18_pending_cancel_and_expired_executor_publish_committed_terminal(
+    t18, standalone
+):
+    if standalone:
+        target = t18.standalone()
+        t18.rows.actor(
+            f"UPDATE runtime.model_runs SET cancellation_requested=true WHERE run_id='{target.run_id}'"
+        )
+    else:
+        target = (await t18.submit())[0]
+        await t18.checkpointed_lease(target)
+        t18.expire(target)
+
+    # Verify both an unassociated run and a dispatch that supplies a job ID.
+    target = replace(
+        target,
+        correlation_id=uuid.uuid7(),
+        job_id=None if standalone else uuid.uuid7(),
+    )
+    async with (
+        asyncio.timeout(15),
+        t18.events.subscribe(user_id=target.owner_id, run_id=target.run_id) as events,
+    ):
+        expected = "cancelled" if standalone else "interrupted"
+        provider = T16Provider(Completed())
+        assert await t18.executor(provider).execute(target) == expected
+        update = await anext(events)
+        assert update.event.payload.kind == expected
+        assert update.correlation_id == target.correlation_id
+        assert update.job_id == target.job_id
+        assert t18.record(target)["status"] == expected
+        assert not provider.requests
+
+
+@pytest.mark.asyncio
+async def test_t18_absent_foreign_fenced_and_expired_runs_conceal_existence(t18):
+    child = await t18.rows.branch()
+    conversation, _ = await t18.submit(conversation=child.conversation_id)
+    standalone = t18.standalone()
+    provider = T16Provider(TextDelta(text="retained synthetic"), Completed())
+    assert await t18.executor(provider).execute(standalone) == "completed"
+    expiry = datetime.fromisoformat(t18.record(standalone)["result_expires_at"])
+    t18.rows.fence(t18.rows.conversation)
+    h = t18.http
+    absent = await h.client.get(f"runs/{uuid.uuid7()}/events")
+    expected = absent.json()["error"]
+    assert absent.status_code == 404 and expected["code"] == "not_found"
+    for client, target in (
+        (h.client, conversation),
+        (h.foreign, conversation),
+        (h.foreign, standalone),
+    ):
+        response = await client.get(f"runs/{target.run_id}/events")
+        assert response.status_code == 404 and response.json()["error"] == expected
+        t11_validate("Error", response.json())
+    path = f"runs/{standalone.run_id}/events"
+    with patch.object(
+        SystemClock, "now", return_value=expiry - timedelta(microseconds=1)
+    ):
+        [snapshot] = t18_frames(await h.client.get(path), standalone)
+        assert snapshot["text"] == "retained synthetic"
+    with patch.object(SystemClock, "now", return_value=expiry):
+        expired = await h.client.get(path)
+    assert expired.status_code == 404 and expired.json()["error"] == expected
+    t11_validate("Error", expired.json())
+    assert (
+        t18.rows.actor(
+            f"SELECT retained_until>result_expires_at FROM runtime.operation_ledger JOIN runtime.model_runs USING (user_id,run_id) WHERE run_id='{standalone.run_id}'"
+        ).stdout.strip()
+        == "t"
+    )
+    malformed = await h.client.get("runs/not-a-uuid/events")
+    assert (
+        malformed.status_code == 422
+        and malformed.json()["error"]["code"] == "invalid_request"
+    )
+    assert (await h.web.get("runs/not-a-uuid/events")).status_code == 401
+
+
+@pytest.mark.asyncio
+async def test_t18_commit_failure_closes_live_subscription_without_terminal(t18):
+    target, _ = await t18.submit()
+    lease = await t18.checkpointed_lease(target)
+    table = "runtime.memory_ingestions"
+    function = "runtime.t18_reject_" + uuid.uuid4().hex
+    trigger = "t18_reject_insert"
+    t18.rows.database.sql(f"""
+        CREATE FUNCTION {function}() RETURNS trigger LANGUAGE plpgsql AS $body$
+        BEGIN IF NEW.user_id='{t18.rows.user}' THEN RAISE EXCEPTION 'synthetic T18 rollback' USING ERRCODE='23514'; END IF; RETURN NEW; END $body$;
+        CREATE CONSTRAINT TRIGGER {trigger} AFTER INSERT ON {table}
+        DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION {function}();
+    """)
+    try:
+        async with (
+            asyncio.timeout(15),
+            t18.events.subscribe(
+                user_id=target.owner_id, run_id=target.run_id
+            ) as events,
+        ):
+            with pytest.raises(RunStorageError):
+                await t18.store.finish(
+                    lease, Completed(), Usage(input_tokens=4, output_tokens=1)
+                )
+            with pytest.raises(StopAsyncIteration):
+                await anext(events)
+        assert t18.record(target)["status"] == "running"
+    finally:
+        t18.rows.database.sql(
+            f"DROP TRIGGER {trigger} ON {table}; DROP FUNCTION {function}()"
+        )
+    assert await t18.store.finish(lease, Completed()) == "completed"
+    [snapshot] = t18_frames(
+        await t18.http.client.get(f"runs/{target.run_id}/events"), target
+    )
+    assert snapshot["text"] == "synthetic partial" and snapshot["status"] == "completed"

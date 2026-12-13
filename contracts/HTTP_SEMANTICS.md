@@ -12,6 +12,20 @@ This supplement is contract-owned and must be checked with `openapi.yaml`, `erro
 - Standalone runs retain final result seven days, create no conversation revision and trigger no memory ingestion. Completed conversational runs atomically commit their canonical assistant revision, terminal run and eligible ingestion job.
 - Provider errors and memory-degraded diagnostics must never leak prompt, secret or memory contents. Security/isolation ambiguity must fail closed; mere memory unavailability may permit explicitly labeled degraded inference.
 
+## T18 — Run event attachment errors
+
+`GET /api/v1/runs/{run_id}/events` authenticates and validates the credential
+transport before rejecting a malformed run UUID with `422 invalid_request`.
+For an authenticated actor, an expired standalone result is inaccessible at
+its result-expiry boundary, even if its artifacts have not yet been purged.
+Return the same `404 not_found` error used for absent, foreign-owner, fenced
+or otherwise inaccessible runs. Use the canonical JSON Error envelope before
+sending any SSE success headers in both cases.
+
+The run-events route has no operation-ledger expiry response. The separate
+operation identity's retention and applicable `410 operation_expired` responses
+on lookup and submission replay continue to apply.
+
 ## T11 — Owner-approved titles and project acceptance
 
 The owner's 2026-12-05 T11-R2 decision retains development contract 1.0.0 and

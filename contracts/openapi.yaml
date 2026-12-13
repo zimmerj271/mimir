@@ -1230,12 +1230,12 @@ paths:
             application/json:
               schema: *id001
         '404':
-          description: Typed error; see error catalog
+          description: Run is absent, inaccessible, or its standalone result has expired.
           content:
             application/json:
               schema: *id001
-        '410':
-          description: Typed error; expired operation identity
+        '422':
+          description: Malformed run UUID after successful authentication and transport validation.
           content:
             application/json:
               schema: *id001

@@ -151,3 +151,13 @@ class SessionGuard:
         return Principal(
             await self.auth.authenticate(credential.token, credential.kind), credential
         )
+
+    async def revalidate(self, principal: Principal) -> Session:
+        credential = principal.credentials
+        session = await self.auth.validate_session(credential.token, credential.kind)
+        if (
+            session.user_id != principal.session.user_id
+            or session.identity_id != principal.session.identity_id
+        ):
+            raise AuthenticationRejected("Authentication rejected")
+        return session

@@ -3,9 +3,10 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, Self
 from uuid import UUID
+from weakref import WeakValueDictionary
 
 from mimir_backend.inference import InferenceEvent
 
@@ -18,9 +19,11 @@ class RunEvent:
     """An internal event tagged with the trusted producer's run ownership."""
 
     user_id: UUID
-    job_id: UUID
+    job_id: UUID | None
     correlation_id: UUID
     event: InferenceEvent
+    checkpoint_sequence: int | None = None
+    final_text: str | None = field(default=None, repr=False)
 
 
 class SubscriptionOverflow(Exception):
@@ -38,6 +41,20 @@ class RunEventSubscriber(Protocol):
         self, *, user_id: UUID, run_id: UUID
     ) -> AbstractAsyncContextManager[AsyncIterator[RunEvent]]:
         """Register on context entry with a user ID supplied by trusted code."""
+        ...
+
+
+class CommittedRunEventPublisher(RunEventPublisher, Protocol):
+    """Keep publication in commit order for writers on the same run."""
+
+    def write(
+        self, *, user_id: UUID, run_id: UUID
+    ) -> AbstractAsyncContextManager[None]:
+        """Serialize durable live transitions and publication for this run."""
+        ...
+
+    def disconnect(self, *, user_id: UUID, run_id: UUID) -> None:
+        """Force a fresh snapshot when commit or publication is uncertain."""
         ...
 
 
@@ -85,6 +102,25 @@ class InProcessRunEventBus:
     def __init__(self) -> None:
         self._loop = asyncio.get_running_loop()
         self._subscriptions: dict[_Channel, set[_Subscription]] = {}
+        self._writers: WeakValueDictionary[_Channel, asyncio.Lock] = (
+            WeakValueDictionary()
+        )
+
+    @asynccontextmanager
+    async def write(self, *, user_id: UUID, run_id: UUID) -> AsyncIterator[None]:
+        self._check_loop()
+        channel = (user_id, run_id)
+        lock = self._writers.get(channel)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._writers[channel] = lock
+        async with lock:
+            yield
+
+    def disconnect(self, *, user_id: UUID, run_id: UUID) -> None:
+        self._check_loop()
+        for subscription in self._subscriptions.pop((user_id, run_id), ()):
+            subscription.close()
 
     def publish(self, event: RunEvent) -> None:
         self._check_loop()

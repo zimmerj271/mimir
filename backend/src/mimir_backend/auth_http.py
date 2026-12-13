@@ -37,6 +37,7 @@ from mimir_backend.conversations import (
     ConversationVersionConflict,
     InvalidBranchPoint,
 )
+from mimir_backend.event_bus import InProcessRunEventBus
 from mimir_backend.message_http import MessageHTTP
 from mimir_backend.message_submit import (
     ActiveRunConflict,
@@ -44,6 +45,8 @@ from mimir_backend.message_submit import (
     InvalidSubmissionModel,
 )
 from mimir_backend.profile import PostgresProfiles, Profiles, User, UserPatch
+from mimir_backend.run_http import RunHTTP
+from mimir_backend.run_snapshots import PostgresRunSnapshots
 from mimir_backend.session_guard import (
     COOKIE,
     AmbiguousCredentials,
@@ -271,6 +274,7 @@ def create_app(
     enabled_model_config_ids: frozenset[str],
     browser_origin: str | None = None,
     cursor_key: bytes | None = None,
+    run_events: InProcessRunEventBus | None = None,
 ) -> FastAPI:
     """Compose the ASGI application using deployment-supplied role credentials."""
     if auth_url.username != "mimir_auth":
@@ -290,6 +294,9 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        app.state.run_events = (
+            run_events if run_events is not None else InProcessRunEventBus()
+        )
         try:
             yield
         finally:
@@ -307,4 +314,5 @@ def create_app(
     AuthHTTP(auth, profiles, clock, guard).install(app)
     ArchiveHTTP(archive, clock, guard, cursors, JSONRequestRoute).install(app)
     MessageHTTP(archive, clock, guard, models, JSONRequestRoute).install(app)
+    RunHTTP(PostgresRunSnapshots(archive, clock), guard).install(app)
     return app

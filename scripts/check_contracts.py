@@ -444,6 +444,20 @@ class ContractChecker:
             not any(p.get("name") == "Idempotency-Key" for p in cancel["parameters"]),
             "cancel must not require operation key",
         )
+        subscribe = self.api["paths"]["/api/v1/runs/{run_id}/events"]["get"]
+        require(
+            set(subscribe["responses"])
+            == {"200", "400", "401", "403", "404", "422", "503"},
+            "subscription response status drift",
+        )
+        require(
+            all(
+                subscribe["responses"][status]["content"]["application/json"]["schema"]
+                == {"$ref": "#/components/schemas/Error"}
+                for status in ("400", "401", "403", "404", "422", "503")
+            ),
+            "subscription failures must use canonical Error",
+        )
         require(
             "202"
             in self.api["paths"]["/api/v1/conversations/{id}"]["delete"]["responses"],

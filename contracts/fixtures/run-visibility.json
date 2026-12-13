@@ -262,5 +262,35 @@
     "accessible": false,
     "http_status": 404,
     "error_code": "not_found"
+  },
+  {
+    "name": "standalone-subscribeRun-expired-result",
+    "kind": "standalone",
+    "operation": "subscribeRun",
+    "authenticated": true,
+    "exists": true,
+    "owned": true,
+    "accessible": false,
+    "result_expired": true,
+    "http_status": 404,
+    "error_code": "not_found"
+  },
+  {
+    "name": "subscribeRun-malformed-run-id",
+    "kind": "standalone",
+    "operation": "subscribeRun",
+    "authenticated": true,
+    "malformed_run_id": true,
+    "http_status": 422,
+    "error_code": "invalid_request"
+  },
+  {
+    "name": "subscribeRun-malformed-id-missing-auth",
+    "kind": "standalone",
+    "operation": "subscribeRun",
+    "authenticated": false,
+    "malformed_run_id": true,
+    "http_status": 401,
+    "error_code": "unauthenticated"
   }
 ]

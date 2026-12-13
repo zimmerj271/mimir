@@ -247,17 +247,31 @@ class AuthService:
         self, token: str, client_type: ClientType | None = None
     ) -> Session:
         token_hash = self._tokens.digest(token)
-        session = await self._repository.lookup_session(token_hash)
-        if session is None or not session.is_active(self._clock.now()):
-            raise AuthenticationRejected("Authentication rejected")
-        if client_type is not None and session.client_type != client_type:
-            raise AuthenticationRejected("Authentication rejected")
+        await self._validate_session(token_hash, client_type)
         # Atomic database revalidation closes lookup/renewal races. A successful
         # preliminary lookup alone is never exposed as an authenticated owner.
         renewed = await self._repository.renew_session(token_hash)
         if renewed is None or not renewed.is_active(self._clock.now()):
             raise AuthenticationRejected("Authentication rejected")
         return renewed
+
+    async def validate_session(
+        self, token: str, client_type: ClientType | None = None
+    ) -> Session:
+        """Revalidate a delivery without extending the session's lifetime."""
+        return await self._validate_session(self._tokens.digest(token), client_type)
+
+    async def _validate_session(
+        self, token_hash: bytes, client_type: ClientType | None
+    ) -> Session:
+        session = await self._repository.lookup_session(token_hash)
+        if (
+            session is None
+            or not session.is_active(self._clock.now())
+            or (client_type is not None and session.client_type != client_type)
+        ):
+            raise AuthenticationRejected("Authentication rejected")
+        return session
 
     async def logout(self, token: str) -> None:
         # Idempotent for well-formed missing, expired or already revoked tokens.
