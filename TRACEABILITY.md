@@ -412,3 +412,14 @@ Executable traceability: `tests/contracts/test_remediation.py`, the actual Make
 failure probes in `tests/contracts/test_contracts.py`, and governed discovery and
 listing fixtures. Runtime owners: T10/T11, conformance T20/T28 and CLI-03/10/11/14/15.
 Renewed independent review and human approval remain pending.
+
+## T19 scoped run status and cancellation evidence
+
+The owner approved additive coverage and contract records for T19. Existing
+acceptance ownership and downstream conformance obligations remain in effect.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `API-01`; `S01-CANCEL` | backend/ACCEPTANCE_TESTS.md; contracts/HTTP_SEMANTICS.md | T19 REST implementation | tests/contracts/test_t19.py, backend/tests/test_run_http.py, tests/integration/test_database.py | offline agreement, ASGI and real PostgreSQL | Candidate | Submitted SHA in T19 PR | Canonical Run and Error responses, credential and browser checks before invalid UUID disclosure, owner/fence/expiry concealment, and durable 200/202 snapshot agreement. |
+| `INF-02`; `SSE-STAND-01` | backend/ACCEPTANCE_TESTS.md | T19 run control subset | tests/integration/test_database.py | real PostgreSQL and deterministic fake inference | Candidate | Submitted SHA in T19 PR | Idempotent before-claim cancellation, completion and cancellation winning races, rollback on commit failure, preserved partial output after recovery, and no replay or late terminal overwrite. |
+| `SSE-02` | backend/ACCEPTANCE_TESTS.md | T19 disconnect/status subset | tests/integration/test_database.py | ASGI and real PostgreSQL | Candidate | Submitted SHA in T19 PR | Disconnect releases the subscriber, leaves the durable run active, and permits GET to recover the later committed result. |

@@ -304,3 +304,20 @@ On 2026-12-13 the owner approved the following within T18.
   [T18 compatibility and consumer audit](T18_CONTRACT_COMPATIBILITY.md) records
   the previous baseline, observable diff and affected consumers. Independent
   review, validation and explicit human merge approval still apply.
+
+## Owner-approved T19 run status and cancellation decisions
+
+On 2026-12-14 the owner approved a scoped extension of the T18 error rules to
+both run status and cancellation. After successful authentication and applicable
+transport and browser checks, a malformed UUID returns canonical
+`422 invalid_request`. A standalone result at or after its expiry boundary
+returns the same canonical `404 not_found` as an absent, foreign,
+conversation-fenced or otherwise inaccessible run, including before cleanup.
+
+Remove the undocumented `409` and `429` cancel responses. Preserve S01-CANCEL
+success semantics, the separate operation-ledger expiry behavior, both run kinds
+and independence from stream disconnect. The scoped contract, fixtures,
+checksums and decision/traceability updates retain development contract `1.0.0`
+and `/api/v1` under the existing policy. [T19 compatibility and consumer
+audit](T19_CONTRACT_COMPATIBILITY.md) records the prior baseline and affected
+consumers. Independent review, validation and human merge approval still apply.

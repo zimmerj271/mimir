@@ -292,5 +292,65 @@
     "malformed_run_id": true,
     "http_status": 401,
     "error_code": "unauthenticated"
+  },
+  {
+    "name": "standalone-getRun-expired-result",
+    "kind": "standalone",
+    "operation": "getRun",
+    "authenticated": true,
+    "exists": true,
+    "owned": true,
+    "accessible": false,
+    "result_expired": true,
+    "http_status": 404,
+    "error_code": "not_found"
+  },
+  {
+    "name": "getRun-malformed-run-id",
+    "kind": "standalone",
+    "operation": "getRun",
+    "authenticated": true,
+    "malformed_run_id": true,
+    "http_status": 422,
+    "error_code": "invalid_request"
+  },
+  {
+    "name": "getRun-malformed-id-missing-auth",
+    "kind": "standalone",
+    "operation": "getRun",
+    "authenticated": false,
+    "malformed_run_id": true,
+    "http_status": 401,
+    "error_code": "unauthenticated"
+  },
+  {
+    "name": "standalone-cancelRun-expired-result",
+    "kind": "standalone",
+    "operation": "cancelRun",
+    "authenticated": true,
+    "exists": true,
+    "owned": true,
+    "accessible": false,
+    "result_expired": true,
+    "http_status": 404,
+    "error_code": "not_found"
+  },
+  {
+    "name": "cancelRun-malformed-run-id",
+    "kind": "standalone",
+    "operation": "cancelRun",
+    "authenticated": true,
+    "malformed_run_id": true,
+    "http_status": 422,
+    "error_code": "invalid_request"
+  },
+  {
+    "name": "cancelRun-malformed-id-missing-auth",
+    "kind": "standalone",
+    "operation": "cancelRun",
+    "authenticated": false,
+    "malformed_run_id": true,
+    "http_status": 401,
+    "error_code": "unauthenticated"
   }
 ]

@@ -45,7 +45,7 @@ from mimir_backend.message_submit import (
     InvalidSubmissionModel,
 )
 from mimir_backend.profile import PostgresProfiles, Profiles, User, UserPatch
-from mimir_backend.run_http import RunHTTP, RunStreamUnavailable
+from mimir_backend.run_http import RunControlHTTP, RunHTTP, RunStreamUnavailable
 from mimir_backend.run_snapshots import PostgresRunSnapshots
 from mimir_backend.session_guard import (
     COOKIE,
@@ -315,5 +315,7 @@ def create_app(
     AuthHTTP(auth, profiles, clock, guard).install(app)
     ArchiveHTTP(archive, clock, guard, cursors, JSONRequestRoute).install(app)
     MessageHTTP(archive, clock, guard, models, JSONRequestRoute).install(app)
-    RunHTTP(PostgresRunSnapshots(archive, clock), guard).install(app)
+    runs = PostgresRunSnapshots(archive, clock)
+    RunControlHTTP(runs, guard).install(app)
+    RunHTTP(runs, guard).install(app)
     return app

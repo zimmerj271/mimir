@@ -1185,7 +1185,12 @@ paths:
             application/json:
               schema: *id001
         '404':
-          description: Typed error; see error catalog
+          description: Run is absent, inaccessible, or its standalone result has expired.
+          content:
+            application/json:
+              schema: *id001
+        '422':
+          description: Malformed run UUID after successful authentication and applicable transport checks.
           content:
             application/json:
               schema: *id001
@@ -1285,22 +1290,12 @@ paths:
             application/json:
               schema: *id001
         '404':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '409':
-          description: Typed error; see error catalog
+          description: Run is absent, inaccessible, or its standalone result has expired.
           content:
             application/json:
               schema: *id001
         '422':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '429':
-          description: Typed error; see error catalog
+          description: Malformed run UUID after successful authentication and applicable transport and browser checks.
           content:
             application/json:
               schema: *id001

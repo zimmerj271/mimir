@@ -1,4 +1,4 @@
-"""Authenticated SSE transport for durable run snapshots and committed updates."""
+"""Authenticated REST and SSE transport for durable runs."""
 
 import asyncio
 import json
@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Annotated, Protocol, cast
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, FastAPI, Path, Request
+from fastapi import APIRouter, Depends, FastAPI, Path, Request, Response
 from fastapi.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
 
@@ -22,7 +22,7 @@ from mimir_backend.event_bus import (
     SubscriptionOverflow,
 )
 from mimir_backend.inference import Completed, Failed, Started, TextDelta, Usage
-from mimir_backend.run_snapshots import RunSnapshot
+from mimir_backend.run_snapshots import RunResource, RunSnapshot
 from mimir_backend.session_guard import Principal, SessionGuard
 
 _HEARTBEAT_SECONDS = 15.0
@@ -39,6 +39,52 @@ _RunID = Annotated[
 class RunSnapshots(Protocol):
     async def read(self, session: Session, run_id: UUID) -> RunSnapshot: ...
     async def require_visible(self, session: Session, run_id: UUID) -> None: ...
+
+
+class RunControl(Protocol):
+    async def get_run(self, session: Session, run_id: UUID) -> RunResource: ...
+    async def request_cancellation(
+        self, session: Session, run_id: UUID
+    ) -> RunResource: ...
+
+
+class RunControlHTTP:
+    def __init__(self, runs: RunControl, guard: SessionGuard) -> None:
+        self._runs = runs
+        self._guard = guard
+
+    def install(self, app: FastAPI) -> None:
+        router = APIRouter(
+            prefix="/api/v1/runs",
+            responses={
+                status: {"model": ErrorResponse}
+                for status in (400, 401, 403, 404, 422, 503)
+            },
+        )
+        principal = Depends(self._guard.authenticate)
+
+        @router.get("/{run_id}", operation_id="getRun")
+        async def get_run(
+            run_id: _RunID, response: Response, actor: Principal = principal
+        ) -> RunResource:
+            run = await self._runs.get_run(actor.session, UUID(run_id))
+            response.headers["Cache-Control"] = "no-store"
+            return run
+
+        @router.post(
+            "/{run_id}/cancel",
+            operation_id="cancelRun",
+            responses={202: {"model": RunResource}},
+        )
+        async def cancel_run(
+            run_id: _RunID, response: Response, actor: Principal = principal
+        ) -> RunResource:
+            run = await self._runs.request_cancellation(actor.session, UUID(run_id))
+            response.status_code = 200 if run.terminal else 202
+            response.headers["Cache-Control"] = "no-store"
+            return run
+
+        app.include_router(router)
 
 
 class RunStreamUnavailable(Exception):
