@@ -1190,6 +1190,33 @@
       ],
       "evidence": "Owner-authorized supporting evidence for bounded internal subscriptions and overflow disconnect. The T17 PR records the submitted SHA and test results. T18/T27 retain SSE transport, authorization and reconnect acceptance. Normative requirement owners, status and verification metadata are unchanged."
     },
+    "T19": {
+      "specification": "backend/milestones/T19_run-control.md",
+      "requirements": [
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "API-01"
+        },
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "INF-02"
+        },
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "SSE-02"
+        },
+        {
+          "source": "backend/ACCEPTANCE_TESTS.md",
+          "id": "SSE-STAND-01"
+        }
+      ],
+      "tests": [
+        "backend/tests/test_run_http.py",
+        "tests/contracts/test_t19.py",
+        "tests/integration/test_database.py"
+      ],
+      "evidence": "Owner-authorized run status, cancellation and recovery traceability. TRACEABILITY.md and the T19 PR record the scope, submitted SHA and test commands and results. Normative requirement ownership, status and prior verification records stay in effect."
+    },
     "MAINT-01": {
       "specification": "docs/governance/AGENT_ORCHESTRATION_SETUP.md",
       "requirements": [
