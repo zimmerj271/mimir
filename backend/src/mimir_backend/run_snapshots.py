@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Literal, Self
 from uuid import UUID
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import ConfigDict, Field, field_validator, model_validator
 
 from mimir_backend.auth import Clock, Session
 from mimir_backend.canonical_text import (
@@ -16,6 +16,7 @@ from mimir_backend.conversation_postgres import ArchiveDatabase, ArchiveSQL
 from mimir_backend.conversations import ArchiveModel, ArchiveStorageError
 from mimir_backend.inference import FailureCode
 from mimir_backend.run_executor import RunState
+from mimir_backend.wire_schema import TextLength
 
 _VISIBLE_RUN = (
     "r.user_id=:owner AND r.run_id=:run AND r.artifacts_purged_at IS NULL "
@@ -40,13 +41,41 @@ class RunSnapshot(ArchiveModel):
 
 
 class RunResource(ArchiveModel):
+    model_config = ConfigDict(
+        json_schema_extra={
+            "allOf": [
+                {
+                    "if": {"properties": {"status": {"const": "completed"}}},
+                    "then": {"properties": {"final_text": {"type": "string"}}},
+                    "else": {"properties": {"final_text": {"type": "null"}}},
+                },
+                {
+                    "if": {
+                        "properties": {
+                            "status": {
+                                "enum": [
+                                    "completed",
+                                    "failed",
+                                    "cancelled",
+                                    "interrupted",
+                                ]
+                            }
+                        }
+                    },
+                    "then": {
+                        "properties": {"cancellation_requested": {"const": False}}
+                    },
+                },
+            ]
+        }
+    )
     run_id: UUID
     kind: Literal["conversation", "standalone"]
     status: RunState
-    checkpoint_text: str = Field(repr=False)
+    checkpoint_text: TextLength = Field(repr=False)
     checkpoint_sequence: int = Field(ge=0)
-    final_text: str | None = Field(repr=False)
-    error_code: str | None
+    final_text: TextLength | None = Field(repr=False)
+    error_code: TextLength | None
     created_at: datetime
     completed_at: datetime | None
     cancellation_requested: bool

@@ -339,7 +339,8 @@ def test_generated_archive_schemas_have_correct_summary_and_title_boundaries():
     for name in (
         "ConversationCreateRequest",
         "ConversationPatchRequest",
-        "BranchCreateRequest",
+        "BranchAfterRevision",
+        "BranchReplaceMessage",
     ):
         assert generated[name]["additionalProperties"] is False
     canonical = schemas()

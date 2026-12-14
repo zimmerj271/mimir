@@ -12,8 +12,15 @@ from typing import Literal, Protocol
 from uuid import UUID, uuid7
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from mimir_backend.auth import Clock
+from mimir_backend.wire_schema import (
+    ARCHIVE_TEXT_PATTERN,
+    ArchiveName,
+    ArchiveText,
+    TextLength,
+)
 
 Status = Literal["active", "archived"]
 BranchMode = Literal["after_revision", "replace_message"]
@@ -51,14 +58,14 @@ class Project(ArchiveModel):
 class Conversation(ArchiveModel):
     conversation_id: UUID
     project_id: UUID | None
-    title: str
+    title: TextLength
     status: Status
-    conversation_version: int
+    conversation_version: int = Field(json_schema_extra={"minimum": 1})
     updated_at: datetime
 
 
 class ConversationDetail(Conversation):
-    active_run_id: UUID | None
+    active_run_id: UUID | None = Field(json_schema_extra={"readOnly": True})
 
 
 class VisibleMessage(ArchiveModel):
@@ -72,14 +79,14 @@ class VisibleMessage(ArchiveModel):
 
 
 class ProjectCreate(ArchiveModel):
-    name: str = Field(min_length=1, max_length=200)
-    description: str | None = None
+    name: ArchiveName
+    description: ArchiveText | None = None
 
 
 class ProjectPatch(ArchiveModel):
-    name: str | None = Field(default=None, min_length=1, max_length=200)
-    description: str | None = None
-    status: Status | None = None
+    name: ArchiveName | SkipJsonSchema[None] = None
+    description: ArchiveText | None = None
+    status: Status | SkipJsonSchema[None] = None
 
     @model_validator(mode="after")
     def nonnullable_fields(self) -> ProjectPatch:
@@ -105,8 +112,8 @@ class ConversationCreate(ArchiveModel):
 class ConversationPatch(ArchiveModel):
     expected_conversation_version: int = Field(ge=1)
     project_id: UUID | None = None
-    title: str | None = Field(default=None, min_length=1, max_length=200)
-    status: Status | None = None
+    title: ArchiveName | SkipJsonSchema[None] = None
+    status: Status | SkipJsonSchema[None] = None
 
     @model_validator(mode="after")
     def nonnullable_fields(self) -> ConversationPatch:
@@ -122,7 +129,12 @@ class BranchCreate(ArchiveModel):
     mode: BranchMode
     source_revision_id: UUID
     expected_conversation_version: int = Field(ge=1)
-    title: str | None = Field(default=None, min_length=1, max_length=200)
+    title: str | None = Field(
+        default=None,
+        min_length=1,
+        max_length=200,
+        json_schema_extra={"pattern": ARCHIVE_TEXT_PATTERN},
+    )
 
 
 @dataclass(frozen=True)

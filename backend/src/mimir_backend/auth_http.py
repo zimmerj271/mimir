@@ -14,8 +14,22 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import URL
 
+from mimir_backend.api_schema import (
+    BROWSER_MUTATION,
+    LOGIN_HEADERS,
+    LOGOUT_HEADERS,
+    PRIVATE_HEADERS,
+    SESSION_MUTATION,
+    SESSION_SECURITY,
+    MimirAPI,
+)
 from mimir_backend.archive_cursors import ArchiveCursors, InvalidCursor
-from mimir_backend.archive_http import ArchiveHTTP, InvalidArchiveRequest
+from mimir_backend.archive_http import (
+    ArchiveHTTP,
+    ErrorResponse,
+    InvalidArchiveRequest,
+    error_responses,
+)
 from mimir_backend.archive_operations import IdempotencyConflict, OperationExpired
 from mimir_backend.auth import (
     AuthenticationRejected,
@@ -77,12 +91,18 @@ class SessionMetadata(BaseModel):
 
 
 class CliLoginResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     access_token: str = Field(repr=False)
-    session: SessionMetadata
+    session: SessionMetadata = Field(
+        json_schema_extra={"properties": {"client_type": {"const": "cli"}}}
+    )
 
 
 class WebLoginResponse(BaseModel):
-    session: SessionMetadata
+    model_config = ConfigDict(extra="forbid")
+    session: SessionMetadata = Field(
+        json_schema_extra={"properties": {"client_type": {"const": "web"}}}
+    )
 
 
 class ProfileMissing(Exception):
@@ -145,11 +165,19 @@ class AuthHTTP:
         self.guard = guard
 
     def install(self, app: FastAPI) -> None:
-        router = APIRouter(route_class=JSONRequestRoute)
+        router = APIRouter(
+            route_class=JSONRequestRoute, responses=error_responses(400, 401, 403, 503)
+        )
         # Bind the shared guard once. The same owner context is available to future routes.
         principal = Depends(self.guard.authenticate)
 
-        @router.post("/api/v1/auth/login", status_code=201, operation_id="login")
+        @router.post(
+            "/api/v1/auth/login",
+            status_code=201,
+            operation_id="login",
+            responses={201: {"headers": LOGIN_HEADERS}, 422: {"model": ErrorResponse}},
+            openapi_extra=BROWSER_MUTATION,
+        )
         async def login(
             body: LoginRequest, request: Request, response: Response
         ) -> CliLoginResponse | WebLoginResponse:
@@ -169,14 +197,25 @@ class AuthHTTP:
                 return WebLoginResponse(session=session)
             return CliLoginResponse(access_token=issued.token, session=session)
 
-        @router.get("/api/v1/auth/session", operation_id="getSession")
+        @router.get(
+            "/api/v1/auth/session",
+            operation_id="getSession",
+            responses={200: {"headers": PRIVATE_HEADERS}},
+            openapi_extra=SESSION_SECURITY,
+        )
         async def inspect(
             response: Response, actor: Principal = principal
         ) -> SessionMetadata:
             response.headers["Cache-Control"] = "no-store"
             return SessionMetadata.model_validate(actor.session)
 
-        @router.post("/api/v1/auth/logout", status_code=204, operation_id="logout")
+        @router.post(
+            "/api/v1/auth/logout",
+            status_code=204,
+            operation_id="logout",
+            responses={204: {"headers": LOGOUT_HEADERS}},
+            openapi_extra=SESSION_MUTATION,
+        )
         async def logout(actor: Principal = principal) -> Response:
             await self.auth.logout(actor.credentials.token)
             response = Response(status_code=204, headers={"Cache-Control": "no-store"})
@@ -184,11 +223,21 @@ class AuthHTTP:
                 self.cookie(response, "", 0)
             return response
 
-        @router.get("/api/v1/users/me", operation_id="getMe")
+        @router.get(
+            "/api/v1/users/me",
+            operation_id="getMe",
+            responses=error_responses(404),
+            openapi_extra=SESSION_SECURITY,
+        )
         async def get_me(actor: Principal = principal) -> User:
             return await self.profile(actor.session, None)
 
-        @router.patch("/api/v1/users/me", operation_id="patchMe")
+        @router.patch(
+            "/api/v1/users/me",
+            operation_id="patchMe",
+            responses=error_responses(404, 422),
+            openapi_extra=SESSION_MUTATION,
+        )
         async def patch_me(body: UserPatch, actor: Principal = principal) -> User:
             if body.display_name is not None:
                 try:
@@ -305,7 +354,10 @@ def create_app(
             await profiles.engine.dispose()
             await auth_db.close()
 
-    app = FastAPI(
+    app = MimirAPI(
+        title="Mimir backend API",
+        version="1.0.0",
+        servers=[{"url": f"http://{cli_authority}"}],
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,

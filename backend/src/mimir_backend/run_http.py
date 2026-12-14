@@ -12,7 +12,8 @@ from fastapi import APIRouter, Depends, FastAPI, Path, Request, Response
 from fastapi.responses import StreamingResponse
 from starlette.types import Receive, Scope, Send
 
-from mimir_backend.archive_http import ErrorResponse
+from mimir_backend.api_schema import SESSION_MUTATION, SESSION_SECURITY
+from mimir_backend.archive_http import error_responses
 from mimir_backend.auth import AuthenticationRejected, AuthStorageError, Session
 from mimir_backend.conversations import ArchiveNotFound, ArchiveStorageError
 from mimir_backend.event_bus import (
@@ -56,14 +57,11 @@ class RunControlHTTP:
     def install(self, app: FastAPI) -> None:
         router = APIRouter(
             prefix="/api/v1/runs",
-            responses={
-                status: {"model": ErrorResponse}
-                for status in (400, 401, 403, 404, 422, 503)
-            },
+            responses=error_responses(400, 401, 403, 404, 422, 503),
         )
         principal = Depends(self._guard.authenticate)
 
-        @router.get("/{run_id}", operation_id="getRun")
+        @router.get("/{run_id}", operation_id="getRun", openapi_extra=SESSION_SECURITY)
         async def get_run(
             run_id: _RunID, response: Response, actor: Principal = principal
         ) -> RunResource:
@@ -74,6 +72,7 @@ class RunControlHTTP:
         @router.post(
             "/{run_id}/cancel",
             operation_id="cancelRun",
+            openapi_extra=SESSION_MUTATION,
             responses={202: {"model": RunResource}},
         )
         async def cancel_run(
@@ -211,12 +210,7 @@ class RunHTTP:
         self._heartbeat_seconds = heartbeat_seconds
 
     def install(self, app: FastAPI) -> None:
-        router = APIRouter(
-            responses={
-                status: {"model": ErrorResponse}
-                for status in (400, 401, 403, 404, 422, 503)
-            }
-        )
+        router = APIRouter(responses=error_responses(400, 401, 403, 404, 422, 503))
         principal = Depends(self._guard.authenticate)
 
         async def attach(
@@ -243,8 +237,21 @@ class RunHTTP:
         @router.get(
             "/api/v1/runs/{run_id}/events",
             operation_id="subscribeRun",
-            response_class=_EventStreamResponse,
+            openapi_extra=SESSION_SECURITY,
+            response_class=Response,
             status_code=200,
+            responses={
+                200: {
+                    "content": {
+                        "text/event-stream": {
+                            "schema": {
+                                "type": "string",
+                                "description": "Frame types are defined by the canonical sse.schema.json.",
+                            }
+                        }
+                    }
+                }
+            },
         )
         async def subscribe_run(
             attachment: _Attachment = attachment_dependency,

@@ -7,6 +7,7 @@ from typing import Protocol
 from uuid import UUID
 
 from pydantic import Field, model_validator
+from pydantic.json_schema import SkipJsonSchema
 
 from mimir_backend.auth import Clock
 from mimir_backend.canonical_text import TextContent
@@ -16,6 +17,7 @@ from mimir_backend.conversations import (
     ConversationVersionConflict,
     IDs,
 )
+from mimir_backend.wire_schema import TextLength
 
 
 class ActiveRunConflict(Exception):
@@ -26,9 +28,7 @@ class MessageSubmit(ArchiveModel):
     content: TextContent
     expected_conversation_version: int = Field(ge=1)
     # None is an internal omission sentinel, never an accepted explicit JSON null.
-    model_config_id: str | None = Field(
-        default=None, json_schema_extra={"type": "string"}
-    )
+    model_config_id: TextLength | SkipJsonSchema[None] = None
 
     @model_validator(mode="after")
     def nonnullable_model(self) -> MessageSubmit:

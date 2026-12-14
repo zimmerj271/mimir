@@ -423,3 +423,15 @@ acceptance ownership and downstream conformance obligations remain in effect.
 | `API-01`; `S01-CANCEL` | backend/ACCEPTANCE_TESTS.md; contracts/HTTP_SEMANTICS.md | T19 REST implementation | tests/contracts/test_t19.py, backend/tests/test_run_http.py, tests/integration/test_database.py | offline agreement, ASGI and real PostgreSQL | Candidate | Submitted SHA in T19 PR | Canonical Run and Error responses, credential and browser checks before invalid UUID disclosure, owner/fence/expiry concealment, and durable 200/202 snapshot agreement. |
 | `INF-02`; `SSE-STAND-01` | backend/ACCEPTANCE_TESTS.md | T19 run control subset | tests/integration/test_database.py | real PostgreSQL and deterministic fake inference | Candidate | Submitted SHA in T19 PR | Idempotent before-claim cancellation, completion and cancellation winning races, rollback on commit failure, preserved partial output after recovery, and no replay or late terminal overwrite. |
 | `SSE-02` | backend/ACCEPTANCE_TESTS.md | T19 disconnect/status subset | tests/integration/test_database.py | ASGI and real PostgreSQL | Candidate | Submitted SHA in T19 PR | Disconnect releases the subscriber, leaves the durable run active, and permits GET to recover the later committed result. |
+
+### T20 candidate producer conformance evidence
+
+| Acceptance reference | Evidence path | T20 scope |
+|---|---|---|
+| `API-01` | [Generated and HTTP conformance tests](backend/tests/test_api_conformance.py), [authentication HTTP tests](backend/tests/test_auth_http.py), [PostgreSQL HTTP tests](tests/integration/test_database.py) | The 19 registered operations, schema drift, redacted typed errors, browser and bearer transport, owner scope, cursor and idempotency regression coverage, and recorded response differences. |
+| `CONTRACT-01` | [Offline OpenAPI export](backend/src/mimir_backend/export_openapi.py), [producer conformance tests](backend/tests/test_api_conformance.py), [frozen contract and fixture checks](tests/contracts/test_contracts.py), [SSE producer tests](backend/tests/test_run_http.py) | Backend producer and contract-fixture evidence only. CLI-03 owns the independent typed transport and mocks. T28 requires cross-component evidence before full acceptance. |
+| `API-TEXT-01` | [Submission tests](backend/tests/test_message_submit.py), [PostgreSQL HTTP tests](tests/integration/test_database.py) | Generated request metadata, scalar Unicode preservation, encoded-byte limit and typed 422/413 with no partial acceptance for the implemented conversation submission. |
+| `S01-DISCOVERY` | [Generated detail and summary tests](backend/tests/test_api_conformance.py), [PostgreSQL discovery-to-run test](tests/integration/test_database.py) | Required nullable run UUID, closed detail versus unchanged summary, real owner-scoped detail to status, SSE and canonical history. |
+
+[T20 verification and remaining gaps](docs/verification/T20.md) lists the
+candidate scope. The T20 PR records the tested head and command outcomes.
