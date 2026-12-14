@@ -104,9 +104,7 @@ def check_run_visibility(checker: ContractChecker, case: dict[str, Any]) -> None
         operation in {"getRun", "cancelRun", "subscribeRun"}, "run operation missing"
     )
     malformed = case.get("malformed_run_id") is True
-    if malformed:
-        require(operation == "subscribeRun", "invalid subscription path fixture")
-    else:
+    if not malformed:
         require(
             not case["authenticated"]
             or not (case["exists"] and case["owned"] and case["accessible"]),
@@ -114,7 +112,8 @@ def check_run_visibility(checker: ContractChecker, case: dict[str, Any]) -> None
         )
     if case.get("result_expired"):
         require(
-            operation == "subscribeRun"
+            not malformed
+            and case["authenticated"]
             and case["kind"] == "standalone"
             and case["exists"]
             and case["owned"]
@@ -132,6 +131,11 @@ def check_run_visibility(checker: ContractChecker, case: dict[str, Any]) -> None
         "lookup failure agreement drift",
     )
     require(checker.errors["codes"][code] == expected, "lookup error catalog drift")
+    method, path = checker.operations()[operation]
+    require(
+        str(expected) in checker.api["paths"][path][method]["responses"],
+        "lookup error missing from operation responses",
+    )
 
 
 def cancellation(checker: ContractChecker, status: int, run: dict[str, Any]) -> None:

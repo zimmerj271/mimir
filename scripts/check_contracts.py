@@ -433,13 +433,22 @@ class ContractChecker:
                 {p.get("name") for p in op["parameters"]} == expected_names,
                 "unapproved pagination filter/sort parameter",
             )
-        cancel = self.api["paths"]["/api/v1/runs/{run_id}/cancel"]["post"]
-        for status in ("200", "202"):
+        paths = self.api["paths"]
+        get_run = paths["/api/v1/runs/{run_id}"]["get"]
+        cancel = paths["/api/v1/runs/{run_id}/cancel"]["post"]
+        run_errors = {"400", "401", "403", "404", "422", "503"}
+        for operation, successes in ((get_run, {"200"}), (cancel, {"200", "202"})):
+            responses = operation["responses"]
             require(
-                cancel["responses"][status]["content"]["application/json"]["schema"]
-                == {"$ref": "#/components/schemas/Run"},
-                "cancellation response drift",
+                set(responses) == run_errors | successes,
+                f"{operation['operationId']} response status drift",
             )
+            for status in successes:
+                require(
+                    responses[status]["content"]["application/json"]["schema"]
+                    == {"$ref": "#/components/schemas/Run"},
+                    f"{operation['operationId']} response schema drift",
+                )
         require(
             not any(p.get("name") == "Idempotency-Key" for p in cancel["parameters"]),
             "cancel must not require operation key",

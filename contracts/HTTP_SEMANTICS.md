@@ -26,6 +26,20 @@ The run-events route has no operation-ledger expiry response. The separate
 operation identity's retention and applicable `410 operation_expired` responses
 on lookup and submission replay continue to apply.
 
+## T19 — Run status and cancellation errors
+
+`GET /api/v1/runs/{run_id}` and `POST /api/v1/runs/{run_id}/cancel` use
+`422 invalid_request` for a malformed run UUID after successful authentication,
+credential transport validation and applicable browser origin and CSRF checks.
+They return `404 not_found` for an expired standalone result at or after its
+expiry boundary, including before artifact cleanup. This is the same response
+as for absent, foreign-owner, conversation-fenced or otherwise inaccessible
+runs. The operation ledger retains its separate expiry and recovery behavior.
+
+The cancel operation declares `200` and `202` under S01-CANCEL. It has no
+`409` conflict or `429` rate-limit response. Removing these cancel responses
+does not change the shared error catalog or their use by other operations.
+
 ## T11 — Owner-approved titles and project acceptance
 
 The owner's 2026-12-05 T11-R2 decision retains development contract 1.0.0 and

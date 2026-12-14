@@ -8266,3 +8266,349 @@ async def test_t18_commit_failure_closes_live_subscription_without_terminal(t18)
         await t18.http.client.get(f"runs/{target.run_id}/events"), target
     )
     assert snapshot["text"] == "synthetic partial" and snapshot["status"] == "completed"
+
+
+def t19_resource(response, target, status, *, http_status=200):
+    assert response.status_code == http_status, response.json()
+    resource = response.json()
+    t11_validate("Run", resource)
+    assert resource["run_id"] == str(target.run_id)
+    assert resource["status"] == status
+    return resource
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+async def test_t19_pending_cancellation_is_durable_idempotent_and_prevents_claim(
+    t18, standalone
+):
+    target = t18.standalone() if standalone else (await t18.submit())[0]
+    client = t18.http.client
+    path = f"runs/{target.run_id}"
+    pending = t19_resource(await client.get(path), target, "pending")
+    assert pending["kind"] == ("standalone" if standalone else "conversation")
+    assert pending["checkpoint_text"] == "" and pending["checkpoint_sequence"] == 0
+    assert (
+        pending["final_text"]
+        is pending["completed_at"]
+        is pending["error_code"]
+        is None
+    )
+    assert not pending["cancellation_requested"]
+    before = t18.state()
+
+    async with (
+        asyncio.timeout(15),
+        t18.events.subscribe(user_id=target.owner_id, run_id=target.run_id) as events,
+    ):
+        one, two = await asyncio.gather(
+            client.post(f"{path}/cancel"), client.post(f"{path}/cancel")
+        )
+        requested = {**pending, "cancellation_requested": True}
+        assert t19_resource(one, target, "pending", http_status=202) == requested
+        assert t19_resource(two, target, "pending", http_status=202) == requested
+        assert t18.record(target)["cancellation_requested"]
+        assert t19_resource(await client.get(path), target, "pending") == requested
+
+        provider = T16Provider(Completed())
+        assert await t18.executor(provider).execute(target) == "cancelled"
+        assert not provider.requests
+        update = await anext(events)
+        assert update.event.payload.kind == "cancelled"
+        assert t18.record(target)["execution_generation"] == 0
+        terminal = t19_resource(await client.get(path), target, "cancelled")
+        assert not terminal["cancellation_requested"]
+        assert terminal["final_text"] is None and terminal["completed_at"] is not None
+        assert (
+            t19_resource(await client.post(f"{path}/cancel"), target, "cancelled")
+            == terminal
+        )
+        assert t18.state() == before
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+async def test_t19_completion_winning_http_cancellation_race_uses_terminal_snapshot(
+    t18, standalone, monkeypatch
+):
+    target = t18.standalone() if standalone else (await t18.submit())[0]
+    partial = "é e\u0301 🌿\r\n"
+    lease = await t18.checkpointed_lease(target, partial)
+    worker_wrote = asyncio.Event()
+    cancellation_entered = asyncio.Event()
+    real_rows = ArchiveSQL.rows
+
+    async def observe(sql, statement, parameters):
+        if statement.startswith("UPDATE runtime.model_runs SET status=:status"):
+            result = await real_rows(sql, statement, parameters)
+            worker_wrote.set()
+            await cancellation_entered.wait()
+            return result
+        if statement.startswith(
+            "UPDATE runtime.model_runs r SET cancellation_requested"
+        ):
+            cancellation_entered.set()
+        return await real_rows(sql, statement, parameters)
+
+    monkeypatch.setattr(ArchiveSQL, "rows", observe)
+    path = f"runs/{target.run_id}"
+    async with asyncio.timeout(15), asyncio.TaskGroup() as tasks:
+        completion = tasks.create_task(t18.store.finish(lease, Completed()))
+        await worker_wrote.wait()
+        response = await t18.http.client.post(f"{path}/cancel")
+        assert await completion == "completed"
+    completed = t19_resource(response, target, "completed")
+    assert not completed["cancellation_requested"]
+    assert completed["final_text"] == completed["checkpoint_text"] == partial
+    assert completed["checkpoint_sequence"] == 1
+    assert completed == t19_resource(
+        await t18.http.client.get(path), target, "completed"
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+async def test_t19_running_request_returns_before_provider_cancels_and_fences_late_result(
+    t18, standalone, monkeypatch
+):
+    target = t18.standalone() if standalone else (await t18.submit())[0]
+    provider_waiting = asyncio.Event()
+    permit_renewal = asyncio.Event()
+    wait_forever = asyncio.Event()
+    closed = asyncio.Event()
+    renew = t18.store.renew
+    leases = []
+
+    async def renew_after_http_response(lease):
+        leases.append(lease)
+        await permit_renewal.wait()
+        return await renew(lease)
+
+    class PausedProvider:
+        async def stream(self, request, cancellation):
+            try:
+                yield TextDelta(text="synthetic partial")
+                provider_waiting.set()
+                await wait_forever.wait()
+                yield Completed()
+            finally:
+                closed.set()
+
+    monkeypatch.setattr(t18.store, "renew", renew_after_http_response)
+    path = f"runs/{target.run_id}"
+    before = t18.state()
+    async with asyncio.timeout(15), asyncio.TaskGroup() as tasks:
+        worker = tasks.create_task(
+            t18.executor(PausedProvider(), heartbeat=0.01).execute(target)
+        )
+        await provider_waiting.wait()
+        requested = t19_resource(
+            await t18.http.client.post(f"{path}/cancel"),
+            target,
+            "running",
+            http_status=202,
+        )
+        assert requested["cancellation_requested"] and not closed.is_set()
+        assert requested["checkpoint_text"] == "synthetic partial"
+        assert requested["checkpoint_sequence"] == 1
+        assert requested == t19_resource(
+            await t18.http.client.get(path), target, "running"
+        )
+        permit_renewal.set()
+        assert await worker == "cancelled"
+
+    assert closed.is_set()
+    with pytest.raises(RunSettled, match="cancelled"):
+        await t18.store.finish(leases[0], Completed())
+    cancelled = t19_resource(
+        await t18.http.client.post(f"{path}/cancel"), target, "cancelled"
+    )
+    assert not cancelled["cancellation_requested"] and cancelled["final_text"] is None
+    assert cancelled["checkpoint_sequence"] == 1
+    assert t18.state() == before
+
+
+@pytest.mark.asyncio
+async def test_t19_status_and_cancel_conceal_fences_foreign_and_unpurged_expiry(t18):
+    child = await t18.rows.branch()
+    conversation, _ = await t18.submit(conversation=child.conversation_id)
+    standalone = t18.standalone()
+    assert (
+        await t18.executor(
+            T16Provider(TextDelta(text="retained synthetic"), Completed())
+        ).execute(standalone)
+        == "completed"
+    )
+    retained = t18.record(standalone)
+    expiry = datetime.fromisoformat(retained["result_expires_at"])
+    t18.rows.fence(t18.rows.conversation)
+    h = t18.http
+    for method, suffix in (("GET", ""), ("POST", "/cancel")):
+        absent = await h.client.request(method, f"runs/{uuid.uuid7()}{suffix}")
+        expected = absent.json()["error"]
+        assert absent.status_code == 404 and expected["code"] == "not_found"
+        for client, target in (
+            (h.client, conversation),
+            (h.foreign, conversation),
+            (h.foreign, standalone),
+        ):
+            inaccessible = await client.request(method, f"runs/{target.run_id}{suffix}")
+            assert (
+                inaccessible.status_code == 404
+                and inaccessible.json()["error"] == expected
+            )
+        path = f"runs/{standalone.run_id}{suffix}"
+        with patch.object(
+            SystemClock, "now", return_value=expiry - timedelta(microseconds=1)
+        ):
+            visible = t19_resource(
+                await h.client.request(method, path), standalone, "completed"
+            )
+            assert visible["final_text"] == "retained synthetic"
+        with patch.object(SystemClock, "now", return_value=expiry):
+            expired = await h.client.request(method, path)
+        assert expired.status_code == 404 and expired.json()["error"] == expected
+        t11_validate("Error", expired.json())
+        assert b"retained synthetic" not in expired.content
+    assert not t18.record(conversation)["cancellation_requested"]
+    assert (
+        t18.record(standalone) == retained and retained["artifacts_purged_at"] is None
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("standalone", (False, True))
+async def test_t19_interruption_recovers_checkpoint_without_replaying_started_work(
+    t18, standalone
+):
+    target = t18.standalone() if standalone else (await t18.submit())[0]
+    lease = await t18.checkpointed_lease(target, "recoverable synthetic")
+    path = f"runs/{target.run_id}"
+    t18.expire(target)
+    recovered_store = t18.new_store()
+    provider = T16Provider(Completed())
+    try:
+        assert (
+            await t18.executor(provider, store=recovered_store).execute(target)
+            == "interrupted"
+        )
+    finally:
+        await recovered_store.close()
+    assert not provider.requests
+    response = await t18.http.client.get(path)
+    state = t19_resource(response, target, "interrupted")
+    assert (
+        state["checkpoint_text"] == "recoverable synthetic"
+        and state["checkpoint_sequence"] == 1
+    )
+    assert not state["cancellation_requested"] and state["final_text"] is None
+    assert (
+        t19_resource(
+            await t18.http.client.post(f"{path}/cancel"), target, "interrupted"
+        )
+        == state
+    )
+    with pytest.raises(RunSettled, match="interrupted"):
+        await t18.store.finish(lease, Completed())
+
+
+@pytest.mark.asyncio
+async def test_t19_client_disconnect_keeps_run_active_then_get_recovers_result(t18):
+    target, _ = await t18.submit()
+    path = f"runs/{target.run_id}"
+    h = t18.http
+    lease = await t18.checkpointed_lease(target)
+    disconnected = asyncio.Event()
+    frames = []
+    request = h.client.build_request("GET", f"{path}/events")
+
+    async def receive():
+        await disconnected.wait()
+        return {"type": "http.disconnect"}
+
+    async def send(message):
+        if message["type"] == "http.response.start":
+            assert message["status"] == 200
+        elif message.get("body"):
+            frames.append(message["body"])
+            disconnected.set()
+
+    async with asyncio.timeout(15):
+        await h.app(
+            {
+                "type": "http",
+                "asgi": {"version": "3.0", "spec_version": "2.0"},
+                "http_version": "1.1",
+                "method": "GET",
+                "scheme": request.url.scheme,
+                "path": request.url.path,
+                "raw_path": request.url.raw_path,
+                "root_path": "",
+                "query_string": b"",
+                "headers": [(key.lower(), value) for key, value in request.headers.raw],
+            },
+            receive,
+            send,
+        )
+    assert len(frames) == 1 and b"run.snapshot" in frames[0]
+    assert not t18.events._subscriptions
+    status = t19_resource(await h.client.get(path), target, "running")
+    assert (
+        not status["cancellation_requested"]
+        and status["checkpoint_text"] == "synthetic partial"
+    )
+    assert await t18.store.finish(lease, Completed()) == "completed"
+    completed = t19_resource(await h.client.get(path), target, "completed")
+    assert completed["final_text"] == status["checkpoint_text"]
+
+
+@pytest.mark.asyncio
+async def test_t19_failed_status_preserves_only_checkpoint_and_stable_error(t18):
+    target, _ = await t18.submit()
+    provider = T16Provider(
+        TextDelta(text="synthetic partial"),
+        Failed(error_code=FailureCode.BACKEND_TIMEOUT),
+    )
+    before = t18.state()
+    assert await t18.executor(provider).execute(target) == "failed"
+    path = f"runs/{target.run_id}"
+    status = t19_resource(await t18.http.client.get(path), target, "failed")
+    assert status["checkpoint_text"] == "synthetic partial"
+    assert status["checkpoint_sequence"] == 1
+    assert status["error_code"] == "backend_timeout"
+    assert not status["cancellation_requested"] and status["final_text"] is None
+    assert (
+        t19_resource(await t18.http.client.post(f"{path}/cancel"), target, "failed")
+        == status
+    )
+    assert t18.state() == before
+
+
+@pytest.mark.asyncio
+async def test_t19_cancellation_commit_failure_is_redacted_and_rolls_back(t18):
+    target, _ = await t18.submit()
+    function = "runtime.t19_reject_" + uuid.uuid4().hex
+    t18.rows.database.sql(f"""
+        CREATE FUNCTION {function}() RETURNS trigger LANGUAGE plpgsql AS $body$
+        BEGIN IF NEW.run_id='{target.run_id}' AND NEW.cancellation_requested
+        THEN RAISE EXCEPTION 'synthetic sensitive detail' USING ERRCODE='23514';
+        END IF; RETURN NEW; END $body$;
+        CREATE CONSTRAINT TRIGGER t19_reject_update AFTER UPDATE ON runtime.model_runs
+        DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION {function}();
+    """)
+    path = f"runs/{target.run_id}"
+    try:
+        denied = await t18.http.client.post(f"{path}/cancel")
+        assert denied.status_code == 503
+        t11_validate("Error", denied.json())
+        assert denied.json()["error"]["code"] == "dependency_unavailable"
+        assert b"synthetic sensitive detail" not in denied.content
+        assert not t18.record(target)["cancellation_requested"]
+    finally:
+        t18.rows.database.sql(
+            f"DROP TRIGGER t19_reject_update ON runtime.model_runs; DROP FUNCTION {function}()"
+        )
+    requested = t19_resource(
+        await t18.http.client.post(f"{path}/cancel"), target, "pending", http_status=202
+    )
+    assert requested["cancellation_requested"]

@@ -35,8 +35,8 @@ from mimir_backend.inference import (
     Usage,
 )
 from mimir_backend.profile import Profiles
-from mimir_backend.run_http import RunHTTP, RunSnapshots
-from mimir_backend.run_snapshots import RunSnapshot
+from mimir_backend.run_http import RunControl, RunControlHTTP, RunHTTP, RunSnapshots
+from mimir_backend.run_snapshots import RunResource, RunSnapshot
 from mimir_backend.session_guard import COOKIE, SessionGuard
 
 pytestmark = pytest.mark.asyncio
@@ -47,9 +47,10 @@ JSON_VALIDATOR = jsonschema.Draft202012Validator(
     json.loads((CONTRACTS / "sse.schema.json").read_text()),
     format_checker=jsonschema.Draft202012Validator.FORMAT_CHECKER,
 )
-ERROR_SCHEMA = yaml.safe_load((CONTRACTS / "openapi.yaml").read_text())["components"][
+HTTP_SCHEMAS = yaml.safe_load((CONTRACTS / "openapi.yaml").read_text())["components"][
     "schemas"
-]["Error"]
+]
+ERROR_SCHEMA = HTTP_SCHEMAS["Error"]
 
 
 class Harness:
@@ -80,11 +81,13 @@ class Harness:
         self.store.read.return_value = RunSnapshot(
             status="pending", sequence=0, text=""
         )
+        self.controls = AsyncMock(spec=RunControl)
         self.bus = InProcessRunEventBus()
         self.app = FastAPI()
         self.app.state.run_events = self.bus
         guard = SessionGuard(self.auth, CLI, BROWSER)
         AuthHTTP(self.auth, AsyncMock(spec=Profiles), Mock(), guard).install(self.app)
+        RunControlHTTP(self.controls, guard).install(self.app)
         RunHTTP(self.store, guard, heartbeat_seconds=heartbeat).install(self.app)
 
     def authenticate(self, token, kind):
@@ -140,6 +143,98 @@ class Harness:
             receive,
             send,
         )
+
+
+@pytest.mark.parametrize(
+    "method,suffix,storage_call",
+    [("GET", "", "get_run"), ("POST", "/cancel", "request_cancellation")],
+)
+async def test_t19_control_authentication_precedes_id_validation(
+    method, suffix, storage_call
+):
+    h = Harness()
+    path = f"/api/v1/runs/not-a-uuid{suffix}"
+    async with h.client() as cli, h.client(browser=True) as browser:
+        missing = await cli.request(method, path, headers={"Authorization": ""})
+        ambiguous = await browser.request(
+            method, path, headers={"Authorization": f"Bearer {h.cli_token}"}
+        )
+        blocked = await browser.request(
+            method, path, headers={"Origin": "https://foreign.invalid"}
+        )
+        valid_cli = await cli.request(method, path)
+        valid_browser = await browser.request(
+            method, path, headers={"Origin": BROWSER, "X-Mimir-CSRF": "1"}
+        )
+    for response, status, code in (
+        (missing, 401, "unauthenticated"),
+        (ambiguous, 400, "ambiguous_credentials"),
+        (blocked, 403, "forbidden"),
+        (valid_cli, 422, "invalid_request"),
+        (valid_browser, 422, "invalid_request"),
+    ):
+        assert response.status_code == status
+        jsonschema.validate(response.json(), ERROR_SCHEMA)
+        assert response.json()["error"]["code"] == code
+    getattr(h.controls, storage_call).assert_not_awaited()
+
+
+@pytest.mark.parametrize("terminal", [False, True])
+async def test_t19_control_snapshot_selects_http_status_and_wire_body(terminal):
+    h = Harness()
+    now = datetime.now(UTC)
+    snapshot = RunResource(
+        run_id=h.run,
+        kind="conversation",
+        status="completed" if terminal else "running",
+        checkpoint_text="é e\u0301",
+        checkpoint_sequence=1,
+        final_text="é e\u0301" if terminal else None,
+        error_code=None,
+        created_at=now,
+        completed_at=now if terminal else None,
+        cancellation_requested=not terminal,
+    )
+    h.controls.get_run.return_value = snapshot
+    h.controls.request_cancellation.return_value = snapshot
+    path = f"/api/v1/runs/{h.run}"
+    async with h.client() as cli, h.client(browser=True) as browser:
+        status = await cli.get(path)
+        cancellation = await browser.post(
+            f"{path}/cancel", headers={"Origin": BROWSER, "X-Mimir-CSRF": "1"}
+        )
+    assert status.status_code == 200
+    assert cancellation.status_code == (200 if terminal else 202)
+    for response in (status, cancellation):
+        assert response.headers["cache-control"] == "no-store"
+        jsonschema.validate(response.json(), HTTP_SCHEMAS["Run"])
+        assert response.json() == snapshot.model_dump(mode="json")
+    h.controls.get_run.assert_awaited_once_with(h.sessions[h.cli_token], h.run)
+    h.controls.request_cancellation.assert_awaited_once_with(
+        h.sessions[h.web_token], h.run
+    )
+
+
+@pytest.mark.parametrize(
+    "method,suffix,storage_call",
+    [
+        ("GET", "", "get_run"),
+        ("POST", "/cancel", "request_cancellation"),
+    ],
+)
+async def test_t19_control_dependency_failure_uses_redacted_typed_error(
+    method, suffix, storage_call
+):
+    h = Harness()
+    getattr(h.controls, storage_call).side_effect = ArchiveStorageError(
+        "synthetic sensitive detail"
+    )
+    async with h.client() as cli:
+        response = await cli.request(method, f"/api/v1/runs/{h.run}{suffix}")
+    assert response.status_code == 503
+    jsonschema.validate(response.json(), ERROR_SCHEMA)
+    assert response.json()["error"]["code"] == "dependency_unavailable"
+    assert b"synthetic sensitive detail" not in response.content
 
 
 def frames(raw):

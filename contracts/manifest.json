@@ -4,7 +4,7 @@
   "contract_version": "1.0.0",
   "hash_algorithm": "sha256",
   "files": {
-    "HTTP_SEMANTICS.md": "4689942fbec3914483dc529b84f3627c9e99869e5f8210513f29d749e86e31b6",
+    "HTTP_SEMANTICS.md": "fe257e419f2425b46786d9e5d0814146b5e5ac36e29d36f10b3bbac44db7575a",
     "README.md": "0d66d66c43c7dd10c35bf33a5291a49b1f918ca552252638940a1694edcb5cf7",
     "SSE_PROTOCOL.md": "ab0e6597014210f0fb88d5d345bba87ceb3388a680e6d0d5f9401dbd6e68388a",
     "VERSION": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
@@ -37,7 +37,7 @@
     "fixtures/project-create-text-controls.json": "fd64e293757b892d4f14494ce64a729afc8769aa2b94507c0a98fc519ef1bbf1",
     "fixtures/project-create.json": "8eb269c7bf273de08274767b0cbb4d508dffd4b4f97c745b7d3957b6587b5470",
     "fixtures/project-patch.json": "d8047939d85eadb1a6920c0e0981a64a23d399225835a93dd963b9ea47ab6dde",
-    "fixtures/run-visibility.json": "07292c695e83ad5d9b1c6c6bf1db797d0d1f332d72d59e09eb3a49181b9d3f4d",
+    "fixtures/run-visibility.json": "6aa68aca32e0269cb59a79219526723700a4aa1098dc409b7b966d70bca791a7",
     "fixtures/session-cli.json": "134791fc2952e498ce67af053c74ef7c8f91f72177355a372fe11b29a4aa9b81",
     "fixtures/session-web.json": "923a2695bc6f4d9eead49eea4890c4c281ad3399e2558603149621362407c3c0",
     "fixtures/sse-cancelled.json": "d731a0b7c175fa65e6610c65bd91b2e1fe32b6bdc5312dbe2648c261fbb63ea4",
@@ -51,7 +51,7 @@
     "fixtures/sse-usage.json": "04901b6bca0c28ebbd127d1e47bebb3b2237f3723393c6b03314a8a99194a0da",
     "fixtures/standalone-submit.json": "c08e188faf71a4c6c1444de53020eab56c3e1f2586b3b55b76aad779ee996822",
     "fixtures/user-patch.json": "36b39b82f90dd43cce3130a3a6095fe6785251dfbdffc42091b907d7f50eca7f",
-    "openapi.yaml": "966f9a05c333e5fe3c325ca5a9c3387ef852ef6cb1cb5431f1ef959fe65e9ca7",
+    "openapi.yaml": "84c3d372300e9fab7c05ff7189a9c50b13fb97ae5bb47a10d9056a377a861a59",
     "sse.schema.json": "228c911c6b8777123df8b94f61b378ae4be8961e84fb31001e60bb75e2216555"
   }
 }
