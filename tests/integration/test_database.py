@@ -4872,11 +4872,51 @@ async def test_t09_http_real_roles_renewal_profile_logout(tmp_path):
                 assert (
                     await cli.patch("users/me", json={}, headers=bearer)
                 ).json() == profile
+                session_state = database.sql(session_state_sql).stdout
+                nul = await cli.patch(
+                    "users/me",
+                    json={"display_name": "Synthetic\x00profile"},
+                    headers=bearer,
+                )
+                assert nul.status_code == 422
+                t11_validate("Error", nul.json())
+                assert nul.json()["error"]["code"] == "invalid_request"
+                assert "Synthetic" not in nul.text
+                assert database.sql(session_state_sql).stdout == session_state
+                assert (await cli.get("users/me", headers=bearer)).json() == profile
                 assert (
                     await cli.patch(
                         "users/me", json={"user_id": str(second)}, headers=bearer
                     )
                 ).status_code == 422
+                boundary = "é" * 524_288
+                boundary_bytes = boundary.encode("utf-8")
+                assert len(boundary_bytes) == 1_048_576
+                expected_digest = hashlib.sha256(boundary_bytes).hexdigest()
+                accepted = await cli.patch(
+                    "users/me", json={"display_name": boundary}, headers=bearer
+                )
+                assert accepted.status_code == 200
+                assert (
+                    hashlib.sha256(
+                        accepted.json()["display_name"].encode("utf-8")
+                    ).hexdigest()
+                    == expected_digest
+                )
+                over = {"display_name": boundary + "é"}
+                t11_validate("UserPatch", over)
+                oversized = await cli.patch("users/me", json=over, headers=bearer)
+                assert oversized.status_code == 422
+                t11_validate("Error", oversized.json())
+                assert oversized.json()["error"]["code"] == "invalid_request"
+                stored = await cli.get("users/me", headers=bearer)
+                assert stored.status_code == 200
+                assert (
+                    hashlib.sha256(
+                        stored.json()["display_name"].encode("utf-8")
+                    ).hexdigest()
+                    == expected_digest
+                )
                 profile["display_name"] = None
                 assert (
                     await cli.patch(
@@ -4902,6 +4942,13 @@ async def test_t09_http_real_roles_renewal_profile_logout(tmp_path):
                 assert (
                     await cli.get("auth/session", headers=bearer)
                 ).status_code == 401
+                denied = await cli.patch(
+                    "users/me",
+                    json={"display_name": "Synthetic\x00profile"},
+                    headers=bearer,
+                )
+                assert denied.status_code == 401
+                assert denied.json()["error"]["code"] == "unauthenticated"
         finally:
             await services.close()
     finally:

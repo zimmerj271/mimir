@@ -29,20 +29,7 @@ DEFERRED = {
     "lookupOperation",
     "submitStandalone",
 }
-# The current producer cannot attest these canonical outcomes. Keep this list
-# explicit so it cannot conceal a new status difference on another operation.
-CANONICAL_ONLY = {
-    "createBranch": {"429"},
-    "createConversation": {"429"},
-    "createProject": {"429"},
-    "getSession": {"404"},
-    "login": {"429"},
-    "logout": {"404", "409", "422", "429"},
-    "patchConversation": {"429"},
-    "patchMe": {"409", "429"},
-    "patchProject": {"409", "429"},
-}
-UNDECLARED = {"getConversation": {"422"}, "getProject": {"422"}}
+ARCHIVE_GETS = {"getConversation", "getProject"}
 
 
 @pytest.fixture(scope="module")
@@ -213,6 +200,7 @@ def test_export_is_reproducible_from_production_composition(canonical, generated
     assert generated["openapi"] == canonical["openapi"]
     assert generated["info"]["version"] == canonical["info"]["version"]
     assert generated["servers"] == canonical["servers"]
+    assert generated["x-mimir-authentication"] == canonical["x-mimir-authentication"]
     assert set(generated["paths"]) < set(canonical["paths"])
 
 
@@ -225,10 +213,7 @@ def test_operation_coverage_is_explicit(canonical, generated):
         name
         for name, (_, _, operation) in approval.items()
         if "429" in operation["responses"]
-    } == (
-        {name for name, codes in CANONICAL_ONLY.items() if "429" in codes}
-        | {"submitMessage", "deleteProject", "deleteConversation", "submitStandalone"}
-    )
+    } == {"deleteProject", "deleteConversation", "submitStandalone"}
     for name, expected in canonical["components"]["securitySchemes"].items():
         assert structure(
             generated, generated["components"]["securitySchemes"][name]
@@ -244,6 +229,7 @@ def test_implemented_operation_matches_wire_metadata(name, canonical, generated)
     actual_path, actual_method, actual = operations(generated)[name]
     assert (actual_path, actual_method) == (path, method)
     assert actual.get("security") == expected.get("security")
+    assert actual.get("x-mimir-pagination") == expected.get("x-mimir-pagination")
     assert parameters(generated, actual) == parameters(canonical, expected)
 
     if "requestBody" in expected:
@@ -266,9 +252,8 @@ def test_implemented_operation_matches_wire_metadata(name, canonical, generated)
 
     actual_codes = actual["responses"].keys()
     expected_codes = expected["responses"].keys()
-    assert expected_codes - actual_codes == CANONICAL_ONLY.get(name, set())
-    assert actual_codes - expected_codes == UNDECLARED.get(name, set())
-    for code in actual_codes & expected_codes:
+    assert actual_codes == expected_codes
+    for code in expected_codes:
         actual_response = actual["responses"][code]
         expected_response = expected["responses"][code]
         assert headers(generated, actual_response) == headers(
@@ -292,14 +277,13 @@ def test_implemented_operation_matches_wire_metadata(name, canonical, generated)
             assert actual_shape == expected_shape, (name, code, media_type)
 
 
-@pytest.mark.parametrize("name", sorted(UNDECLARED))
+@pytest.mark.parametrize("name", sorted(ARCHIVE_GETS))
 @pytest.mark.asyncio
-async def test_malformed_archive_identity_observed_contract_gap(
+async def test_malformed_archive_identity_uses_documented_error_after_authentication(
     name, canonical, generated, monkeypatch
 ):
     path, _, expected = operations(canonical)[name]
     _, _, actual = operations(generated)[name]
-    assert "422" not in expected["responses"]
     principal = AsyncMock()
     monkeypatch.setattr(AuthService, "authenticate", principal)
     async with httpx.AsyncClient(
@@ -316,12 +300,57 @@ async def test_malformed_archive_identity_observed_contract_gap(
         principal.assert_awaited_once()
         assert rejected.status_code == 422
         assert rejected.json()["error"]["code"] == "invalid_request"
-        validate(canonical, {"$ref": "#/components/schemas/Error"}, rejected.json())
-        validate(
-            generated,
-            actual["responses"]["422"]["content"]["application/json"]["schema"],
-            rejected.json(),
+        for api, operation in ((canonical, expected), (generated, actual)):
+            schema = operation["responses"]["422"]["content"]["application/json"][
+                "schema"
+            ]
+            validate(api, schema, rejected.json())
+
+
+@pytest.mark.parametrize(
+    ("name", "fields"),
+    [
+        ("patchConversation", {}),
+        (
+            "createBranch",
+            {"mode": "after_revision", "source_revision_id": str(uuid7())},
+        ),
+        ("submitMessage", {"content": {"format": "text/v1", "text": "Synthetic"}}),
+    ],
+)
+@pytest.mark.asyncio
+async def test_lexical_version_remains_stricter_than_json_schema(
+    name, fields, canonical, generated, monkeypatch
+):
+    path, method, operation = operations(canonical)[name]
+    _, _, live = operations(generated)[name]
+    raw = json.dumps(fields | {"expected_conversation_version": 1.0})
+    assert '"expected_conversation_version": 1.0' in raw
+    for api, spec in ((canonical, operation), (generated, live)):
+        schema = spec["requestBody"]["content"]["application/json"]["schema"]
+        validate(api, schema, json.loads(raw))
+
+    actor = AsyncMock()
+    monkeypatch.setattr(AuthService, "authenticate", actor)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=offline_app()),
+        base_url="http://127.0.0.1:8000",
+    ) as client:
+        rejected = await client.request(
+            method,
+            path.format(id=uuid7()),
+            content=raw,
+            headers={
+                "Authorization": "Bearer synthetic",
+                "Idempotency-Key": "synthetic-version",
+                "Content-Type": "application/json",
+            },
         )
+    actor.assert_awaited_once()
+    assert rejected.status_code == 422
+    assert rejected.json()["error"]["code"] == "invalid_request"
+    error = operation["responses"]["422"]["content"]["application/json"]["schema"]
+    validate(canonical, error, rejected.json())
 
 
 @pytest.mark.parametrize("active_run_id", [None, str(uuid7())])

@@ -287,7 +287,57 @@ async def test_invalid_input_and_storage_failure_keep_sensitive_values_private(
 
 
 @pytest.mark.asyncio
-async def test_display_name_utf8_boundary(harness):
+async def test_nul_display_name_checks_auth_without_renewal_or_mutation(
+    harness, validate
+):
+    harness.auth.validate_session.side_effect = harness.authenticate
+    cli_token = harness.issue("", "", ClientType.CLI).token
+    web_token = harness.issue("", "", ClientType.WEB).token
+    mixed = {"Authorization": f"Bearer {cli_token}", "Cookie": f"{COOKIE}={web_token}"}
+    body = {"display_name": "Synthetic\x00profile"}
+    for origin, headers, expected, code, lookup in (
+        (f"http://{CLI}", {}, 401, "unauthenticated", False),
+        (f"http://{CLI}", mixed, 400, "ambiguous_credentials", False),
+        (ORIGIN, {"Cookie": f"{COOKIE}={web_token}"}, 403, "forbidden", False),
+        (
+            ORIGIN,
+            {**BROWSER, "Cookie": f"{COOKIE}={cli_token}"},
+            401,
+            "unauthenticated",
+            True,
+        ),
+        (
+            ORIGIN,
+            {**BROWSER, "Cookie": f"{COOKIE}={web_token}"},
+            422,
+            "invalid_request",
+            True,
+        ),
+        (
+            f"http://{CLI}",
+            {"Authorization": f"Bearer {cli_token}"},
+            422,
+            "invalid_request",
+            True,
+        ),
+    ):
+        harness.auth.validate_session.reset_mock()
+        async with harness.client(origin) as client:
+            rejected = await client.patch("users/me", json=body, headers=headers)
+        assert rejected.status_code == expected
+        validate("Error", rejected.json())
+        assert rejected.json()["error"]["code"] == code
+        assert "Synthetic" not in rejected.text
+        if lookup:
+            harness.auth.validate_session.assert_awaited_once()
+        else:
+            harness.auth.validate_session.assert_not_awaited()
+        harness.auth.authenticate.assert_not_awaited()
+        harness.profiles.current.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_display_name_utf8_boundary(harness, validate):
     async with harness.client(f"http://{CLI}") as client:
         issued = harness.issue("", "", ClientType.CLI)
         headers = {"Authorization": f"Bearer {issued.token}"}
@@ -295,12 +345,14 @@ async def test_display_name_utf8_boundary(harness):
         assert (
             await client.patch("users/me", json={"display_name": text}, headers=headers)
         ).status_code == 200
-        assert (
-            await client.patch(
-                "users/me", json={"display_name": text + "a"}, headers=headers
-            )
-        ).status_code == 422
+        oversized = {"display_name": text + "a"}
+        validate("UserPatch", oversized)
+        rejected = await client.patch("users/me", json=oversized, headers=headers)
+        assert rejected.status_code == 422
+        validate("Error", rejected.json())
+        assert rejected.json()["error"]["code"] == "invalid_request"
         assert harness.profiles.current.await_count == 1
+        assert harness.profiles.current.await_args.args[1].display_name == text
 
 
 @pytest.mark.asyncio

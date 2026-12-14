@@ -16,7 +16,7 @@ from pydantic.json_schema import SkipJsonSchema
 
 from mimir_backend.auth import Clock
 from mimir_backend.wire_schema import (
-    ARCHIVE_TEXT_PATTERN,
+    NUL_FREE_TEXT_PATTERN,
     ArchiveName,
     ArchiveText,
     TextLength,
@@ -133,7 +133,7 @@ class BranchCreate(ArchiveModel):
         default=None,
         min_length=1,
         max_length=200,
-        json_schema_extra={"pattern": ARCHIVE_TEXT_PATTERN},
+        json_schema_extra={"pattern": NUL_FREE_TEXT_PATTERN},
     )
 
 

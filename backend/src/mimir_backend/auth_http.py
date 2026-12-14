@@ -43,7 +43,11 @@ from mimir_backend.auth import (
     SystemClock,
 )
 from mimir_backend.auth_postgres import AuthDatabase, PostgresAuthRepository
-from mimir_backend.canonical_text import CanonicalTextTooLarge, InvalidCanonicalText
+from mimir_backend.canonical_text import (
+    CanonicalText,
+    CanonicalTextTooLarge,
+    InvalidCanonicalText,
+)
 from mimir_backend.conversation_postgres import ArchiveDatabase
 from mimir_backend.conversations import (
     ArchiveNotFound,
@@ -170,6 +174,7 @@ class AuthHTTP:
         )
         # Bind the shared guard once. The same owner context is available to future routes.
         principal = Depends(self.guard.authenticate)
+        profile_principal = Depends(self.authenticate_profile_patch)
 
         @router.post(
             "/api/v1/auth/login",
@@ -238,18 +243,30 @@ class AuthHTTP:
             responses=error_responses(404, 422),
             openapi_extra=SESSION_MUTATION,
         )
-        async def patch_me(body: UserPatch, actor: Principal = principal) -> User:
+        async def patch_me(
+            body: UserPatch, actor: Principal = profile_principal
+        ) -> User:
             if body.display_name is not None:
                 try:
-                    if len(body.display_name.encode("utf-8")) > 1_048_576:
-                        raise InvalidRequest
-                except UnicodeEncodeError:
+                    CanonicalText.validate(body.display_name)
+                except InvalidCanonicalText, CanonicalTextTooLarge:
                     raise InvalidRequest from None
             return await self.profile(actor.session, body)
 
         app.include_router(router)
         for exc_type in ERROR_RESPONSES:
             app.add_exception_handler(exc_type, self.error)
+
+    async def authenticate_profile_patch(self, request: Request) -> Principal:
+        # JSONRequestRoute has already parsed the request and caches the result.
+        # Reject NUL after checking the credential without renewing the session.
+        body = await request.json()
+        if isinstance(body, dict):
+            display_name = body.get("display_name")
+            if isinstance(display_name, str) and "\x00" in display_name:
+                await self.guard.check_session_without_renewal(request)
+                raise InvalidRequest
+        return await self.guard.authenticate(request)
 
     async def profile(self, session: Session, patch: UserPatch | None) -> User:
         user = await self.profiles.current(session, patch)

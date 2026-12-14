@@ -26,6 +26,30 @@ The run-events route has no operation-ledger expiry response. The separate
 operation identity's retention and applicable `410 operation_expired` responses
 on lookup and submission replay continue to apply.
 
+## T20 — Archive GET and profile request conformance
+
+After successful authentication and credential and browser transport checks,
+`GET /api/v1/projects/{id}` and `GET /api/v1/conversations/{id}` return
+`422 invalid_request` with the canonical Error envelope for a malformed UUID.
+A valid UUID for a missing or inaccessible resource receives the same concealed
+`404 not_found` response across owners. The existing authentication outcomes
+apply before UUID validation.
+
+`PATCH /api/v1/users/me` preserves display-name omission and explicit null.
+A supplied name preserves the exact characters and may contain at most
+1,048,576 encoded UTF-8 bytes. JSON Schema `maxLength` bounds characters, with
+the encoded-byte limit enforced by the producer. Values containing U+0000
+return canonical `422 invalid_request` after checking credentials and
+applicable browser security, before attempting session renewal or a profile
+write. Text beyond the byte limit continues to return canonical
+`422 invalid_request` without a profile write. There is no silent truncation.
+
+T20 reconciles the affected implemented operations' response declarations to
+their existing authentication, authorization, conflict and failure semantics.
+The shared error catalog and deferred-operation declarations remain in effect.
+The [T20 compatibility record](../docs/decisions/T20_CONTRACT_COMPATIBILITY.md)
+identifies each corrected response and the approved development revision.
+
 ## T19 — Run status and cancellation errors
 
 `GET /api/v1/runs/{run_id}` and `POST /api/v1/runs/{run_id}/cancel` use

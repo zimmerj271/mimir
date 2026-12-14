@@ -3,13 +3,13 @@
 from typing import Protocol
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import URL, text
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.ext.asyncio import create_async_engine
 
 from mimir_backend.auth import AuthStorageError, Session
-from mimir_backend.wire_schema import TextLength
+from mimir_backend.wire_schema import NUL_FREE_TEXT_PATTERN, TextLength
 
 
 class User(BaseModel):
@@ -21,7 +21,9 @@ class User(BaseModel):
 
 class UserPatch(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
-    display_name: TextLength | None = None
+    display_name: TextLength | None = Field(
+        default=None, json_schema_extra={"pattern": NUL_FREE_TEXT_PATTERN}
+    )
 
 
 class Profiles(Protocol):

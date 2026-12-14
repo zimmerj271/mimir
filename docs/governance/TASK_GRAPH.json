@@ -515,6 +515,19 @@
       ]
     },
     {
+      "id": "T20A",
+      "type": "feature",
+      "component": "backend",
+      "file": "backend/milestones/T20A_model-discovery-and-api-metadata.md",
+      "phase": "M4",
+      "scope": "Authenticated model discovery and public API compatibility metadata",
+      "depends_on": [
+        "T09",
+        "T13",
+        "T20"
+      ]
+    },
+    {
       "id": "T21",
       "type": "feature",
       "component": "backend",
@@ -618,9 +631,10 @@
       "component": "backend",
       "file": "backend/milestones/T28_backend-client-contract-gate.md",
       "phase": "M4",
-      "scope": "backend API/consumer protocol verification",
+      "scope": "Live M4 API and consumer protocol verification with later producer cases tracked",
       "depends_on": [
         "T20",
+        "T20A",
         "T22",
         "T23",
         "T24",
@@ -721,7 +735,7 @@
       "component": "backend",
       "file": "backend/milestones/T36_archive-deletion.md",
       "phase": "M6",
-      "scope": "Conversation/archive deletion semantics",
+      "scope": "Conversation and project deletion producers",
       "depends_on": [
         "T10",
         "T33"
@@ -746,7 +760,7 @@
       "component": "backend",
       "file": "backend/milestones/T38_telemetry.md",
       "phase": "M6",
-      "scope": "Structured logs, traces and queue diagnostics",
+      "scope": "Structured telemetry and health HTTP producers",
       "depends_on": [
         "T19",
         "T32"
@@ -772,7 +786,7 @@
       "component": "backend",
       "file": "backend/milestones/T40_integration-review.md",
       "phase": "M7",
-      "scope": "Security and full-workflow review",
+      "scope": "Security and full-workflow review including deferred producer closure",
       "depends_on": [
         "T28",
         "T34",

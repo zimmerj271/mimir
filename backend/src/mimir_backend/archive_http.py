@@ -39,7 +39,7 @@ from mimir_backend.conversations import (
     VisibleMessage,
 )
 from mimir_backend.session_guard import Principal, SessionGuard
-from mimir_backend.wire_schema import ARCHIVE_TEXT_PATTERN, MAX_TEXT_BYTES, TextLength
+from mimir_backend.wire_schema import MAX_TEXT_BYTES, NUL_FREE_TEXT_PATTERN, TextLength
 
 
 class InvalidArchiveRequest(Exception):
@@ -54,7 +54,7 @@ class ConversationCreateRequest(BaseModel):
         default="New conversation",
         min_length=1,
         max_length=200,
-        json_schema_extra={"pattern": ARCHIVE_TEXT_PATTERN},
+        json_schema_extra={"pattern": NUL_FREE_TEXT_PATTERN},
     )
 
 
@@ -240,7 +240,7 @@ class ArchiveHTTP:
         @router.get(
             "/api/v1/projects",
             operation_id="listProjects",
-            openapi_extra=SESSION_SECURITY,
+            openapi_extra=SESSION_SECURITY | {"x-mimir-pagination": "projects"},
         )
         async def list_projects(
             actor: Principal = principal,
@@ -309,7 +309,7 @@ class ArchiveHTTP:
         @router.get(
             "/api/v1/conversations",
             operation_id="listConversations",
-            openapi_extra=SESSION_SECURITY,
+            openapi_extra=SESSION_SECURITY | {"x-mimir-pagination": "conversations"},
         )
         async def list_conversations(
             actor: Principal = principal,
@@ -381,7 +381,7 @@ class ArchiveHTTP:
         @router.get(
             "/api/v1/conversations/{id}/messages",
             operation_id="listMessages",
-            openapi_extra=SESSION_SECURITY,
+            openapi_extra=SESSION_SECURITY | {"x-mimir-pagination": "messages"},
         )
         async def list_messages(
             id: UUID,

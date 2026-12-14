@@ -26,6 +26,16 @@ no implicit fence expiry. T35 owns account deletion orchestration/revocation and
 T37 owns restoration/journal replay. Preserve established-fence enforcement and
 public 202 semantics. See [retention and concurrency requirements](../../docs/decisions/T10_CONVERSATION_VISIBILITY.md).
 
+## Owner-approved project deletion assignment
+
+T36 owns the canonical `deleteProject` producer alongside
+`deleteConversation`. Before implementing project deletion, obtain explicit
+owner approval for the treatment of associated conversations, active runs,
+memory provenance and applicable conflict responses. The assignment supplies
+no cascade or automatic reassignment policy. Preserve owner isolation and
+the established conversation-deletion semantics. Record live producer
+verification for both operations and pass the evidence to T40.
+
 ## Required test scenarios and acceptance
 
 Nested branch subtree purge and no future ingest from deleted message revisions. Add pertinent failure, auth, boundary and concurrency tests. Prefer deterministic unit tests where possible and real-service integration tests when persistence/provider guarantees are involved.

@@ -161,6 +161,10 @@
       "schema": "#/components/schemas/StandaloneSubmit"
     },
     {
+      "path": "user-patch-multibyte.json",
+      "schema": "#/components/schemas/UserPatch"
+    },
+    {
       "path": "user-patch.json",
       "schema": "#/components/schemas/UserPatch"
     }

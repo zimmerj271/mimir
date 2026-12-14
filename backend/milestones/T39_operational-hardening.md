@@ -7,6 +7,8 @@
 
 ## Objective / authorized scope
 Crash recovery, grace shutdown, service health and bounded resource defaults.
+T39 owns operational failure and recovery verification. T38 owns the three
+canonical health HTTP producers.
 
 ## Out of scope
 Do not implement successor tasks, change shared contracts or introduce major dependencies without approval. No public per-memory CRUD, application-owned canonical memory tables, hidden direct client database/provider access, or future-web implementation.

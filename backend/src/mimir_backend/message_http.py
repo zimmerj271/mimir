@@ -53,7 +53,7 @@ class MessageHTTP:
     def install(self, app: FastAPI) -> None:
         router = APIRouter(
             route_class=self._route_class,
-            responses=error_responses(400, 401, 403, 404, 409, 410, 413, 422, 429, 503),
+            responses=error_responses(400, 401, 403, 404, 409, 410, 413, 422, 503),
         )
         principal = Depends(self._guard.authenticate)
 

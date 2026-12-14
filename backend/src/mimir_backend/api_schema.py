@@ -32,6 +32,23 @@ class MimirAPI(FastAPI):
         if self.openapi_schema is not None:
             return self.openapi_schema
         schema = super().openapi()
+        # S01-AUTH describes the credential guard and PostgreSQL session policy.
+        schema["x-mimir-authentication"] = {
+            "session_model": "opaque",
+            "transports": {"cli": "bearerAuth", "web": "cookieAuth"},
+            "mutually_exclusive": True,
+            "stored_client_type_binding": True,
+            "idle_days": 30,
+            "absolute_days": 90,
+            "implicit_renewal": True,
+            "refresh_endpoint": False,
+            "csrf_header": "X-Mimir-CSRF",
+            "csrf_value": "1",
+            "browser_https_required": True,
+            "exact_trusted_origin": True,
+            "trusted_host_required": True,
+            "credentialed_cross_origin": False,
+        }
         components = schema.setdefault("components", {})
         components["securitySchemes"] = {
             "bearerAuth": {"type": "http", "scheme": "bearer"},
