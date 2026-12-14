@@ -1,5 +1,6 @@
 """Short owner-bound PostgreSQL transactions for the durable run executor."""
 
+import asyncio
 from collections.abc import AsyncGenerator, AsyncIterator, Mapping
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
@@ -26,13 +27,18 @@ from mimir_backend.conversations import (
     IDs,
     VisibleMessage,
 )
+from mimir_backend.event_bus import CommittedRunEventPublisher, RunEvent
 from mimir_backend.inference import (
     Cancelled,
+    EventPayload,
     Failed,
     FailureCode,
+    InferenceEvent,
     Interrupted,
     InvalidInferenceRequest,
+    Started,
     Terminal,
+    TextDelta,
     Usage,
 )
 from mimir_backend.run_executor import (
@@ -80,6 +86,7 @@ class _Run(ArchiveModel):
     input_message_id: UUID | None
     model_config_id: str
     cancellation_requested: bool
+    checkpoint_sequence: int
     execution_token: UUID | None = Field(repr=False)
     execution_generation: int
     lease_live: bool
@@ -102,6 +109,7 @@ class PostgresRunStore:
         memory_provider_config_id: str,
         *,
         lease: timedelta = timedelta(minutes=2),
+        events: CommittedRunEventPublisher | None = None,
     ) -> None:
         if url.drivername != "postgresql+psycopg" or url.username != "mimir_worker":
             raise ValueError("Run execution requires the worker role")
@@ -116,6 +124,7 @@ class PostgresRunStore:
         self._ids = ids
         self._lease = lease
         self._memory_provider_config_id = memory_provider_config_id
+        self._events = events
 
     async def close(self) -> None:
         await self._engine.dispose()
@@ -143,17 +152,25 @@ class PostgresRunStore:
             raise RunStorageError("Run storage unavailable") from None
 
     async def claim(self, target: RunTarget) -> RunLease | RunState:
-        async with self._transaction(target) as unit:
+        async with self._event_transaction(target) as (unit, pending):
             await unit.lock_run()
             run = await unit.read()
             if run.status == "running":
                 if run.lease_live:
                     return "running"
-                return await unit.terminal(run, Interrupted(), lease=None, expired=True)
+                terminal = Interrupted()
+                outcome = await unit.terminal(run, terminal, lease=None, expired=True)
+                pending.append(
+                    self._event(target, run.checkpoint_sequence + 2, terminal)
+                )
+                return outcome
             if run.status != "pending":
                 return run.status
             if run.cancellation_requested:
-                return await unit.terminal(run, Cancelled(), lease=None)
+                cancelled = Cancelled()
+                outcome = await unit.terminal(run, cancelled, lease=None)
+                pending.append(self._event(target, 1, cancelled))
+                return outcome
             token = self._ids.new()
             generation = run.execution_generation + 1
             await unit.one(
@@ -163,7 +180,49 @@ class PostgresRunStore:
                 f"WHERE {_RUN} AND status='pending' AND NOT cancellation_requested RETURNING run_id",
                 {"token": token, "generation": generation, "duration": self._lease},
             )
+            pending.append(self._event(target, 1, Started()))
             return RunLease(target, token, generation, run.model_config_id)
+
+    @asynccontextmanager
+    async def _event_transaction(
+        self, target: RunTarget
+    ) -> AsyncIterator[tuple[_RunTransaction, list[RunEvent]]]:
+        pending: list[RunEvent] = []
+        events = self._events
+        if events is None:
+            async with self._transaction(target) as unit:
+                yield unit, pending
+            return
+        scope = {"user_id": target.owner_id, "run_id": target.run_id}
+        async with events.write(**scope):
+            try:
+                async with self._transaction(target) as unit:
+                    yield unit, pending
+                for event in pending:
+                    events.publish(event)
+            except RunStorageError, asyncio.CancelledError:
+                # Cancellation or a failed commit acknowledgement can leave the
+                # live projection uncertain. Force a durable snapshot on reattach.
+                events.disconnect(**scope)
+                raise
+
+    @staticmethod
+    def _event(
+        target: RunTarget,
+        sequence: int,
+        payload: EventPayload,
+        *,
+        checkpoint_sequence: int | None = None,
+        final_text: str | None = None,
+    ) -> RunEvent:
+        return RunEvent(
+            target.owner_id,
+            target.job_id,
+            target.correlation_id or target.run_id,
+            InferenceEvent(run_id=target.run_id, sequence=sequence, payload=payload),
+            checkpoint_sequence,
+            final_text,
+        )
 
     async def load_context(self, lease: RunLease) -> RunContext:
         async with self._transaction(lease.target, snapshot=True) as unit:
@@ -220,15 +279,23 @@ class PostgresRunStore:
         size = len(CanonicalText.encode_scalar_utf8(delta))
         if not size or sequence < 0:
             raise InvalidInferenceRequest
-        async with self._transaction(lease.target) as unit:
+        async with self._event_transaction(lease.target) as (unit, pending):
             await unit.lock_run()
             await unit.read(lease)
             await unit.checkpoint(lease, sequence, delta, size)
+            pending.append(
+                self._event(
+                    lease.target,
+                    sequence + 2,
+                    TextDelta(text=delta),
+                    checkpoint_sequence=sequence + 1,
+                )
+            )
 
     async def finish(
         self, lease: RunLease, terminal: Terminal, usage: Usage | None = None
     ) -> TerminalState:
-        async with self._transaction(lease.target) as unit:
+        async with self._event_transaction(lease.target) as (unit, pending):
             if terminal.kind == "completed":
                 # Match archive append and T12's lock order: conversation then
                 # runtime row. Non-archive writes only need the runtime lock.
@@ -237,6 +304,7 @@ class PostgresRunStore:
             run = await unit.read(lease)
             assistant: UUID | None = None
             final_text: str | None = None
+            output: str | None = None
             pair: dict[str, object] | None = None
             now = await unit.completion_time()
             if terminal.kind == "completed":
@@ -245,8 +313,10 @@ class PostgresRunStore:
                     CanonicalText.validate(output)
                 except CanonicalTextTooLarge:
                     terminal = Failed(error_code=FailureCode.PAYLOAD_TOO_LARGE)
+                    output = None
                 except InvalidCanonicalText:
                     terminal = Failed(error_code=FailureCode.DEPENDENCY_UNAVAILABLE)
+                    output = None
                 else:
                     if run.conversation_id is None:
                         final_text = output
@@ -271,6 +341,13 @@ class PostgresRunStore:
                     self._ids.new(),
                     self._memory_provider_config_id,
                 )
+            sequence = run.checkpoint_sequence + 2
+            if usage is not None:
+                pending.append(self._event(lease.target, sequence, usage))
+                sequence += 1
+            pending.append(
+                self._event(lease.target, sequence, terminal, final_text=output)
+            )
             return outcome
 
 
@@ -314,7 +391,7 @@ class _RunTransaction:
     async def read(self, lease: RunLease | None = None) -> _Run:
         rows = await self.rows(
             "SELECT kind,status,conversation_id,input_message_id,model_config_id,"
-            "cancellation_requested,execution_token,execution_generation,"
+            "cancellation_requested,checkpoint_sequence,execution_token,execution_generation,"
             "coalesce(lease_expires_at>clock_timestamp(),false) AS lease_live "
             "FROM runtime.model_runs r "
             f"WHERE {_RUN} AND {_VISIBLE}"

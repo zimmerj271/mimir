@@ -74,3 +74,11 @@ At completion, **STOP**. Open one task-scoped PR using the root `PR_REVIEW_TEMPL
 Consume the distinct typed ConversationDetail response and required nullable active_run_id; reject malformed/omitted fields according to the canonical contract. Construct existing run GET/SSE requests only from the discovered UUID; validate null and typed errors without inventing IDs or retrying submissions. Actual client conformance belongs here, not to S01 fixtures.
 
 See the single canonical [S01-DISCOVERY decision](../../contracts/HTTP_SEMANTICS.md). This adds downstream acceptance obligations only; no runtime implementation or test success is claimed by S01.
+
+## T18 subscription response agreement
+
+Use the shared [T18 HTTP semantics](../../contracts/HTTP_SEMANTICS.md) when
+generating or verifying the run-events client. Handle expired standalone
+results as concealed 404 and malformed authenticated path UUIDs as typed 422.
+Continue to handle operation expiry through the separate operation and replay
+responses. The shared SSE event schema is unchanged.

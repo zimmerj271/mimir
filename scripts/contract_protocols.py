@@ -97,6 +97,43 @@ class SSETranscript:
         self.checker.check_bytes({"text": self.text})
 
 
+def check_run_visibility(checker: ContractChecker, case: dict[str, Any]) -> None:
+    operation = case["operation"]
+    require(case["kind"] in {"conversation", "standalone"}, "run kind missing")
+    require(
+        operation in {"getRun", "cancelRun", "subscribeRun"}, "run operation missing"
+    )
+    malformed = case.get("malformed_run_id") is True
+    if malformed:
+        require(operation == "subscribeRun", "invalid subscription path fixture")
+    else:
+        require(
+            not case["authenticated"]
+            or not (case["exists"] and case["owned"] and case["accessible"]),
+            "visibility fixture must represent denied lookup",
+        )
+    if case.get("result_expired"):
+        require(
+            operation == "subscribeRun"
+            and case["kind"] == "standalone"
+            and case["exists"]
+            and case["owned"]
+            and not case["accessible"],
+            "expired result must be concealed",
+        )
+    if not case["authenticated"]:
+        expected, code = 401, "unauthenticated"
+    elif malformed:
+        expected, code = 422, "invalid_request"
+    else:
+        expected, code = 404, "not_found"
+    require(
+        case["http_status"] == expected and case["error_code"] == code,
+        "lookup failure agreement drift",
+    )
+    require(checker.errors["codes"][code] == expected, "lookup error catalog drift")
+
+
 def cancellation(checker: ContractChecker, status: int, run: dict[str, Any]) -> None:
     checker.validate(run, "#/components/schemas/Run")
     if status == 202:
@@ -418,23 +455,7 @@ def check_scenarios(checker: ContractChecker, kind: str, cases: Any) -> None:
                     "logout must expire matching cookie",
                 )
         elif kind == "visibility":
-            expected = 401 if not case["authenticated"] else 404
-            visibility_code = "unauthenticated" if expected == 401 else "not_found"
-            require(
-                not case["authenticated"]
-                or not (case["exists"] and case["owned"] and case["accessible"]),
-                "visibility fixture must represent denied lookup",
-            )
-            require(
-                case["http_status"] == expected
-                and case["error_code"] == visibility_code,
-                "lookup existence disclosure",
-            )
-            require(case["kind"] in {"conversation", "standalone"}, "run kind missing")
-            require(
-                case["operation"] in {"getRun", "cancelRun", "subscribeRun"},
-                "run operation missing",
-            )
+            check_run_visibility(checker, case)
         elif kind == "errors":
             checker.validate(case["body"], "#/components/schemas/Error")
             require(

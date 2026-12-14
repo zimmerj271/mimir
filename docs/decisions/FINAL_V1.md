@@ -280,3 +280,27 @@ The owner also accepted T09-R2 and authorized the scoped T09 coverage entry in
 limitations while preserving existing normative acceptance ownership and
 later-task verification responsibilities. The corrections require renewed
 independent review and human merge authorization.
+
+## Owner-approved T18 run stream decisions
+
+On 2026-12-13 the owner approved the following within T18.
+
+- Run-event attachment uses the canonical `404 not_found` response for a
+  standalone result at or after its expiry boundary, including while its
+  artifacts await cleanup. Use the same response for absent, foreign,
+  conversation-fenced and otherwise inaccessible runs. A malformed run UUID
+  returns canonical `422 invalid_request` after authentication and applicable
+  transport checks. Both errors precede SSE success. Remove the SSE operation's
+  `410` entry. Keep operation lookup and applicable submission replay `410`
+  responses and the separate retention policies.
+- Run-only domain events may omit the internal job ID when no job exists.
+  Preserve a real associated job ID when one exists. Owner, run and correlation
+  identity remain mandatory in the internal envelope. Do not create jobs,
+  invent job IDs, or change the job lifecycle, database schema or public SSE
+  event schema for this integration.
+- Record additive T18 test evidence without changing normative acceptance
+  ownership or downstream obligations. Continue the pre-release development
+  baseline at `1.0.0` and `/api/v1` under the existing compatibility policy.
+  [T18 compatibility and consumer audit](T18_CONTRACT_COMPATIBILITY.md) records
+  the previous baseline, observable diff and affected consumers. Independent
+  review, validation and explicit human merge approval still apply.

@@ -54,6 +54,19 @@ recovery, and run behavior after a transport disconnect.
 |---|---|---|---|---|---|---|---|
 | `SSE-02` | backend/ACCEPTANCE_TESTS.md; contracts/SSE_PROTOCOL.md | T18/T27; T17 internal bus subset | backend/tests/test_event_bus.py | deterministic unit | Candidate; internal bus subset | Submitted SHA in T17 PR | Typed fan-out in publication order, owner/run routing, 256 pending events per consumer, immediate overflow disconnect without blocking other deliveries, cancellation cleanup, and fresh subscriptions without replay. |
 
+## T18 scoped SSE delivery verification
+
+The owner approved this additive implementation evidence. T27 retains run
+recovery conformance ownership. The T18 PR records the submitted SHA, command
+results and scope of the independent review. This entry records task-level
+evidence before milestone and release acceptance.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `SSE-01` | docs/acceptance/REQUIREMENTS.md; backend/ACCEPTANCE_TESTS.md; contracts/SSE_PROTOCOL.md | T18/T27 | backend/tests/test_run_http.py; tests/integration/test_database.py | deterministic ASGI and real PostgreSQL | Candidate | Submitted SHA in T18 PR | Snapshot replacement, Unicode text without loss or duplication across the real checkpoint/subscribe race, text-only sequence, schema-validated live and reconnect frames. |
+| `SSE-02` | backend/ACCEPTANCE_TESTS.md; contracts/SSE_PROTOCOL.md | T18/T27 | backend/tests/test_run_http.py; backend/tests/test_event_bus.py; tests/integration/test_database.py | deterministic ASGI and real PostgreSQL | Candidate | Submitted SHA in T18 PR | Subscriber buffer overflow, keepalive comment, client detach and recovery, fail-closed current authority, typed preflight errors, concealed foreign/fenced/expired resources. |
+| `SSE-STAND-01` | backend/ACCEPTANCE_TESTS.md | T18/T27 | tests/integration/test_database.py | real PostgreSQL with deterministic fake inference | Candidate | Submitted SHA in T18 PR | Both run kinds expose authoritative checkpoints and committed completed, failed, cancelled and interrupted states. A rejected terminal commit emits no usage or terminal frame. |
+
 ## T14 scoped working-context verification
 
 Acceptance IDs: CTX-01, CTX-02 and CTX-03. The standalone input case in the

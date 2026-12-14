@@ -3,9 +3,10 @@
 import asyncio
 from collections.abc import AsyncIterator
 from contextlib import AbstractAsyncContextManager, asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Protocol, Self
 from uuid import UUID
+from weakref import WeakValueDictionary
 
 from mimir_backend.inference import InferenceEvent
 
@@ -18,9 +19,11 @@ class RunEvent:
     """An internal event tagged with the trusted producer's run ownership."""
 
     user_id: UUID
-    job_id: UUID
+    job_id: UUID | None
     correlation_id: UUID
     event: InferenceEvent
+    checkpoint_sequence: int | None = None
+    final_text: str | None = field(default=None, repr=False)
 
 
 class SubscriptionOverflow(Exception):
@@ -33,11 +36,38 @@ class RunEventPublisher(Protocol):
         ...
 
 
+class RunEventSubscription(Protocol):
+    """A bounded subscription whose closure is observable outside iteration."""
+
+    @property
+    def closed(self) -> bool: ...
+
+    async def wait_closed(self) -> None: ...
+
+    def __aiter__(self) -> Self: ...
+
+    async def __anext__(self) -> RunEvent: ...
+
+
 class RunEventSubscriber(Protocol):
     def subscribe(
         self, *, user_id: UUID, run_id: UUID
-    ) -> AbstractAsyncContextManager[AsyncIterator[RunEvent]]:
+    ) -> AbstractAsyncContextManager[RunEventSubscription]:
         """Register on context entry with a user ID supplied by trusted code."""
+        ...
+
+
+class CommittedRunEventPublisher(RunEventPublisher, Protocol):
+    """Keep publication in commit order for writers on the same run."""
+
+    def write(
+        self, *, user_id: UUID, run_id: UUID
+    ) -> AbstractAsyncContextManager[None]:
+        """Serialize durable live transitions and publication for this run."""
+        ...
+
+    def disconnect(self, *, user_id: UUID, run_id: UUID) -> None:
+        """Force a fresh snapshot when commit or publication is uncertain."""
         ...
 
 
@@ -45,6 +75,7 @@ class _Subscription:
     def __init__(self, loop: asyncio.AbstractEventLoop) -> None:
         self._loop = loop
         self._queue: asyncio.Queue[RunEvent] = asyncio.Queue(_SUBSCRIBER_BUFFER_SIZE)
+        self._closed = asyncio.Event()
         self._overflowed = False
 
     def offer(self, event: RunEvent) -> bool:
@@ -58,13 +89,21 @@ class _Subscription:
 
     def close(self) -> None:
         self._queue.shutdown(immediate=True)
+        self._closed.set()
+
+    @property
+    def closed(self) -> bool:
+        return self._closed.is_set()
+
+    async def wait_closed(self) -> None:
+        self._check_loop()
+        await self._closed.wait()
 
     def __aiter__(self) -> Self:
         return self
 
     async def __anext__(self) -> RunEvent:
-        if asyncio.get_running_loop() is not self._loop:
-            raise RuntimeError("Subscription belongs to a different event loop")
+        self._check_loop()
         try:
             event = await self._queue.get()
         except asyncio.QueueShutDown:
@@ -73,6 +112,10 @@ class _Subscription:
             raise StopAsyncIteration from None
         self._queue.task_done()
         return event
+
+    def _check_loop(self) -> None:
+        if asyncio.get_running_loop() is not self._loop:
+            raise RuntimeError("Subscription belongs to a different event loop")
 
 
 class InProcessRunEventBus:
@@ -85,6 +128,25 @@ class InProcessRunEventBus:
     def __init__(self) -> None:
         self._loop = asyncio.get_running_loop()
         self._subscriptions: dict[_Channel, set[_Subscription]] = {}
+        self._writers: WeakValueDictionary[_Channel, asyncio.Lock] = (
+            WeakValueDictionary()
+        )
+
+    @asynccontextmanager
+    async def write(self, *, user_id: UUID, run_id: UUID) -> AsyncIterator[None]:
+        self._check_loop()
+        channel = (user_id, run_id)
+        lock = self._writers.get(channel)
+        if lock is None:
+            lock = asyncio.Lock()
+            self._writers[channel] = lock
+        async with lock:
+            yield
+
+    def disconnect(self, *, user_id: UUID, run_id: UUID) -> None:
+        self._check_loop()
+        for subscription in self._subscriptions.pop((user_id, run_id), ()):
+            subscription.close()
 
     def publish(self, event: RunEvent) -> None:
         self._check_loop()
@@ -101,7 +163,7 @@ class InProcessRunEventBus:
     @asynccontextmanager
     async def subscribe(
         self, *, user_id: UUID, run_id: UUID
-    ) -> AsyncIterator[AsyncIterator[RunEvent]]:
+    ) -> AsyncIterator[RunEventSubscription]:
         self._check_loop()
         channel = (user_id, run_id)
         subscription = _Subscription(self._loop)
