@@ -5,8 +5,8 @@ from typing import Literal
 from pydantic import Field, field_validator
 
 from mimir_backend.conversations import ArchiveModel
+from mimir_backend.wire_schema import MAX_TEXT_BYTES as MAX_TEXT_BYTES
 
-MAX_TEXT_BYTES = 1_048_576
 SCALAR_TEXT_PATTERN = r"^[^\u0000\uD800-\uDFFF]*$"
 
 

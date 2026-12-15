@@ -8,6 +8,13 @@
 ## Objective / authorized scope
 Privacy-aware logs, OpenTelemetry-compatible spans, health and metrics.
 
+T38 owns the canonical `healthLive`, `healthReady`, and
+`healthDependencies` HTTP producers. Keep public liveness and readiness
+minimal and dependency diagnostics restricted. Verify actual readiness and
+degraded behavior without leaking credentials, prompts, account data or
+provider internals. T39 retains operational failure and recovery verification.
+Record live route evidence for T40.
+
 ## Out of scope
 Do not implement successor tasks, change shared contracts or introduce major dependencies without approval. No public per-memory CRUD, application-owned canonical memory tables, hidden direct client database/provider access, or future-web implementation.
 

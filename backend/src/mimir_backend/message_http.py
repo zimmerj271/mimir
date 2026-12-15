@@ -5,7 +5,8 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.routing import APIRoute
 
-from mimir_backend.archive_http import ArchiveHTTP, ErrorResponse, IdempotencyKey
+from mimir_backend.api_schema import SESSION_MUTATION
+from mimir_backend.archive_http import ArchiveHTTP, IdempotencyKey, error_responses
 from mimir_backend.auth import Clock
 from mimir_backend.conversation_postgres import (
     ArchiveDatabase,
@@ -52,10 +53,7 @@ class MessageHTTP:
     def install(self, app: FastAPI) -> None:
         router = APIRouter(
             route_class=self._route_class,
-            responses={
-                status: {"model": ErrorResponse}
-                for status in (400, 401, 403, 404, 409, 410, 413, 422, 429, 503)
-            },
+            responses=error_responses(400, 401, 403, 404, 409, 410, 413, 422, 503),
         )
         principal = Depends(self._guard.authenticate)
 
@@ -63,6 +61,7 @@ class MessageHTTP:
             "/api/v1/conversations/{id}/messages",
             status_code=201,
             operation_id="submitMessage",
+            openapi_extra=SESSION_MUTATION,
         )
         async def submit_message(
             id: UUID,

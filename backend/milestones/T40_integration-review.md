@@ -14,6 +14,14 @@ Do not implement successor tasks, change shared contracts or introduce major dep
 ## Required test scenarios and acceptance
 All release-blocking tests executed and defects tracked, no hidden deviations. Add pertinent failure, auth, boundary and concurrency tests. Prefer deterministic unit tests where possible and real-service integration tests when persistence/provider guarantees are involved.
 
+Close the deferred backend producer cases carried forward by T20 and T28.
+Verify the live M4 producer evidence for T20A, T22 and T23, the deletion
+producers from T36 and the health producers from T38. Check the exact runtime
+candidate against the canonical OpenAPI and SSE contract. Keep unavailable or
+failed live evidence open. Final `CONTRACT-01` requires complete relevant
+backend producer evidence and independently verified consumer compatibility
+before release.
+
 ## Required engineering review
 - Read `AGENTS.md`, `CODING_STANDARDS.md`, `ARCHITECTURE.md` and relevant domain documents before coding.
 - Favor cohesive OOP services/models/adapters, composition and dependency injection. Do not introduce speculative frameworks or standalone business-logic functions.

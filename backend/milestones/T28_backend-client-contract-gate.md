@@ -4,7 +4,8 @@
 
 **Milestone:** M4 (backend client integration)  
 **Branch:** `feature/t28-backend-client-contract-gate`  
-**Dependencies:** T20, T22, T23, T24, T25, T26, T27  
+**Dependencies:** T20, T20A, T22, T23, T24, T25, T26, T27
+
 **Status:** Design brief only; no code or tests claimed complete.
 
 ## Objective and in-scope work
@@ -18,6 +19,20 @@ Read `../ARCHITECTURE.md`, `../API_CONTRACT.md`, `../DATABASE_DESIGN.md`, `../AC
 
 ## Tests and acceptance
 OpenAPI/SSE contract validation, owner isolation, idempotency, reconnect, standalone no-ingestion, project move, session renewal pass; record actual test outputs in task PR. Include positive and negative tests, concurrency and failure injection where pertinent. Run formatting, typing, targeted unit suites and applicable real PostgreSQL/HTTP tests; record literal results.
+
+### Cumulative live producer evidence
+
+Run real FastAPI producer checks for the M4 surface, including `listModels`
+and `getApiMetadata` (T20A), `submitStandalone` (T22), and `lookupOperation`
+(T23). Verify their positive and typed failure paths against canonical schemas.
+T28 remains a verification task.
+
+Carry `deleteProject` and `deleteConversation` (T36), plus `healthLive`,
+`healthReady` and `healthDependencies` (T38), as deferred producer cases.
+Offline fixture and schema checks provide declaration evidence. Mark live cases
+without runtime results as deferred, with the owner and remaining verification.
+T40 verifies closure after the producing tasks. Final `CONTRACT-01` requires
+complete relevant producer evidence and independent consumer compatibility.
 
 ## Delivery gate
 One reviewable branch and one PR. Independent review validates diff, contracts, tests, security and scope; user approval required to merge. Stop after this task; do not begin another automatically.

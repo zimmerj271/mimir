@@ -14,8 +14,22 @@ from fastapi.routing import APIRoute
 from pydantic import BaseModel, ConfigDict, Field, SecretStr
 from sqlalchemy import URL
 
+from mimir_backend.api_schema import (
+    BROWSER_MUTATION,
+    LOGIN_HEADERS,
+    LOGOUT_HEADERS,
+    PRIVATE_HEADERS,
+    SESSION_MUTATION,
+    SESSION_SECURITY,
+    MimirAPI,
+)
 from mimir_backend.archive_cursors import ArchiveCursors, InvalidCursor
-from mimir_backend.archive_http import ArchiveHTTP, InvalidArchiveRequest
+from mimir_backend.archive_http import (
+    ArchiveHTTP,
+    ErrorResponse,
+    InvalidArchiveRequest,
+    error_responses,
+)
 from mimir_backend.archive_operations import IdempotencyConflict, OperationExpired
 from mimir_backend.auth import (
     AuthenticationRejected,
@@ -29,7 +43,11 @@ from mimir_backend.auth import (
     SystemClock,
 )
 from mimir_backend.auth_postgres import AuthDatabase, PostgresAuthRepository
-from mimir_backend.canonical_text import CanonicalTextTooLarge, InvalidCanonicalText
+from mimir_backend.canonical_text import (
+    CanonicalText,
+    CanonicalTextTooLarge,
+    InvalidCanonicalText,
+)
 from mimir_backend.conversation_postgres import ArchiveDatabase
 from mimir_backend.conversations import (
     ArchiveNotFound,
@@ -77,12 +95,18 @@ class SessionMetadata(BaseModel):
 
 
 class CliLoginResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid")
     access_token: str = Field(repr=False)
-    session: SessionMetadata
+    session: SessionMetadata = Field(
+        json_schema_extra={"properties": {"client_type": {"const": "cli"}}}
+    )
 
 
 class WebLoginResponse(BaseModel):
-    session: SessionMetadata
+    model_config = ConfigDict(extra="forbid")
+    session: SessionMetadata = Field(
+        json_schema_extra={"properties": {"client_type": {"const": "web"}}}
+    )
 
 
 class ProfileMissing(Exception):
@@ -145,11 +169,20 @@ class AuthHTTP:
         self.guard = guard
 
     def install(self, app: FastAPI) -> None:
-        router = APIRouter(route_class=JSONRequestRoute)
+        router = APIRouter(
+            route_class=JSONRequestRoute, responses=error_responses(400, 401, 403, 503)
+        )
         # Bind the shared guard once. The same owner context is available to future routes.
         principal = Depends(self.guard.authenticate)
+        profile_principal = Depends(self.authenticate_profile_patch)
 
-        @router.post("/api/v1/auth/login", status_code=201, operation_id="login")
+        @router.post(
+            "/api/v1/auth/login",
+            status_code=201,
+            operation_id="login",
+            responses={201: {"headers": LOGIN_HEADERS}, 422: {"model": ErrorResponse}},
+            openapi_extra=BROWSER_MUTATION,
+        )
         async def login(
             body: LoginRequest, request: Request, response: Response
         ) -> CliLoginResponse | WebLoginResponse:
@@ -169,14 +202,25 @@ class AuthHTTP:
                 return WebLoginResponse(session=session)
             return CliLoginResponse(access_token=issued.token, session=session)
 
-        @router.get("/api/v1/auth/session", operation_id="getSession")
+        @router.get(
+            "/api/v1/auth/session",
+            operation_id="getSession",
+            responses={200: {"headers": PRIVATE_HEADERS}},
+            openapi_extra=SESSION_SECURITY,
+        )
         async def inspect(
             response: Response, actor: Principal = principal
         ) -> SessionMetadata:
             response.headers["Cache-Control"] = "no-store"
             return SessionMetadata.model_validate(actor.session)
 
-        @router.post("/api/v1/auth/logout", status_code=204, operation_id="logout")
+        @router.post(
+            "/api/v1/auth/logout",
+            status_code=204,
+            operation_id="logout",
+            responses={204: {"headers": LOGOUT_HEADERS}},
+            openapi_extra=SESSION_MUTATION,
+        )
         async def logout(actor: Principal = principal) -> Response:
             await self.auth.logout(actor.credentials.token)
             response = Response(status_code=204, headers={"Cache-Control": "no-store"})
@@ -184,23 +228,45 @@ class AuthHTTP:
                 self.cookie(response, "", 0)
             return response
 
-        @router.get("/api/v1/users/me", operation_id="getMe")
+        @router.get(
+            "/api/v1/users/me",
+            operation_id="getMe",
+            responses=error_responses(404),
+            openapi_extra=SESSION_SECURITY,
+        )
         async def get_me(actor: Principal = principal) -> User:
             return await self.profile(actor.session, None)
 
-        @router.patch("/api/v1/users/me", operation_id="patchMe")
-        async def patch_me(body: UserPatch, actor: Principal = principal) -> User:
+        @router.patch(
+            "/api/v1/users/me",
+            operation_id="patchMe",
+            responses=error_responses(404, 422),
+            openapi_extra=SESSION_MUTATION,
+        )
+        async def patch_me(
+            body: UserPatch, actor: Principal = profile_principal
+        ) -> User:
             if body.display_name is not None:
                 try:
-                    if len(body.display_name.encode("utf-8")) > 1_048_576:
-                        raise InvalidRequest
-                except UnicodeEncodeError:
+                    CanonicalText.validate(body.display_name)
+                except InvalidCanonicalText, CanonicalTextTooLarge:
                     raise InvalidRequest from None
             return await self.profile(actor.session, body)
 
         app.include_router(router)
         for exc_type in ERROR_RESPONSES:
             app.add_exception_handler(exc_type, self.error)
+
+    async def authenticate_profile_patch(self, request: Request) -> Principal:
+        # JSONRequestRoute has already parsed the request and caches the result.
+        # Reject NUL after checking the credential without renewing the session.
+        body = await request.json()
+        if isinstance(body, dict):
+            display_name = body.get("display_name")
+            if isinstance(display_name, str) and "\x00" in display_name:
+                await self.guard.check_session_without_renewal(request)
+                raise InvalidRequest
+        return await self.guard.authenticate(request)
 
     async def profile(self, session: Session, patch: UserPatch | None) -> User:
         user = await self.profiles.current(session, patch)
@@ -305,7 +371,10 @@ def create_app(
             await profiles.engine.dispose()
             await auth_db.close()
 
-    app = FastAPI(
+    app = MimirAPI(
+        title="Mimir backend API",
+        version="1.0.0",
+        servers=[{"url": f"http://{cli_authority}"}],
         lifespan=lifespan,
         docs_url=None,
         redoc_url=None,

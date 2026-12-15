@@ -4872,11 +4872,51 @@ async def test_t09_http_real_roles_renewal_profile_logout(tmp_path):
                 assert (
                     await cli.patch("users/me", json={}, headers=bearer)
                 ).json() == profile
+                session_state = database.sql(session_state_sql).stdout
+                nul = await cli.patch(
+                    "users/me",
+                    json={"display_name": "Synthetic\x00profile"},
+                    headers=bearer,
+                )
+                assert nul.status_code == 422
+                t11_validate("Error", nul.json())
+                assert nul.json()["error"]["code"] == "invalid_request"
+                assert "Synthetic" not in nul.text
+                assert database.sql(session_state_sql).stdout == session_state
+                assert (await cli.get("users/me", headers=bearer)).json() == profile
                 assert (
                     await cli.patch(
                         "users/me", json={"user_id": str(second)}, headers=bearer
                     )
                 ).status_code == 422
+                boundary = "é" * 524_288
+                boundary_bytes = boundary.encode("utf-8")
+                assert len(boundary_bytes) == 1_048_576
+                expected_digest = hashlib.sha256(boundary_bytes).hexdigest()
+                accepted = await cli.patch(
+                    "users/me", json={"display_name": boundary}, headers=bearer
+                )
+                assert accepted.status_code == 200
+                assert (
+                    hashlib.sha256(
+                        accepted.json()["display_name"].encode("utf-8")
+                    ).hexdigest()
+                    == expected_digest
+                )
+                over = {"display_name": boundary + "é"}
+                t11_validate("UserPatch", over)
+                oversized = await cli.patch("users/me", json=over, headers=bearer)
+                assert oversized.status_code == 422
+                t11_validate("Error", oversized.json())
+                assert oversized.json()["error"]["code"] == "invalid_request"
+                stored = await cli.get("users/me", headers=bearer)
+                assert stored.status_code == 200
+                assert (
+                    hashlib.sha256(
+                        stored.json()["display_name"].encode("utf-8")
+                    ).hexdigest()
+                    == expected_digest
+                )
                 profile["display_name"] = None
                 assert (
                     await cli.patch(
@@ -4902,6 +4942,13 @@ async def test_t09_http_real_roles_renewal_profile_logout(tmp_path):
                 assert (
                     await cli.get("auth/session", headers=bearer)
                 ).status_code == 401
+                denied = await cli.patch(
+                    "users/me",
+                    json={"display_name": "Synthetic\x00profile"},
+                    headers=bearer,
+                )
+                assert denied.status_code == 401
+                assert denied.json()["error"]["code"] == "unauthenticated"
         finally:
             await services.close()
     finally:
@@ -6404,6 +6451,85 @@ async def test_t11_http_pages_owner_resource_parent_binding_and_history_append(
             f"conversations/{uuid.uuid7()}/messages", params={"cursor": "bad"}
         )
     ).status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_t20_project_patch_produces_closed_owner_scoped_resource(t11_http):
+    h = t11_http
+    path = f"projects/{h.cases.project}"
+    before = await h.client.get(path)
+    assert before.status_code == 200
+    t11_validate("Project", before.json())
+    assert (
+        await h.foreign.patch(path, json={"name": "Foreign write"})
+    ).status_code == 404
+    assert (await h.client.get(path)).json() == before.json()
+
+    changed = await h.client.patch(
+        path, json={"name": "Renamed project", "description": None}
+    )
+    assert changed.status_code == 200
+    t11_validate("Project", changed.json())
+    assert changed.json() == before.json() | {
+        "name": "Renamed project",
+        "description": None,
+    }
+    assert (await h.client.get(path)).json() == changed.json()
+
+
+@pytest.mark.asyncio
+async def test_t20_discovery_run_status_sse_and_canonical_history(t11_http):
+    h, rows = t11_http, t11_http.cases
+    path = f"conversations/{rows.conversation}"
+    detail = await h.client.get(path)
+    assert detail.status_code == 200
+    t11_validate("ConversationDetail", detail.json())
+    assert detail.json()["active_run_id"] is None
+
+    # Standalone runs never become conversation attachments.
+    rows.actor(rows.run_sql(run=str(uuid.uuid7()), kind="standalone"))
+    assert (await h.client.get(path)).json()["active_run_id"] is None
+    rows.actor(rows.run_sql())
+    rows.actor(rows.running_sql(), role="worker")
+    rows.actor(
+        f"UPDATE runtime.model_runs SET cancellation_requested=true WHERE run_id='{rows.run}'"
+    )
+
+    discovered = (await h.client.get(path)).json()
+    t11_validate("ConversationDetail", discovered)
+    run_path = f"runs/{discovered['active_run_id']}"
+    status = await h.client.get(run_path)
+    assert status.status_code == 200
+    t11_validate("Run", status.json())
+    assert status.json()["run_id"] == discovered["active_run_id"] == rows.run
+    assert status.json()["cancellation_requested"] is True
+    assert (await h.foreign.get(path)).status_code == 404
+    assert (await h.foreign.get(run_path)).status_code == 404
+    assert (await h.foreign.get(run_path + "/events")).status_code == 404
+
+    # Simulate the terminal commit winning before attachment. A terminal
+    # producer clears the cancellation flag in the same transaction.
+    sql, revision = rows.success_sql()
+    rows.owner(
+        f"UPDATE runtime.model_runs SET cancellation_requested=false WHERE run_id='{rows.run}';"
+        + sql
+    )
+    attached = await h.client.get(run_path + "/events")
+    frames = t18_frames(attached, RunTarget(uuid.UUID(rows.user), uuid.UUID(rows.run)))
+    assert frames[0]["event"] == "run.snapshot"
+    assert frames[0]["status"] == "completed"
+    settled = await h.client.get(run_path)
+    assert settled.status_code == 200
+    t11_validate("Run", settled.json())
+    assert settled.json()["status"] == "completed"
+    assert (await h.client.get(path)).json()["active_run_id"] is None
+
+    history = await h.client.get(path + "/messages")
+    assert history.status_code == 200
+    t11_validate("ListMessages", history.json())
+    assistant = history.json()["items"][-1]
+    assert (assistant["role"], assistant["revision_id"]) == ("assistant", revision)
+    assert assistant["content"]["text"] == settled.json()["final_text"]
 
 
 @pytest.mark.asyncio

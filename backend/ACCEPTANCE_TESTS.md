@@ -56,3 +56,12 @@ Each release-blocking test reports test command, pinned image/dependency version
 - `SSE-STAND-01`: Standalone stream reconnect uses authoritative checkpoint-to-live handoff; both run kinds can cancel, complete, fail and interrupt deterministically without duplicate finalization.
 - `CONTRACT-01`: OpenAPI 3.1 exported from actual FastAPI and normative SSE schema pass consumer compatibility tests against the independently maintained Mimir Go CLI mocks.
 - `CLI-INTEGRATION-01`: Backend API and deterministic fake provider support one-shot run, explicit conversation, project assignment, session recovery, ambiguous POST and SSE disconnect without requiring Bubble Tea source in backend repository.
+
+
+### Cumulative CONTRACT-01 evidence
+
+T28 verifies the M4 live API producers and tracks later T36 deletion and T38
+health producer cases. T40 verifies closure of deferred backend producer cases.
+Final `CONTRACT-01` requires live evidence from the complete relevant backend
+producer surface and compatibility with the independently maintained consumer
+before release. Preserve the existing OpenAPI, SSE and Go mock requirements.

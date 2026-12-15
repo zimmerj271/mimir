@@ -65,11 +65,6 @@ paths:
           content:
             application/json:
               schema: *id001
-        '429':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
         '503':
           description: Typed error; see error catalog
           content:
@@ -112,11 +107,6 @@ paths:
           content:
             application/json:
               schema: *id001
-        '404':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
         '503':
           description: Typed error; see error catalog
           content:
@@ -148,26 +138,6 @@ paths:
             application/json:
               schema: *id001
         '403':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '404':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '409':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '422':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '429':
           description: Typed error; see error catalog
           content:
             application/json:
@@ -251,17 +221,7 @@ paths:
           content:
             application/json:
               schema: *id001
-        '409':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
         '422':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '429':
           description: Typed error; see error catalog
           content:
             application/json:
@@ -385,11 +345,6 @@ paths:
           content:
             application/json:
               schema: *id001
-        '429':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
         '503':
           description: Typed error; see error catalog
           content:
@@ -452,6 +407,11 @@ paths:
           content:
             application/json:
               schema: *id001
+        '422':
+          description: Malformed resource UUID after successful authentication and transport validation.
+          content:
+            application/json:
+              schema: *id001
         '503':
           description: Typed error; see error catalog
           content:
@@ -498,17 +458,7 @@ paths:
           content:
             application/json:
               schema: *id001
-        '409':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
         '422':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '429':
           description: Typed error; see error catalog
           content:
             application/json:
@@ -686,11 +636,6 @@ paths:
           content:
             application/json:
               schema: *id001
-        '429':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
         '503':
           description: Typed error; see error catalog
           content:
@@ -746,6 +691,11 @@ paths:
           content:
             application/json:
               schema: *id001
+        '422':
+          description: Malformed resource UUID after successful authentication and transport validation.
+          content:
+            application/json:
+              schema: *id001
         '503':
           description: Typed error; see error catalog
           content:
@@ -792,11 +742,6 @@ paths:
             application/json:
               schema: *id001
         '422':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '429':
           description: Typed error; see error catalog
           content:
             application/json:
@@ -995,11 +940,6 @@ paths:
           content:
             application/json:
               schema: *id001
-        '429':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
         '503':
           description: Typed error; see error catalog
           content:
@@ -1056,11 +996,6 @@ paths:
             application/json:
               schema: *id001
         '422':
-          description: Typed error; see error catalog
-          content:
-            application/json:
-              schema: *id001
-        '429':
           description: Typed error; see error catalog
           content:
             application/json:
@@ -2058,6 +1993,7 @@ components:
       additionalProperties: false
       properties:
         display_name:
+          pattern: '^[^\u0000]*$'
           oneOf:
           - *id006
           - type: 'null'

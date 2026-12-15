@@ -24,6 +24,7 @@ Monorepo. Canonical dependency source: `../docs/governance/TASK_GRAPH.json`. **O
 | [T18](milestones/T18_sse-delivery.md) | feature | SSE run stream snapshot handoff | T16, T17, S01 |
 | [T19](milestones/T19_run-control.md) | feature | Run status cancellation and interruption endpoints | T16, T18, S01 |
 | [T20](milestones/T20_shared-api-schema.md) | verification | Server conformance to already approved /contracts, no schema invention | S01, T09, T11, T18, T19 |
+| [T20A](milestones/T20A_model-discovery-and-api-metadata.md) | feature | Authenticated model discovery and public API compatibility metadata | T09, T13, T20 |
 | [T21](milestones/T21_standalone-run-domain.md) | feature | Standalone durable inference domain | T07, T13, T14, T16 |
 | [T22](milestones/T22_standalone-run-http.md) | feature | Standalone inference HTTP submission | T20, T21, T12, S01 |
 | [T23](milestones/T23_operation-recovery.md) | feature | Accepted-operation lookup and recovery | T07, T12, T20, S01 |
@@ -31,7 +32,7 @@ Monorepo. Canonical dependency source: `../docs/governance/TASK_GRAPH.json`. **O
 | [T25](milestones/T25_conversation-project-reassignment.md) | verification | project reassignment conformance (T10/T11 implement) | T10, T11, T20 |
 | [T26](milestones/T26_conversation-creation-and-selection.md) | verification | idempotent conversation creation conformance (T11 implements) | T10, T11, T12, T20 |
 | [T27](milestones/T27_run-recovery-contract.md) | verification | run snapshot/status/cancellation conformance (T18/T19 implement) | T18, T19, T20, T21, T22 |
-| [T28](milestones/T28_backend-client-contract-gate.md) | verification | backend API/consumer protocol verification | T20, T22, T23, T24, T25, T26, T27 |
+| [T28](milestones/T28_backend-client-contract-gate.md) | verification | Live M4 API and consumer protocol verification with later producer cases tracked | T20, T20A, T22, T23, T24, T25, T26, T27 |
 | [T29](milestones/T29_mem0-spike.md) | spike | Pinned Mem0 OSS compatibility spike | T02, T13 |
 | [T30](milestones/T30_memory-port.md) | feature | Minimal memory service protocol and fake | T13 |
 | [T31](milestones/T31_mem0-adapter.md) | feature | Mem0 adapter with tenant protection | T29, T30 |
@@ -39,9 +40,9 @@ Monorepo. Canonical dependency source: `../docs/governance/TASK_GRAPH.json`. **O
 | [T33](milestones/T33_memory-ingestion.md) | feature | Asynchronous committed-turn memory ingest | T12, T31, T32 |
 | [T34](milestones/T34_memory-read.md) | feature | Orchestrator memory search and degraded mode | T14, T16, T31, T30 |
 | [T35](milestones/T35_account-purge.md) | feature | Full user purge and deletion fences | T08, T31, T32 |
-| [T36](milestones/T36_archive-deletion.md) | feature | Conversation/archive deletion semantics | T10, T33 |
+| [T36](milestones/T36_archive-deletion.md) | feature | Conversation and project deletion producers | T10, T33 |
 | [T37](milestones/T37_backups.md) | feature | Encrypted backups and restoration runbook | T02, T31, T35 |
-| [T38](milestones/T38_telemetry.md) | feature | Structured logs, traces and queue diagnostics | T19, T32 |
+| [T38](milestones/T38_telemetry.md) | feature | Structured telemetry and health HTTP producers | T19, T32 |
 | [T39](milestones/T39_operational-hardening.md) | feature | Restart, shutdown and failure handling | T16, T32, T36, T37 |
-| [T40](milestones/T40_integration-review.md) | feature | Security and full-workflow review | T28, T34, T35, T36, T37, T38, T39 |
+| [T40](milestones/T40_integration-review.md) | feature | Security and full-workflow review including deferred producer closure | T28, T34, T35, T36, T37, T38, T39 |
 | [T41](milestones/T41_release-gate.md) | feature | Release documentation and evidence | T40 |

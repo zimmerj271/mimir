@@ -405,7 +405,6 @@ def test_generated_submission_schema_and_response_agree_with_canonical(http_harn
         "410",
         "413",
         "422",
-        "429",
         "503",
     }
     schema = {

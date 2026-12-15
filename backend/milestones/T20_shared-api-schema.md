@@ -30,6 +30,17 @@ At completion, **STOP**. Open one task-scoped PR using the root `PR_REVIEW_TEMPL
 
 **V1 normative references:** `CONTRACT_DECISIONS_V1.md`, `STATE_MACHINES.md`, `PROMPT_AND_MEMORY_CONTRACT.md`, `contracts/openapi.yaml`, `contracts/sse.schema.json`, and `contracts/errors.json` at unified-package root. These are consumed from the one shared `/contracts` directory in the monorepo; without separate copies.
 
+## Owner-approved producer coverage boundary
+
+T20 verifies the 19 registered operations through generated OpenAPI and runtime
+evidence, and verifies the canonical declarations and fixtures for all 28
+operations. The [T20 verification report](../../docs/verification/T20.md) lists
+the nine deferred operations, assigns each to its approved producer task and
+records the outstanding live verification. T28 verifies the complete M4
+producer surface and carries T36 and T38 cases forward to T40. T20 provides
+backend evidence for `CONTRACT-01`. Final acceptance requires complete
+relevant producers and independent consumer verification.
+
 ## Owner-approved S01-DISCOVERY obligation
 
 Verify actual generated ConversationDetail schema, required nullable active_run_id, strict unknown-property rejection, unchanged Conversation summaries and getConversation response wiring against canonical /contracts. Verify discovery/run GET/SSE client agreement; never infer production conformance from S01 synthetic scenarios.

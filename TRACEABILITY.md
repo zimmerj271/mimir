@@ -354,7 +354,7 @@ is `backend/milestones/T01_python-toolchain.md` at its recorded main base.
 | INF-02 | T13–T16 | To create in task PR; NOT IMPLEMENTED |
 | SSE-01 | T18/T27 | To create in task PR; NOT IMPLEMENTED |
 | SSE-02 | T18/T27 | To create in task PR; NOT IMPLEMENTED |
-| API-01 | T09/T20 | To create in task PR; NOT IMPLEMENTED |
+| API-01 | T09/T20/T20A | To create in task PR; NOT IMPLEMENTED |
 | MEM-01 | T29–T34 | To create in task PR; NOT IMPLEMENTED |
 | MEM-02 | T29–T34 | To create in task PR; NOT IMPLEMENTED |
 | MEM-03 | T29–T34 | To create in task PR; NOT IMPLEMENTED |
@@ -365,7 +365,7 @@ is `backend/milestones/T01_python-toolchain.md` at its recorded main base.
 | MEM-08 | T29–T34 | To create in task PR; NOT IMPLEMENTED |
 | JOB-01 | T32/T33 | To create in task PR; NOT IMPLEMENTED |
 | JOB-02 | T32/T33 | To create in task PR; NOT IMPLEMENTED |
-| OPS-01 | T02/T37/T39 | To create in task PR; NOT IMPLEMENTED |
+| OPS-01 | T02/T37/T38/T39 | To create in task PR; NOT IMPLEMENTED |
 | OPS-02 | T02/T37/T39 | To create in task PR; NOT IMPLEMENTED |
 | SEC-01 | T08/T35/T40 | To create in task PR; NOT IMPLEMENTED |
 | SEC-02 | T08/T35/T40 | To create in task PR; NOT IMPLEMENTED |
@@ -379,7 +379,7 @@ is `backend/milestones/T01_python-toolchain.md` at its recorded main base.
 | OP-LOOKUP-02 | T23/CLI-07 | To create in task PR; NOT IMPLEMENTED |
 | PROJECT-MOVE-01 | T25/CLI-05 | To create in task PR; NOT IMPLEMENTED |
 | SSE-STAND-01 | T18/T27 | To create in task PR; NOT IMPLEMENTED |
-| CONTRACT-01 | T20/T28/CLI-03 | To create in task PR; NOT IMPLEMENTED |
+| CONTRACT-01 | T20/T28/CLI-03/T40 | To create in task PR; NOT IMPLEMENTED |
 | CLI-INTEGRATION-01 | T28/CLI-16 | To create in task PR; NOT IMPLEMENTED |
 
 
@@ -423,3 +423,24 @@ acceptance ownership and downstream conformance obligations remain in effect.
 | `API-01`; `S01-CANCEL` | backend/ACCEPTANCE_TESTS.md; contracts/HTTP_SEMANTICS.md | T19 REST implementation | tests/contracts/test_t19.py, backend/tests/test_run_http.py, tests/integration/test_database.py | offline agreement, ASGI and real PostgreSQL | Candidate | Submitted SHA in T19 PR | Canonical Run and Error responses, credential and browser checks before invalid UUID disclosure, owner/fence/expiry concealment, and durable 200/202 snapshot agreement. |
 | `INF-02`; `SSE-STAND-01` | backend/ACCEPTANCE_TESTS.md | T19 run control subset | tests/integration/test_database.py | real PostgreSQL and deterministic fake inference | Candidate | Submitted SHA in T19 PR | Idempotent before-claim cancellation, completion and cancellation winning races, rollback on commit failure, preserved partial output after recovery, and no replay or late terminal overwrite. |
 | `SSE-02` | backend/ACCEPTANCE_TESTS.md | T19 disconnect/status subset | tests/integration/test_database.py | ASGI and real PostgreSQL | Candidate | Submitted SHA in T19 PR | Disconnect releases the subscriber, leaves the durable run active, and permits GET to recover the later committed result. |
+
+### T20 candidate producer conformance evidence
+
+| Acceptance reference | Evidence path | T20 scope |
+|---|---|---|
+| `API-01` | [Generated and HTTP conformance tests](backend/tests/test_api_conformance.py), [authentication HTTP tests](backend/tests/test_auth_http.py), [PostgreSQL HTTP tests](tests/integration/test_database.py) | The 19 registered operations, schema drift, redacted typed errors, browser and bearer transport, owner scope, cursor and idempotency regression coverage, and owner-approved response reconciliation. |
+| `CONTRACT-01` | [Offline OpenAPI export](backend/src/mimir_backend/export_openapi.py), [producer conformance tests](backend/tests/test_api_conformance.py), [frozen contract and fixture checks](tests/contracts/test_contracts.py), [SSE producer tests](backend/tests/test_run_http.py) | Backend producer and contract-fixture evidence only. CLI-03 owns the independent typed transport and mocks. T28 requires cross-component evidence before full acceptance. |
+| `API-TEXT-01` | [Submission tests](backend/tests/test_message_submit.py), [PostgreSQL HTTP tests](tests/integration/test_database.py) | Generated request metadata, scalar Unicode preservation, encoded-byte limit and typed 422/413 with no partial acceptance for the implemented conversation submission. |
+| `S01-DISCOVERY` | [Generated detail and summary tests](backend/tests/test_api_conformance.py), [PostgreSQL discovery-to-run test](tests/integration/test_database.py) | Required nullable run UUID, closed detail versus unchanged summary, real owner-scoped detail to status, SSE and canonical history. |
+| `API-01`, `API-SESSION-01` | [T20 contract regression tests](tests/contracts/test_t20.py), [authentication HTTP tests](backend/tests/test_auth_http.py), [PostgreSQL HTTP tests](tests/integration/test_database.py) | Canonical typed archive UUID failures after auth. Scoped profile NUL rejection before session or profile writes, exact UTF-8 byte boundaries, and existing omitted/null behavior. |
+
+[T20 verification and remaining gaps](docs/verification/T20.md) lists the
+candidate scope. The T20 PR records the tested head and command outcomes.
+
+
+Deferred producer evidence follows the approved assignments in the
+[T20 verification report](docs/verification/T20.md). T20A, T22 and T23 supply
+live M4 evidence for T28. T36 deletion and T38 health cases remain deferred at
+T28 and require live closure verification at T40. The corresponding final
+`CONTRACT-01` status stays open until independent consumer compatibility and
+the complete relevant backend producer evidence are available.

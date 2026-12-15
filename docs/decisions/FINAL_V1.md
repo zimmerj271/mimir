@@ -321,3 +321,44 @@ checksums and decision/traceability updates retain development contract `1.0.0`
 and `/api/v1` under the existing policy. [T19 compatibility and consumer
 audit](T19_CONTRACT_COMPATIBILITY.md) records the prior baseline and affected
 consumers. Independent review, validation and human merge approval still apply.
+
+## Owner-approved T20 producer conformance corrections
+
+On 2026-12-14 the owner authorized documenting the existing typed 422 for
+authenticated malformed project and conversation GET UUIDs, preserving the
+authentication ordering and concealed 404 for inaccessible resources. The owner
+authorized removal of the specified unproduced declarations after checking each
+operation for an approved producer, with the existing runtime response policies
+preserved.
+
+For `UserPatch.display_name`, reject U+0000 as canonical `422 invalid_request`.
+Check existing authentication and transport policy first, before any renewal or
+profile write. Preserve the 1,048,576 UTF-8 byte limit, omission, explicit null and
+exact characters. Scope the schema correction to this request field.
+
+The owner expressly retains development contract `1.0.0` and `/api/v1` for
+these T20 corrections under the existing pre-release policy. The
+[T20 compatibility record](T20_CONTRACT_COMPATIBILITY.md) details the exact
+changes and consumer audit. Independent review, validation and human merge
+approval remain required.
+
+### T20 deferred producer ownership
+
+The owner assigned each of the nine canonical operations without a live
+producer. T22 retains `submitStandalone` and T23 retains `lookupOperation`.
+T36 owns `deleteConversation` and `deleteProject`. Project deletion requires
+explicit approval of the treatment of associated conversations, active runs,
+memory provenance and applicable conflicts before implementation.
+
+T20A owns authenticated `listModels` using the existing configured registry
+and unauthenticated `getApiMetadata` using authoritative contract metadata.
+T38 owns `healthLive`, `healthReady` and `healthDependencies`, preserving
+minimal public health and restricted diagnostics. T39 retains operational
+failure and recovery verification.
+
+T28 verifies the M4 producers, carries the deferred T36 and T38 cases, and
+remains verification-only. T40 verifies closure of those deferred producer
+cases. Final `CONTRACT-01` requires the complete relevant live producer
+surface and independent consumer compatibility before release. This
+ownership assignment authorizes governance records. Each implementation task
+still requires fresh human assignment and its own review.

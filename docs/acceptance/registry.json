@@ -529,7 +529,8 @@
       "source": "backend/ACCEPTANCE_TESTS.md",
       "owner_tasks": [
         "T09",
-        "T20"
+        "T20",
+        "T20A"
       ],
       "tests": [],
       "kind": "not_implemented",
@@ -705,6 +706,7 @@
       "owner_tasks": [
         "T02",
         "T37",
+        "T38",
         "T39"
       ],
       "tests": [],
@@ -890,7 +892,8 @@
       "owner_tasks": [
         "T20",
         "T28",
-        "CLI-03"
+        "CLI-03",
+        "T40"
       ],
       "tests": [],
       "kind": "not_implemented",

@@ -143,14 +143,23 @@ class SessionGuard:
         Credentials.extract(request, login=client)
         self.check_transport(request, client)
 
-    async def authenticate(self, request: Request) -> Principal:
+    def _protected_credentials(self, request: Request) -> Credentials:
         self.check_host(request)
         credential = Credentials.extract(request)
         assert credential is not None
         self.check_transport(request, credential.kind)
+        return credential
+
+    async def authenticate(self, request: Request) -> Principal:
+        credential = self._protected_credentials(request)
         return Principal(
             await self.auth.authenticate(credential.token, credential.kind), credential
         )
+
+    async def check_session_without_renewal(self, request: Request) -> None:
+        """Check credentials before rejecting input without writing session state."""
+        credential = self._protected_credentials(request)
+        await self.auth.validate_session(credential.token, credential.kind)
 
     async def revalidate(self, principal: Principal) -> Session:
         credential = principal.credentials
