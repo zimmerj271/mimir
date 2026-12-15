@@ -9395,3 +9395,37 @@ async def test_t21_unsuccessful_checkpoint_expiry_keeps_terminal_identity(t21, s
     attached = t18_frames(await t21.http.client.get(path + "/events"), expired)
     assert attached[0]["status"] == status and attached[0]["text"] == ""
     assert (await t21.http.client.post(path + "/cancel")).status_code == 200
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["failed", "cancelled", "interrupted"])
+async def test_t21_sse_rechecks_unsuccessful_checkpoint_cutoff(t21, status):
+    target = t21.finalized(status, age="1 hour")
+    stored = t21.record(target)
+    cutoff = datetime.fromisoformat(stored["completed_at"]) + timedelta(hours=168)
+    clock = cutoff - timedelta(microseconds=1)
+    path = f"runs/{target.run_id}/events"
+
+    real_read = PostgresRunSnapshots.read
+
+    async def advance_after_capture(store, session, run_id):
+        nonlocal clock
+        snapshot = await real_read(store, session, run_id)
+        assert snapshot.text == "synthetic partial"
+        clock = cutoff
+        return snapshot
+
+    with patch.object(SystemClock, "now", lambda _: clock):
+        [unexpired] = t18_frames(await t21.http.client.get(path), target)
+        assert unexpired["text"] == "synthetic partial"
+        assert (await t21.http.foreign.get(path)).status_code == 404
+        with patch.object(PostgresRunSnapshots, "read", advance_after_capture):
+            response = await t21.http.client.get(path)
+
+    [initial] = t18_frames(response, target)
+    assert initial["event"] == "run.snapshot"
+    assert initial["status"] == status
+    assert initial["snapshot_sequence"] == stored["checkpoint_sequence"]
+    assert initial["text"] == ""
+    assert b"synthetic partial" not in response.content
+    assert t21.record(target) == stored

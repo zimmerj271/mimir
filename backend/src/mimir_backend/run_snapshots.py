@@ -32,10 +32,11 @@ _ASSISTANT_REVISION = (
 _FINAL_TEXT = (
     "CASE WHEN r.kind='standalone' THEN r.final_text ELSE rev.content_text END"
 )
-_CHECKPOINT_TEXT = (
-    "CASE WHEN r.kind='standalone' AND r.status IN ('failed','cancelled','interrupted') "
-    "AND r.completed_at + interval '168 hours' <= :now THEN '' ELSE r.checkpoint_text END"
+_CHECKPOINT_EXPIRED = (
+    "r.kind='standalone' AND r.status IN ('failed','cancelled','interrupted') "
+    "AND r.completed_at + interval '168 hours' <= :now"
 )
+_CHECKPOINT_TEXT = f"CASE WHEN {_CHECKPOINT_EXPIRED} THEN '' ELSE r.checkpoint_text END"
 
 
 class RunSnapshot(ArchiveModel):
@@ -172,10 +173,21 @@ class PostgresRunSnapshots:
                 raise ArchiveStorageError("Invalid stored run snapshot") from None
             return snapshot
 
-    async def require_visible(self, session: Session, run_id: UUID) -> None:
+    async def require_visible(
+        self, session: Session, run_id: UUID
+    ) -> RunSnapshot | None:
+        """Require visibility and project terminal metadata after checkpoint expiry."""
         async with self._database.transaction(session) as unit:
             sql = ArchiveSQL(unit.connection, session.user_id)
-            await sql.one(
-                f"SELECT 1 FROM runtime.model_runs r WHERE {_VISIBLE_RUN}",
+            row = await sql.one(
+                "SELECT r.status,r.checkpoint_sequence AS sequence,"
+                f"{_CHECKPOINT_EXPIRED} AS checkpoint_expired "
+                f"FROM runtime.model_runs r WHERE {_VISIBLE_RUN}",
                 {"run": run_id, "now": self._clock.now()},
+            )
+            if not row["checkpoint_expired"]:
+                return None
+            return sql.model(
+                RunSnapshot,
+                {"status": row["status"], "sequence": row["sequence"], "text": ""},
             )
