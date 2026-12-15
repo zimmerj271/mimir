@@ -39,7 +39,9 @@ _RunID = Annotated[
 
 class RunSnapshots(Protocol):
     async def read(self, session: Session, run_id: UUID) -> RunSnapshot: ...
-    async def require_visible(self, session: Session, run_id: UUID) -> None: ...
+    async def require_visible(
+        self, session: Session, run_id: UUID
+    ) -> RunSnapshot | None: ...
 
 
 class RunControl(Protocol):
@@ -263,7 +265,7 @@ class RunHTTP:
     async def _stream(self, attachment: _Attachment) -> AsyncGenerator[bytes]:
         frames = attachment.frames
         loop = asyncio.get_running_loop()
-        visibility: asyncio.Task[None] | None = None
+        visibility: asyncio.Task[RunSnapshot | None] | None = None
         try:
             if attachment.live.closed:
                 return
@@ -309,8 +311,12 @@ class RunHTTP:
                 # loop turn and the closure waiter has yet to be scheduled.
                 if attachment.live.closed:
                     return
-                visibility.result()
+                expired_checkpoint = visibility.result()
                 visibility = None
+                if expired_checkpoint is not None:
+                    # Buffered frames may contain data that has since expired.
+                    # Reattachment returns the current terminal snapshot.
+                    return
                 if frame is not None:
                     yield frame
         except (
@@ -351,9 +357,9 @@ class RunHTTP:
     async def _capture(self, actor: Principal, run_id: UUID) -> RunSnapshot:
         session = await self._guard.revalidate(actor)
         snapshot = await self._snapshots.read(session, run_id)
-        # Recheck since the snapshot may have crossed a visibility boundary.
-        await self._require_visible(actor, run_id)
-        return snapshot
+        # Recheck access and checkpoint retention after the initial read.
+        expired_checkpoint = await self._require_visible(actor, run_id)
+        return expired_checkpoint if expired_checkpoint is not None else snapshot
 
     @staticmethod
     async def _cancel_task(task: asyncio.Task[object]) -> None:
@@ -364,6 +370,8 @@ class RunHTTP:
         task.cancel()
         await asyncio.gather(task, return_exceptions=True)
 
-    async def _require_visible(self, actor: Principal, run_id: UUID) -> None:
+    async def _require_visible(
+        self, actor: Principal, run_id: UUID
+    ) -> RunSnapshot | None:
         session = await self._guard.revalidate(actor)
-        await self._snapshots.require_visible(session, run_id)
+        return await self._snapshots.require_visible(session, run_id)

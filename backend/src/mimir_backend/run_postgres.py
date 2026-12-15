@@ -3,7 +3,7 @@
 import asyncio
 from collections.abc import AsyncGenerator, AsyncIterator, Mapping
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Literal
 from uuid import UUID
@@ -34,6 +34,7 @@ from mimir_backend.inference import (
     Failed,
     FailureCode,
     InferenceEvent,
+    InferenceFailure,
     Interrupted,
     InvalidInferenceRequest,
     Started,
@@ -52,12 +53,17 @@ from mimir_backend.run_executor import (
     RunUnavailable,
     TerminalState,
 )
+from mimir_backend.standalone_runs import (
+    MemoryUnavailable,
+    StandaloneMemorySearch,
+)
 from mimir_backend.working_context import (
     ContextDiagnostics,
     ContextInput,
     CurrentPrompt,
     HistoryTurn,
     MemoryContext,
+    MemoryResult,
     MemoryStatus,
     ProjectInstructions,
 )
@@ -110,6 +116,7 @@ class PostgresRunStore:
         *,
         lease: timedelta = timedelta(minutes=2),
         events: CommittedRunEventPublisher | None = None,
+        standalone_memory: StandaloneMemorySearch | None = None,
     ) -> None:
         if url.drivername != "postgresql+psycopg" or url.username != "mimir_worker":
             raise ValueError("Run execution requires the worker role")
@@ -125,6 +132,7 @@ class PostgresRunStore:
         self._lease = lease
         self._memory_provider_config_id = memory_provider_config_id
         self._events = events
+        self._standalone_memory = standalone_memory
 
     async def close(self) -> None:
         await self._engine.dispose()
@@ -228,7 +236,45 @@ class PostgresRunStore:
         async with self._transaction(lease.target, snapshot=True) as unit:
             run = await unit.read(lease)
             inputs, start = await unit.context(run)
-        return RunContext(inputs, self._history(lease, start))
+            standalone = run.kind == "standalone"
+            hint = (
+                await unit.active_memory_hint()
+                if standalone and self._standalone_memory
+                else None
+            )
+        if standalone:
+            inputs = replace(
+                inputs, memory=await self._search_memory(lease, inputs.current, hint)
+            )
+        return RunContext(inputs, self._history(lease, start), standalone=standalone)
+
+    async def _search_memory(
+        self,
+        lease: RunLease,
+        prompt: CurrentPrompt,
+        project_hint: UUID | None,
+    ) -> MemoryContext:
+        if self._standalone_memory is None:
+            return MemoryContext(MemoryStatus.UNAVAILABLE)
+        try:
+            results = await self._standalone_memory.search(
+                owner_id=lease.target.owner_id,
+                prompt=prompt.text,
+                project_hint=project_hint,
+            )
+        except MemoryUnavailable:
+            return MemoryContext(MemoryStatus.UNAVAILABLE)
+        except Exception:
+            # Isolation doubt and unexpected provider errors both fail closed.
+            # Do not forward diagnostics that may contain prompts or memories.
+            raise InferenceFailure(FailureCode.DEPENDENCY_UNAVAILABLE) from None
+        if results:
+            async with self._transaction(lease.target, snapshot=True) as unit:
+                await unit.read(lease)
+                await unit.verify_memory_provenance(
+                    results, self._memory_provider_config_id
+                )
+        return MemoryContext(MemoryStatus.AVAILABLE, results)
 
     async def _history(
         self, lease: RunLease, start: _HistoryStart | None
@@ -465,6 +511,54 @@ class _RunTransaction:
             ContextInput(CurrentPrompt(content, revision), memory, project=project),
             _HistoryStart(conversation, ordinal + inherited - 1, inherited),
         )
+
+    async def active_memory_hint(self) -> UUID | None:
+        rows = await self.rows(
+            "SELECT p.project_id FROM runtime.model_runs r JOIN archive.projects p "
+            "ON p.user_id=r.user_id AND p.project_id=r.memory_project_hint "
+            "WHERE r.user_id=:owner AND r.run_id=:run AND p.status='active'"
+        )
+        if not rows:
+            return None
+        identity = rows[0]["project_id"]
+        if not isinstance(identity, UUID):
+            raise RunStorageError("Invalid standalone memory project")
+        return identity
+
+    async def verify_memory_provenance(
+        self,
+        results: tuple[MemoryResult, ...],
+        provider_config_id: str,
+    ) -> None:
+        if any(
+            not hit.source_revision_ids or hit.provider_config_id != provider_config_id
+            for hit in results
+        ):
+            raise InferenceFailure(FailureCode.DEPENDENCY_UNAVAILABLE)
+        revisions = {
+            revision for hit in results for revision in hit.source_revision_ids
+        }
+        owned_revisions = await self.rows(
+            "SELECT r.revision_id FROM archive.message_revisions r "
+            "JOIN archive.messages m USING (user_id,message_id) "
+            "JOIN archive.visible_conversations c USING (user_id,conversation_id) "
+            "WHERE r.user_id=:owner AND r.revision_id=ANY(CAST(:revisions AS uuid[]))",
+            {"revisions": list(revisions)},
+        )
+        projects = {hit.project_id for hit in results if hit.project_id is not None}
+        owned_projects = (
+            await self.rows(
+                "SELECT project_id FROM archive.projects "
+                "WHERE user_id=:owner AND project_id=ANY(CAST(:projects AS uuid[]))",
+                {"projects": list(projects)},
+            )
+            if projects
+            else []
+        )
+        if {row["revision_id"] for row in owned_revisions} != revisions or {
+            row["project_id"] for row in owned_projects
+        } != projects:
+            raise InferenceFailure(FailureCode.DEPENDENCY_UNAVAILABLE)
 
     async def history_page(
         self, start: _HistoryStart, first: int, through: int

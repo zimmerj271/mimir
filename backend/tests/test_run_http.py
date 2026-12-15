@@ -81,6 +81,7 @@ class Harness:
         self.store.read.return_value = RunSnapshot(
             status="pending", sequence=0, text=""
         )
+        self.store.require_visible.return_value = None
         self.controls = AsyncMock(spec=RunControl)
         self.bus = InProcessRunEventBus()
         self.app = FastAPI()
@@ -483,6 +484,26 @@ async def test_live_update_failure_ends_transport_and_reattach_recovers(reason):
     [snapshot] = frames(reattached.content)
     assert snapshot["text"] == "durable"
     assert snapshot["snapshot_sequence"] == 2
+
+
+async def test_live_recheck_discards_buffered_expired_checkpoint():
+    h = Harness()
+    h.store.require_visible.side_effect = [
+        None,
+        RunSnapshot(status="interrupted", sequence=1, text=""),
+    ]
+
+    async def read(*_):
+        h.publish(TextDelta(text="expired synthetic checkpoint"), checkpoint=1)
+        return RunSnapshot(status="running", sequence=0, text="")
+
+    h.store.read.side_effect = read
+    async with asyncio.timeout(3), h.client() as client:
+        response = await client.get(h.path())
+    [snapshot] = frames(response.content)
+    assert snapshot["status"] == "running" and snapshot["text"] == ""
+    assert h.store.require_visible.await_count == 2
+    assert not h.bus._subscriptions
 
 
 async def test_keepalive_comment_and_client_disconnect_unregister_attachment():

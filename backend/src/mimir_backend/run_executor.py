@@ -78,6 +78,7 @@ class RunLease:
 class RunContext:
     inputs: ContextInput
     history: AsyncGenerator[HistoryTurn]
+    standalone: bool = False
 
 
 class RunStore(Protocol):
@@ -161,12 +162,19 @@ class RunExecutor:
             model = self._models.model(lease.model_config_id)
             context_input = await self._store.load_context(lease)
             async with aclosing(context_input.history) as history:
-                context = await self._assembler.assemble_run_history(
-                    context_input.inputs,
-                    model,
-                    history,
-                    reserved_output_tokens=model.max_output_tokens,
-                )
+                if context_input.standalone:
+                    context = self._assembler.assemble(
+                        context_input.inputs,
+                        model,
+                        reserved_output_tokens=model.max_output_tokens,
+                    )
+                else:
+                    context = await self._assembler.assemble_run_history(
+                        context_input.inputs,
+                        model,
+                        history,
+                        reserved_output_tokens=model.max_output_tokens,
+                    )
         except UnknownModel:
             return await self._store.finish(
                 lease, Failed(error_code=FailureCode.DEPENDENCY_UNAVAILABLE)
