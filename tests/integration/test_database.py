@@ -8765,7 +8765,7 @@ async def test_t19_cancellation_commit_failure_is_redacted_and_rolls_back(t18):
     assert requested["cancellation_requested"]
 
 
-# T21 uses only the existing GET/SSE/cancel HTTP producers; admission is internal.
+# T21 verifies the standalone domain and the shared GET/SSE/cancel producers.
 V010 = "V010__standalone_runtime.sql"
 
 
@@ -9429,3 +9429,306 @@ async def test_t21_sse_rechecks_unsuccessful_checkpoint_cutoff(t21, status):
     assert initial["text"] == ""
     assert b"synthetic partial" not in response.content
     assert t21.record(target) == stored
+
+
+async def t22_post(client, key, prompt="Synthetic standalone prompt", **fields):
+    return await client.post(
+        "runs/standalone",
+        content=json.dumps({"prompt": prompt, **fields}, ensure_ascii=True),
+        headers={"Content-Type": "application/json", "Idempotency-Key": key},
+    )
+
+
+def t22_error(response, status, code):
+    assert response.status_code == status
+    body = response.json()
+    t11_validate("Error", body)
+    assert body["error"]["code"] == code and body["error"]["details"] == {}
+    assert response.headers["cache-control"] == "no-store"
+
+
+@contextlib.asynccontextmanager
+async def t22_app_client(h, **overrides):
+    config = {
+        "default_model_config_id": "synthetic-t12-model",
+        "enabled_model_config_ids": frozenset({"synthetic-t12-model"}),
+        **overrides,
+    }
+    app = create_app(
+        auth_url=h.services.auth_database.engine.url,
+        api_url=h.cases.archive.engine.url,
+        cli_authority="127.0.0.1:8000",
+        **config,
+    )
+    async with (
+        app.router.lifespan_context(app),
+        httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app),
+            base_url=h.client.base_url,
+            headers=h.client.headers,
+        ) as client,
+    ):
+        yield client
+
+
+@pytest.mark.asyncio
+async def test_t22_lost_ack_replays_durable_receipt_through_terminal_run(t21):
+    class LostAcknowledgment(httpx.ASGITransport):
+        async def handle_async_request(self, request):
+            response = await super().handle_async_request(request)
+            await response.aclose()
+            raise httpx.ReadError("Synthetic lost acknowledgment", request=request)
+
+    h, rows = t21.http, t21.rows
+    key = "t22-durable-acceptance"
+    prompt = "Synthetic é e\u0301 中文 🌿\t\r\n"
+    model = {"model_config_id": "synthetic-t12-model"}
+    before = t21.state()
+    async with httpx.AsyncClient(
+        transport=LostAcknowledgment(app=h.app),
+        base_url=h.client.base_url,
+        headers=h.client.headers,
+    ) as lost:
+        with pytest.raises(httpx.ReadError, match="Synthetic lost acknowledgment"):
+            await t22_post(lost, key, prompt, **model)
+
+    run_id = uuid.UUID(
+        rows.actor("SELECT run_id FROM runtime.operation_ledger").stdout.strip()
+    )
+    assert run_id.version == 7
+    target = RunTarget(rows.session.user_id, run_id)
+    receipt = {"run_id": str(run_id), "kind": "standalone", "status": "pending"}
+    durable = t12_state(rows)
+    async with t22_app_client(
+        h,
+        default_model_config_id="synthetic-replacement",
+        enabled_model_config_ids=frozenset({"synthetic-replacement"}),
+    ) as restarted:
+        replay = await t22_post(restarted, key, prompt, **model)
+    assert replay.status_code == 201 and replay.json() == receipt
+    t11_validate("AcceptedStandaloneRun", replay.json())
+    assert t12_state(rows) == durable
+    run = t21.record(target)
+    assert (
+        run["input_text"] == prompt and run["model_config_id"] == "synthetic-t12-model"
+    )
+    assert run["conversation_id"] is run["input_message_id"] is None
+    assert run["memory_project_hint"] is run["assistant_message_id"] is None
+
+    path = f"runs/{run_id}"
+    assert (
+        t19_resource(await h.client.get(path), target, "pending")["kind"]
+        == "standalone"
+    )
+    for denied in (
+        h.foreign.get(path),
+        h.foreign.get(path + "/events"),
+        h.foreign.post(path + "/cancel"),
+    ):
+        t22_error(await denied, 404, "not_found")
+
+    provider = T16Provider(TextDelta(text="Synthetic result"), Completed())
+    assert await t21.executor(provider).execute(target) == "completed"
+    completed = t19_resource(await h.client.get(path), target, "completed")
+    assert completed["final_text"] == "Synthetic result"
+    async with asyncio.timeout(15):
+        [frame] = t18_frames(await h.client.get(path + "/events"), target)
+    assert (frame["event"], frame["status"], frame["text"]) == (
+        "run.snapshot",
+        "completed",
+        completed["final_text"],
+    )
+    assert (
+        t19_resource(await h.client.post(path + "/cancel"), target, "completed")
+        == completed
+    )
+    replay = await t22_post(h.client, key, prompt, **model)
+    assert replay.status_code == 201 and replay.json() == receipt
+    result_expiry = datetime.fromisoformat(t21.record(target)["result_expires_at"])
+    with patch.object(SystemClock, "now", return_value=result_expiry):
+        t22_error(await h.client.get(path), 404, "not_found")
+        replay = await t22_post(h.client, key, prompt, **model)
+        assert replay.status_code == 201 and replay.json() == receipt
+    assert t21.state() == before
+
+
+@pytest.mark.asyncio
+async def test_t22_concurrent_quota_is_owner_scoped_and_replay_precedes_admission(t21):
+    h, rows = t21.http, t21.rows
+    commands = [
+        ("t22-concurrent-one", {}),
+        ("t22-concurrent-two", {"model_config_id": "synthetic-override"}),
+    ]
+    responses = await asyncio.gather(
+        *(t22_post(h.client, key, **fields) for key, fields in commands)
+    )
+    assert sorted(response.status_code for response in responses) == [201, 429]
+    winner = next(
+        i for i, response in enumerate(responses) if response.status_code == 201
+    )
+    loser = 1 - winner
+    t22_error(responses[loser], 429, "rate_limited")
+    key, fields = commands[winner]
+    receipt = responses[winner].json()
+    run_id = uuid.UUID(receipt["run_id"])
+    foreign = await t22_post(h.foreign, key, **fields)
+    assert foreign.status_code == 201 and foreign.json()["run_id"] != str(run_id)
+    assert rows.actor("SELECT count(*) FROM runtime.model_runs").stdout.strip() == "1"
+    assert (
+        rows.actor("SELECT count(*) FROM runtime.operation_ledger").stdout.strip()
+        == "1"
+    )
+    replays = await asyncio.gather(
+        *(t22_post(h.client, key, **fields) for _ in range(2))
+    )
+    assert all(
+        replay.status_code == 201 and replay.json() == receipt for replay in replays
+    )
+    t22_error(
+        await t22_post(h.client, key, "Different synthetic prompt", **fields),
+        409,
+        "idempotency_key_conflict",
+    )
+
+    lease = await t21.store.claim(RunTarget(rows.session.user_id, run_id))
+    assert not isinstance(lease, str)
+    other_key, other_fields = commands[loser]
+    t22_error(await t22_post(h.client, other_key, **other_fields), 429, "rate_limited")
+    path = f"runs/{run_id}"
+    assert t19_resource(
+        await h.client.post(path + "/cancel"), lease.target, "running", http_status=202
+    )["cancellation_requested"]
+    await t21.store.finish(lease, Cancelled())
+    async with asyncio.timeout(15):
+        [frame] = t18_frames(await h.client.get(path + "/events"), lease.target)
+    assert frame["status"] == "cancelled"
+    assert (await t22_post(h.client, other_key, **other_fields)).status_code == 201
+
+
+@pytest.mark.asyncio
+async def test_t22_applies_deployment_quota_override(t21):
+    async with t22_app_client(t21.http, standalone_max_outstanding=2) as client:
+        for key in ("t22-config-one", "t22-config-two"):
+            assert (await t22_post(client, key)).status_code == 201
+        t22_error(await t22_post(client, "t22-config-three"), 429, "rate_limited")
+
+
+@pytest.mark.asyncio
+async def test_t22_retained_expiry_preserves_evidence_and_fingerprint_precedence(t21):
+    from mimir_backend.standalone_postgres import _Admissions
+
+    client, rows = t21.http.client, t21.rows
+    key = "t22-ledger-expiry"
+    accepted = await t22_post(client, key)
+    assert accepted.status_code == 201
+    cutoff = datetime.fromisoformat(
+        rows.actor("SELECT retained_until FROM runtime.operation_ledger").stdout.strip()
+    )
+    before = t12_state(rows)
+    for instant, expected in ((cutoff - timedelta(microseconds=1), 201), (cutoff, 410)):
+        with patch(
+            "mimir_backend.standalone_postgres._Admissions",
+            side_effect=lambda sql, _, instant=instant: _Admissions(
+                sql, FixedArchiveClock(instant)
+            ),
+        ):
+            replay = await t22_post(client, key)
+            if expected == 201:
+                assert replay.status_code == 201 and replay.json() == accepted.json()
+            else:
+                t22_error(replay, expected, "operation_expired")
+            t22_error(
+                await t22_post(client, key, "Changed synthetic prompt"),
+                409,
+                "idempotency_key_conflict",
+            )
+        assert t12_state(rows) == before
+
+
+@pytest.mark.asyncio
+async def test_t22_validation_and_browser_transport_preserve_acceptance_state(t21):
+    h, rows = t21.http, t21.rows
+    key = "t22-input-validation"
+    before = t12_state(rows)
+    for prompt, fields in (
+        ("", {}),
+        ("Synthetic\x00prompt", {}),
+        ("\ud800", {}),
+        ("Synthetic", {"model_config_id": None}),
+        ("Synthetic", {"model_config_id": "synthetic-unknown"}),
+        ("Synthetic", {"project_id": rows.project}),
+        ("Synthetic", {"memory_project_hint": rows.project}),
+        ("Synthetic", {"user_id": rows.user}),
+    ):
+        t22_error(
+            await t22_post(h.client, key, prompt, **fields), 422, "invalid_request"
+        )
+    for prompt in ("x" * 1_048_577, "é" * 524_289):
+        t22_error(await t22_post(h.client, key, prompt), 413, "payload_too_large")
+    for headers in ({}, [("Idempotency-Key", key)] * 2, {"Idempotency-Key": "bad"}):
+        rejected = await h.client.post(
+            "runs/standalone", json={"prompt": "Synthetic"}, headers=headers
+        )
+        t22_error(rejected, 422, "invalid_request")
+    t22_error(await t22_post(h.web, key), 401, "unauthenticated")
+    origin = {"Origin": "https://browser.invalid", "X-Mimir-CSRF": "1"}
+    login = await h.web.post(
+        "auth/login",
+        headers=origin,
+        json={
+            "username": h.services.username,
+            "password": h.services.password,
+            "client_type": "web",
+        },
+    )
+    assert login.status_code == 201
+    for headers in (
+        {},
+        {"Origin": "https://browser.invalid"},
+        origin | {"Origin": "https://foreign.invalid"},
+    ):
+        rejected = await h.web.post(
+            "runs/standalone",
+            json={"prompt": "Synthetic"},
+            headers=headers | {"Idempotency-Key": key},
+        )
+        t22_error(rejected, 403, "forbidden")
+    assert t12_state(rows) == before
+    prompt = "é" * 524_288
+    accepted = await h.web.post(
+        "runs/standalone",
+        json={"prompt": prompt},
+        headers=origin | {"Idempotency-Key": key},
+    )
+    assert accepted.status_code == 201
+    target = RunTarget(rows.session.user_id, uuid.UUID(accepted.json()["run_id"]))
+    assert t21.record(target)["input_text"] == prompt
+
+
+@pytest.mark.asyncio
+async def test_t22_commit_failure_rolls_back_run_and_acceptance(t21):
+    client, rows = t21.http.client, t21.rows
+    key = "t22-rollback-retry"
+    before = t12_state(rows)
+    function = "runtime.t22_reject_" + uuid.uuid4().hex
+    rows.database.sql(f"""
+        CREATE FUNCTION {function}() RETURNS trigger LANGUAGE plpgsql AS $body$
+        BEGIN
+            IF NEW.user_id='{rows.user}' THEN
+                RAISE EXCEPTION 'Synthetic T22 private detail' USING ERRCODE='23514';
+            END IF;
+            RETURN NEW;
+        END $body$;
+        CREATE CONSTRAINT TRIGGER t22_reject_insert AFTER INSERT ON runtime.operation_ledger
+        DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION {function}();
+    """)
+    try:
+        failed = await t22_post(client, key)
+        t22_error(failed, 503, "dependency_unavailable")
+        assert b"Synthetic T22 private detail" not in failed.content
+        assert t12_state(rows) == before
+    finally:
+        rows.database.sql(
+            f"DROP TRIGGER t22_reject_insert ON runtime.operation_ledger; DROP FUNCTION {function}()"
+        )
+    assert (await t22_post(client, key)).status_code == 201

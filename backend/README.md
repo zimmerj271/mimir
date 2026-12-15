@@ -305,6 +305,13 @@ NUL/invalid scalars with 422 and encoded overflow with 413. Accepted replay bypa
 new version/model checks; matching retained expiry returns 410 without replacement.
 Inference execution, finalization and operation lookup/cleanup remain later tasks.
 
+T22 standalone submission requires migrations through V010. The deployment can
+set `standalone_max_outstanding` at `create_app` construction to a positive
+integer. It defaults to one pending or running standalone run per owner across
+all models. Identical retained replays return the original 201 receipt before
+quota checks. Use the shared run status, SSE and cancellation routes after
+acceptance.
+
 For T18 streaming, construct one `InProcessRunEventBus` on the running server
 event loop and pass it as `run_events` to `create_app` and as `events` to the
 T16 `PostgresRunStore` used by the run executor in the same process. The

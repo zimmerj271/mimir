@@ -157,6 +157,10 @@
       "schema": "sse"
     },
     {
+      "path": "standalone-accepted.json",
+      "schema": "#/components/schemas/AcceptedStandaloneRun"
+    },
+    {
       "path": "standalone-submit.json",
       "schema": "#/components/schemas/StandaloneSubmit"
     },

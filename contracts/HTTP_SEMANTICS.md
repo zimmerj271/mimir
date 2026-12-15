@@ -12,6 +12,36 @@ This supplement is contract-owned and must be checked with `openapi.yaml`, `erro
 - Standalone runs retain final result seven days, create no conversation revision and trigger no memory ingestion. Completed conversational runs atomically commit their canonical assistant revision, terminal run and eligible ingestion job.
 - Provider errors and memory-degraded diagnostics must never leak prompt, secret or memory contents. Security/isolation ambiguity must fail closed; mere memory unavailability may permit explicitly labeled degraded inference.
 
+## T22 — Standalone submission
+
+`POST /api/v1/runs/standalone` accepts `prompt`, optional `model_config_id`
+and one `Idempotency-Key` header under the existing session and transport
+policy. The request allows no project or conversation field. The prompt uses
+the canonical Unicode scalar and UTF-8 byte rules below. An omitted
+`model_config_id` resolves the deployment default on a new submission. Explicit
+null is invalid. New submissions with an invalid, disabled or unknown model ID
+return `422 invalid_request`.
+
+New acceptance atomically commits a pending standalone run and the owner-scoped
+`standalone_submit` ledger identity. HTTP 201 returns `run_id`, `kind: standalone`
+and `status: pending`. A matching retained replay returns the same receipt,
+even if the run has since changed state or its result has expired. GET and SSE
+provide current run state, and cancellation uses the shared run route. No
+conversation, canonical message or memory ingestion is created by standalone
+inference.
+
+Resolve retained evidence before model selection and admission. A fingerprint
+mismatch returns `409 idempotency_key_conflict` while the evidence remains,
+including after expiry. A matching fingerprint at or after its retention cutoff
+returns `410 operation_expired` while the evidence remains. Neither case creates
+a replacement or renews retention. Result expiry and operation retention are
+separate. The submit operation does not look up a caller-supplied resource ID.
+
+For a new submission, the deployment sets a positive per-owner cap on the
+number of pending and running standalone runs across all model configurations.
+The default cap is one. If the owner is at capacity, return `429 rate_limited`
+without creating a run or ledger entry. Terminal runs do not occupy capacity.
+
 ## T18 — Run event attachment errors
 
 `GET /api/v1/runs/{run_id}/events` authenticates and validates the credential

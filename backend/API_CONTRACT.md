@@ -63,7 +63,7 @@ All paths below are relative to `/api/v1`; endpoint shapes are **normative propo
 
 | Method | Path | Semantics |
 |---|---|---|
-| POST | `/runs/standalone` | `Idempotency-Key`; optional project ID, prompt/model; commits durable standalone run and returns `run_id`, no conversation or memory ingestion. |
+| POST | `/runs/standalone` | `Idempotency-Key`; prompt and optional model; commits a durable standalone run and returns its acceptance receipt with `run_id`, `kind` and `status`. |
 | GET | `/operations/{operation_type}/{idempotency_key}` | Owner-scoped accepted-operation lookup. Returns accepted status, run ID and created conversation ID where applicable; unknown/expired is explicit. Do not return the request prompt. |
 | PATCH | `/conversations/{id}` | Include nullable `project_id` and `expected_conversation_version`; owner/project checks, increments version, no history rewrite. |
 | POST | `/conversations` | Idempotent creation returns conversation ID and version, including project association; `project_id` optional. |
@@ -74,7 +74,7 @@ All paths below are relative to `/api/v1`; endpoint shapes are **normative propo
 
 **Submission and replay:** a new operation requires an authenticated owner, unique key and stable request fingerprint. A repeated key with matching fingerprint returns the original accepted outcome before any new expected-version rejection; mismatched fingerprint is 409. When the first response is lost, a still-running client may repeat the identical request; after a process crash, a metadata-only journal resolves accepted work through `/operations/...` and must never fabricate a new prompt or resubmit an unavailable body.
 
-**Standalone execution and memory:** project-only one-shot CLI requests create a persisted conversation within that project, so `/runs/standalone` is intended for requests with no selected project or conversation. Standalone `MemoryService.search()` is user-scoped and project-hinted only if a caller supplies project context. No `MemoryService.ingest()` or committed message revisions result from standalone runs. Temporary standalone input/output/checkpoints are protected operational artifacts with retention/erasure policy, not archived conversations.
+**Standalone execution and memory:** project-only one-shot CLI requests create a persisted conversation within that project. `/runs/standalone` uses user-scoped `MemoryService.search()`. Project hints are internal to the standalone domain. Standalone runs create no committed message revisions or managed-memory ingestion. Retention and erasure policies govern temporary standalone input, output and checkpoints.
 
 **Session model:** use revocable bearer session secret stored by CLI via platform keyring (or explicit protected fallback). Server stores its hash. No separate refresh token, public OAuth flow, or CLI `LLM_API_TOKEN` required. Silent server-side expiration extension must be race safe; invalid/expired sessions require re-login. Cookies remain HttpOnly/SameSite and CSRF-protected for web clients.
 
