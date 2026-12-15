@@ -32,6 +32,10 @@ _ASSISTANT_REVISION = (
 _FINAL_TEXT = (
     "CASE WHEN r.kind='standalone' THEN r.final_text ELSE rev.content_text END"
 )
+_CHECKPOINT_TEXT = (
+    "CASE WHEN r.kind='standalone' AND r.status IN ('failed','cancelled','interrupted') "
+    "AND r.completed_at + interval '168 hours' <= :now THEN '' ELSE r.checkpoint_text END"
+)
 
 
 class RunSnapshot(ArchiveModel):
@@ -141,7 +145,7 @@ class PostgresRunSnapshots:
 
     async def _resource(self, sql: ArchiveSQL, run_id: UUID) -> RunResource:
         row = await sql.one(
-            "SELECT r.run_id,r.kind,r.status,r.checkpoint_text,r.checkpoint_sequence,"
+            f"SELECT r.run_id,r.kind,r.status,{_CHECKPOINT_TEXT} AS checkpoint_text,r.checkpoint_sequence,"
             f"{_FINAL_TEXT} AS final_text,r.error_code,r.created_at,r.completed_at,"
             "r.cancellation_requested FROM runtime.model_runs r "
             f"{_ASSISTANT_REVISION}WHERE {_VISIBLE_RUN}",
@@ -156,7 +160,7 @@ class PostgresRunSnapshots:
             # revision. Both it and the checkpoint high-water share this snapshot.
             row = await sql.one(
                 "SELECT r.status,r.checkpoint_sequence AS sequence,"
-                f"CASE WHEN r.status='completed' THEN {_FINAL_TEXT} ELSE r.checkpoint_text END AS text "
+                f"CASE WHEN r.status='completed' THEN {_FINAL_TEXT} ELSE {_CHECKPOINT_TEXT} END AS text "
                 "FROM runtime.model_runs r "
                 f"{_ASSISTANT_REVISION}WHERE {_VISIBLE_RUN}",
                 {"run": run_id, "now": self._clock.now()},

@@ -444,3 +444,19 @@ live M4 evidence for T28. T36 deletion and T38 health cases remain deferred at
 T28 and require live closure verification at T40. The corresponding final
 `CONTRACT-01` status stays open until independent consumer compatibility and
 the complete relevant backend producer evidence are available.
+
+
+## T21 standalone run evidence
+
+The owner authorized these additive test mappings for the T21 domain scope.
+
+| Requirement ID | Normative source | Implementation owner task | Automated test path | Kind | Status | Last verified commit | Evidence |
+|---|---|---|---|---|---|---|---|
+| `RUN-STAND-01` | backend/ACCEPTANCE_TESTS.md | T21 domain subset | tests/integration/test_database.py (`test_t21_durable_hint_shared_executor_no_archive_or_ingestion`, `test_t21_unavailable_project_uses_no_hint_and_memory_degrades`, `test_t21_memory_isolation_fails_before_provider`, `test_t21_atomic_owner_quota_concurrent_replay_and_rollback`) | Real PostgreSQL and fake providers | Candidate | Submitted SHA in T21 PR | Durable input and project hint, owner-scoped search and provenance, shared executor, durable result, zero new archive or ingestion rows, owned run visibility, and concurrent admission. |
+| `RUN-STAND-02` | backend/ACCEPTANCE_TESTS.md | T21 artifact cleanup subset | tests/integration/test_database.py (`test_t21_cleanup_keeps_live_or_unresolved_and_scopes_erasure`, `test_t21_cleanup_completed_prompt_then_expired_result`, `test_t21_unsuccessful_checkpoint_expiry_keeps_terminal_identity`) | Real PostgreSQL | Candidate | Submitted SHA in T21 PR | Owner-scoped erasure after recovery, preservation of live runs and operation evidence, completed result expiry, unsuccessful checkpoint expiry with terminal identity retained. |
+| `API-TEXT-01` | docs/acceptance/REQUIREMENTS.md | T21 standalone input subset | tests/integration/test_database.py (`test_t21_invalid_input_project_scope_and_retained_expiry`) | Real PostgreSQL | Candidate | Submitted SHA in T21 PR | Exact UTF-8 boundary and scalar validation before durable standalone acceptance. |
+| `DB-01` | backend/ACCEPTANCE_TESTS.md | T21 V010 subset | tests/integration/test_database.py (`test_t21_fresh_restart_migration_and_cleanup_privileges`, `test_t21_v009_upgrade_rollback_validate_and_drift`) | Real PostgreSQL and Flyway | Candidate | Submitted SHA in T21 PR | Fresh/repeat/restart, upgrade with retained data, failed migration rollback and recovery, drift detection, forced RLS and least privilege. |
+
+T22 retains public standalone submission. T23 retains operation-ledger cleanup,
+T35 retains full account purge, and T39 retains scheduling and operational
+verification. T34 retains real Mem0 integration.

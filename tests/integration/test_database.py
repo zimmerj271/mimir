@@ -29,6 +29,7 @@ import pytest_asyncio
 from sqlalchemy import URL, text
 from sqlalchemy.ext.asyncio import create_async_engine
 
+from mimir_backend.archive_operations import IdempotencyConflict, OperationExpired
 from mimir_backend.auth import (
     AccountAlreadyExists,
     AuthenticationRejected,
@@ -47,6 +48,7 @@ from mimir_backend.auth_postgres import (
     PostgresAuthRepository,
     PostgresProvisioningRepository,
 )
+from mimir_backend.canonical_text import CanonicalTextTooLarge, InvalidCanonicalText
 from mimir_backend.conversation_postgres import ArchiveDatabase, ArchiveSQL
 from mimir_backend.conversations import (
     ArchiveNotFound,
@@ -77,6 +79,10 @@ from mimir_backend.inference import (
     TextDelta,
     Usage,
 )
+from mimir_backend.message_submit import (
+    ConfiguredSubmissionModels,
+    InvalidSubmissionModel,
+)
 from mimir_backend.provision import MaintenanceCommand
 from mimir_backend.run_executor import (
     RunExecutor,
@@ -88,9 +94,21 @@ from mimir_backend.run_executor import (
 )
 from mimir_backend.run_postgres import PostgresRunStore
 from mimir_backend.run_snapshots import PostgresRunSnapshots
+from mimir_backend.standalone_postgres import (
+    PostgresStandaloneCleanup,
+    PostgresStandaloneRuns,
+)
+from mimir_backend.standalone_runs import (
+    InvalidStandaloneKey,
+    MemoryIsolationError,
+    MemoryUnavailable,
+    StandaloneQuotaExceeded,
+    StandaloneSubmission,
+)
 from mimir_backend.working_context import (
     ContextPolicy,
     CountMode,
+    MemoryResult,
     TokenCount,
     WorkingContextAssembler,
 )
@@ -5932,10 +5950,16 @@ def test_t11_schema_fresh_validate_restart_and_privileges(t11_database):
 
 @pytest_asyncio.fixture
 async def t11_http(t11_database):
+    async with _archive_http_harness(t11_database) as harness:
+        yield harness
+
+
+@contextlib.asynccontextmanager
+async def _archive_http_harness(stack):
     from types import SimpleNamespace
 
-    services = SessionServices(t11_database)
-    cases = ConversationCases(t11_database)
+    services = SessionServices(stack)
+    cases = ConversationCases(stack)
     app = None
     try:
         await services.seed()
@@ -5960,7 +5984,7 @@ async def t11_http(t11_database):
             auth_url=url,
             api_url=url.set(
                 username="mimir_api",
-                password=t11_database.passwords["mimir_api"].read_text().strip(),
+                password=stack.passwords["mimir_api"].read_text().strip(),
             ),
             cli_authority="127.0.0.1:8000",
             default_model_config_id="synthetic-t12-model",
@@ -5989,6 +6013,7 @@ async def t11_http(t11_database):
             yield SimpleNamespace(
                 client=client,
                 foreign=foreign,
+                foreign_session=other_token.session,
                 web=web,
                 cases=cases,
                 services=services,
@@ -8738,3 +8763,635 @@ async def test_t19_cancellation_commit_failure_is_redacted_and_rolls_back(t18):
         await t18.http.client.post(f"{path}/cancel"), target, "pending", http_status=202
     )
     assert requested["cancellation_requested"]
+
+
+# T21 uses only the existing GET/SSE/cancel HTTP producers; admission is internal.
+V010 = "V010__standalone_runtime.sql"
+
+
+@pytest.fixture(scope="module")
+def t21_database(tmp_path_factory):
+    stack = DatabaseStack(tmp_path_factory.mktemp("t21-runtime"), through_version=10)
+    try:
+        stack.start()
+        stack.migrate()
+        yield stack
+    finally:
+        stack.cleanup()
+
+
+def test_t21_fresh_restart_migration_and_cleanup_privileges(t21_database):
+    stack = t21_database
+    history = "SELECT version,checksum,success FROM public.flyway_schema_history ORDER BY installed_rank"
+    before = stack.sql(history).stdout
+    assert [line.split("|")[0] for line in before.splitlines()] == [
+        f"{n:03}" for n in range(1, 11)
+    ]
+    stack.migrate()
+    stack.flyway("validate")
+    stack.compose("restart", "postgres")
+    stack.compose("up", "-d", "--wait", "postgres")
+    stack.flyway("validate")
+    assert stack.sql(history).stdout == before
+    for role in RUNTIME:
+        who = f"mimir_{role}"
+        assert stack.sql(f"""
+            SELECT has_function_privilege('{who}','runtime.purge_standalone_artifacts(uuid,uuid)','EXECUTE'),
+                has_column_privilege('{who}','runtime.model_runs','input_text','UPDATE'),
+                has_column_privilege('{who}','runtime.model_runs','artifacts_purged_at','UPDATE'),
+                has_table_privilege('{who}','runtime.model_runs','DELETE')
+        """).stdout.strip() == ("t|f|f|f" if role == "maintenance" else "f|f|f|f")
+    assert (
+        stack.sql("""
+        SELECT relrowsecurity,relforcerowsecurity FROM pg_class
+        WHERE oid='runtime.model_runs'::regclass
+    """).stdout.strip()
+        == "t|t"
+    )
+    assert (
+        stack.sql("""
+        SELECT pg_get_userbyid(proowner),prosecdef,proconfig
+        FROM pg_proc WHERE oid='runtime.purge_standalone_artifacts(uuid,uuid)'::regprocedure
+    """).stdout.strip()
+        == 'mimir_owner|t|{"search_path=pg_catalog, pg_temp",row_security=on}'
+    )
+
+
+def test_t21_v009_upgrade_rollback_validate_and_drift(tmp_path):
+    stack = DatabaseStack(tmp_path, through_version=9)
+    try:
+        stack.start()
+        stack.migrate()
+        rows = RuntimeRows(stack)
+        rows.seed()
+        rows.actor(rows.run_sql() + ";" + rows.operation_sql())
+        legacy = str(uuid.uuid7())
+        rows.actor(rows.run_sql(legacy, "standalone", ",input_text", ",'synthetic'"))
+        state = "SELECT run_id,kind,status,input_text FROM runtime.model_runs ORDER BY run_id"
+        before = stack.sql(state).stdout
+        history = "SELECT version,checksum FROM public.flyway_schema_history WHERE version<>'010' ORDER BY installed_rank"
+        history_before = stack.sql(history).stdout
+        migration = stack.migrations / V010
+        original = (ROOT / "backend/migrations" / V010).read_bytes()
+        migration.write_bytes(
+            original + b"\nSELECT t21_deliberate_missing_function();\n"
+        )
+        assert stack.flyway("migrate", check=False).returncode != 0
+        assert (
+            stack.sql("""
+            SELECT to_regprocedure('runtime.purge_standalone_artifacts(uuid,uuid)') IS NULL,
+                count(*) FILTER (WHERE column_name='memory_project_hint')
+            FROM information_schema.columns WHERE table_schema='runtime' AND table_name='model_runs'
+        """).stdout.strip()
+            == "t|0"
+        )
+        assert stack.sql(state).stdout == before
+        migration.write_bytes(original)
+        stack.migrate()
+        stack.flyway("validate")
+        assert stack.sql(state).stdout == before
+        assert stack.sql(history).stdout == history_before
+        assert (
+            stack.sql(
+                "SELECT count(memory_project_hint) FROM runtime.model_runs"
+            ).stdout.strip()
+            == "0"
+        )
+        migration.write_bytes(original + b"\n-- changed checksum\n")
+        assert stack.flyway("validate", check=False).returncode != 0
+        migration.write_bytes(original)
+        stack.flyway("validate")
+    finally:
+        stack.cleanup()
+
+
+class T21Memory:
+    def __init__(self, *hits, failure=None):
+        self.hits = hits
+        self.failure = failure
+        self.calls = []
+
+    async def search(self, *, owner_id, prompt, project_hint):
+        self.calls.append((owner_id, prompt, project_hint))
+        if self.failure is not None:
+            raise self.failure
+        return self.hits
+
+
+class T21Harness(T16Harness):
+    def __init__(self, http):
+        super().__init__(http, events=http.app.state.run_events)
+        self.runs = self.admissions(1)
+        self.cleanup = PostgresStandaloneCleanup(
+            http.services.maintenance_database.engine.url
+        )
+        self.assembler = WorkingContextAssembler(
+            "Trusted synthetic guidance", ContextPolicy(1, 8, 4096, 0, 0), T16Counter()
+        )
+
+    def admissions(self, cap, clock=None):
+        return PostgresStandaloneRuns(
+            self.rows.archive,
+            ConfiguredSubmissionModels(
+                "synthetic-t12-model",
+                frozenset({"synthetic-t12-model", "synthetic-override"}),
+            ),
+            clock or SystemClock(),
+            UUID7IDs(),
+            max_outstanding=cap,
+        )
+
+    def with_memory(self, memory):
+        return PostgresRunStore(
+            self.url,
+            UUID7IDs(),
+            "synthetic-memory",
+            events=self.events,
+            standalone_memory=memory,
+        )
+
+    async def admit(
+        self, key="synthetic-t21-key", prompt="synthetic prompt", hint=None
+    ):
+        run_id = await self.runs.submit(
+            self.rows.session,
+            key,
+            StandaloneSubmission(prompt, memory_project_hint=hint),
+        )
+        return RunTarget(self.rows.session.user_id, run_id)
+
+    def finalized(self, status, *, age="8 days", unresolved=False):
+        rows = self.rows
+        identity = str(uuid.uuid7())
+        rows.actor(
+            rows.run_sql(
+                identity,
+                "standalone",
+                ",input_text,created_at",
+                f",'synthetic prompt',clock_timestamp()-interval '{age}'",
+            )
+        )
+        rows.actor(
+            rows.operation_sql(
+                f"synthetic-t21-{identity}", identity, "standalone_submit"
+            )
+        )
+        rows.actor(rows.running_sql(identity), role="worker")
+        # Retain the real guard and grants. Move between legal states at a
+        # synthetic terminal timestamp instead of weakening retention controls.
+        success = (
+            ",final_text='synthetic output',result_expires_at=created_at+interval '168 hours'"
+            if status == "completed"
+            else ""
+        )
+        rows.actor(
+            f"""
+            UPDATE runtime.model_runs SET
+                status='{status}',execution_token=NULL,lease_expires_at=NULL,
+                completed_at=created_at,checkpoint_text='synthetic partial',checkpoint_sequence=1{success}
+            WHERE run_id='{identity}'
+        """,
+            role="worker",
+        )
+        if not unresolved:
+            rows.actor(
+                f"""
+                UPDATE runtime.operation_ledger SET status='{status}',resolved_at=accepted_at
+                WHERE run_id='{identity}'
+            """,
+                role="worker",
+            )
+        return RunTarget(self.rows.session.user_id, uuid.UUID(identity))
+
+
+@pytest_asyncio.fixture
+async def t21(t21_database):
+    async with _archive_http_harness(t21_database) as http:
+        harness = T21Harness(http)
+        try:
+            yield harness
+        finally:
+            await harness.cleanup.close()
+            await harness.store.close()
+
+
+@pytest.mark.asyncio
+async def test_t21_durable_hint_shared_executor_no_archive_or_ingestion(t21):
+    rows = t21.rows
+    before = t21.state()
+    prompt = "Synthetic e\u0301 中文 🌿\t\r\n"
+    project = uuid.UUID(rows.project)
+    target = await t21.admit(prompt=prompt, hint=project)
+    run = t21.record(target)
+    assert run["input_text"] == prompt
+    assert run["memory_project_hint"] == rows.project
+    assert (
+        run["conversation_id"]
+        is run["input_message_id"]
+        is run["assistant_message_id"]
+        is None
+    )
+    assert target.run_id.version == 7
+    assert run["status"] == "pending"
+
+    # Dispatch the persisted identity using a fresh worker store.
+    hit = MemoryResult(
+        "synthetic-memory-hit",
+        "synthetic-memory-revision",
+        "Synthetic recalled text",
+        0.9,
+        (uuid.UUID(rows.revision),),
+        "synthetic-memory",
+        project,
+    )
+    memory = T21Memory(hit)
+    store = t21.with_memory(memory)
+    provider = T16Provider(TextDelta(text="Synthetic result"), Completed())
+    try:
+        assert await t21.executor(provider, store=store).execute(target) == "completed"
+        assert await t21.executor(provider, store=store).execute(target) == "completed"
+    finally:
+        await store.close()
+
+    assert memory.calls == [(target.owner_id, prompt, project)]
+    assert len(provider.requests) == 1
+    blocks = json.loads(provider.requests[0].request.prompt.split("\n", 1)[1])
+    assert [block["kind"] for block in blocks] == ["memory", "user_input"]
+    assert [block["text"] for block in blocks] == [hit.text, prompt]
+    assert t21.state() == before
+    diagnostic_sql = f"SELECT selected_memory_ids,memory_degraded FROM runtime.context_assembly_records WHERE run_id='{target.run_id}'"
+    assert rows.actor(diagnostic_sql).stdout.strip() == "{synthetic-memory-hit}|f"
+    run = t21.record(target)
+    assert run["final_text"] == run["checkpoint_text"] == "Synthetic result"
+    assert (
+        datetime.fromisoformat(run["result_expires_at"])
+        - datetime.fromisoformat(run["completed_at"])
+    ) == timedelta(hours=168)
+    path = f"runs/{target.run_id}"
+    owner = await t21.http.client.get(path)
+    assert owner.status_code == 200
+    assert owner.json()["final_text"] == "Synthetic result"
+    assert (await t21.http.foreign.get(path)).status_code == 404
+    assert (await t21.http.foreign.post(path + "/cancel")).status_code == 404
+    assert (await t21.http.foreign.get(path + "/events")).status_code == 404
+    assert (
+        t18_frames(await t21.http.client.get(path + "/events"), target)[0]["text"]
+        == "Synthetic result"
+    )
+    assert await t21.cleanup.purge(target.owner_id, target.run_id)
+    cleaned = t21.record(target)
+    assert cleaned["input_text"] is cleaned["memory_project_hint"] is None
+    assert cleaned["final_text"] == "Synthetic result"
+
+
+@pytest.mark.asyncio
+async def test_t21_atomic_owner_quota_concurrent_replay_and_rollback(t21, monkeypatch):
+    rows = t21.rows
+    owner = rows.session
+    other = t21.http.foreign_session
+    another_service = t21.admissions(1)
+    base = StandaloneSubmission("synthetic first")
+    override = StandaloneSubmission("synthetic second", "synthetic-override")
+    results = await asyncio.gather(
+        t21.runs.submit(owner, "t21-contend-01", base),
+        another_service.submit(owner, "t21-contend-02", override),
+        t21.runs.submit(other, "t21-contend-01", base),
+        return_exceptions=True,
+    )
+    assert sum(isinstance(item, StandaloneQuotaExceeded) for item in results[:2]) == 1
+    winner = 0 if isinstance(results[0], uuid.UUID) else 1
+    key = ("t21-contend-01", "t21-contend-02")[winner]
+    command = (base, override)[winner]
+    identity = results[winner]
+    assert isinstance(identity, uuid.UUID)
+    assert isinstance(results[2], uuid.UUID) and results[2] != identity
+    assert await asyncio.gather(
+        t21.runs.submit(owner, key, command),
+        another_service.submit(owner, key, command),
+    ) == [identity, identity]
+    with pytest.raises(IdempotencyConflict):
+        await t21.runs.submit(
+            owner, key, StandaloneSubmission("changed synthetic prompt")
+        )
+    target = RunTarget(owner.user_id, identity)
+    lease = await t21.store.claim(target)
+    assert not isinstance(lease, str)
+    with pytest.raises(StandaloneQuotaExceeded):
+        await t21.runs.submit(owner, "t21-running-cap", base)
+    await t21.store.finish(lease, Cancelled())
+
+    original = ArchiveSQL.rows
+
+    async def fail_ledger(sql, statement, params):
+        if "INSERT INTO runtime.operation_ledger" in statement:
+            raise ArchiveStorageError("Synthetic pre-commit acceptance fault")
+        return await original(sql, statement, params)
+
+    with monkeypatch.context() as faults:
+        faults.setattr(ArchiveSQL, "rows", fail_ledger)
+        with pytest.raises(ArchiveStorageError):
+            await t21.runs.submit(owner, "t21-retry-fault", base)
+    assert rows.actor("SELECT count(*) FROM runtime.model_runs").stdout.strip() == "1"
+    assert (
+        rows.actor("SELECT count(*) FROM runtime.operation_ledger").stdout.strip()
+        == "1"
+    )
+    assert await t21.runs.submit(owner, "t21-retry-fault", base) != identity
+
+
+@pytest.mark.asyncio
+async def test_t21_invalid_input_project_scope_and_retained_expiry(t21):
+    rows = t21.rows
+    owner, foreign = rows.session, t21.http.foreign_session
+    async with rows.archive.transaction(foreign, write=True) as unit:
+        foreign_project = await unit.projects.create(
+            uuid.uuid7(), ProjectCreate(name="Synthetic foreign project")
+        )
+    new_target = str(uuid.uuid7())
+    direct_foreign_hint = rows.run_sql(
+        new_target,
+        "standalone",
+        ",input_text,memory_project_hint",
+        f",'synthetic','{foreign_project.project_id}'",
+    )
+    assert rows.actor(direct_foreign_hint, check=False).returncode != 0
+
+    for value in ("", "\x00", "\ud800"):
+        with pytest.raises(InvalidCanonicalText):
+            StandaloneSubmission(value)
+    with pytest.raises(CanonicalTextTooLarge):
+        StandaloneSubmission("é" * 524289)
+    with pytest.raises(InvalidStandaloneKey):
+        await t21.runs.submit(owner, "too-lo", StandaloneSubmission("synthetic"))
+    with pytest.raises(InvalidSubmissionModel):
+        await t21.runs.submit(
+            owner,
+            "t21-invalid-model",
+            StandaloneSubmission("synthetic", "unconfigured"),
+        )
+    with pytest.raises(ArchiveNotFound):
+        await t21.admit(hint=foreign_project.project_id)
+    rows.actor(
+        f"UPDATE archive.projects SET status='archived' WHERE project_id='{rows.project}'"
+    )
+    with pytest.raises(ArchiveNotFound):
+        await t21.admit(hint=uuid.UUID(rows.project))
+    assert rows.actor("SELECT count(*) FROM runtime.model_runs").stdout.strip() == "0"
+    assert (
+        rows.actor("SELECT count(*) FROM runtime.operation_ledger").stdout.strip()
+        == "0"
+    )
+
+    prompt = "é" * 524288
+    command = StandaloneSubmission(prompt)
+    key = "t21-encoded-boundary"
+    run_id, replay_id = await asyncio.gather(
+        t21.runs.submit(owner, key, command),
+        t21.admissions(1).submit(owner, key, command),
+    )
+    assert run_id == replay_id
+    assert (
+        rows.actor(f"""
+        SELECT octet_length(input_text),sha256(convert_to(input_text,'UTF8'))=
+            decode('{hashlib.sha256(prompt.encode()).hexdigest()}','hex')
+        FROM runtime.model_runs WHERE run_id='{run_id}'
+    """).stdout.strip()
+        == "1048576|t"
+    )
+    accepted = json.loads(
+        rows.actor(f"""
+        SELECT row_to_json(l) FROM runtime.operation_ledger l WHERE run_id='{run_id}'
+    """).stdout
+    )
+    expiry = datetime.fromisoformat(accepted["retained_until"])
+    expired = t21.admissions(1, FixedArchiveClock(expiry))
+    with pytest.raises(OperationExpired):
+        await expired.submit(owner, key, command)
+    with pytest.raises(IdempotencyConflict):
+        await expired.submit(owner, key, StandaloneSubmission("different"))
+    assert (
+        json.loads(
+            rows.actor(f"""
+        SELECT row_to_json(l) FROM runtime.operation_ledger l WHERE run_id='{run_id}'
+    """).stdout
+        )
+        == accepted
+    )
+
+
+@pytest.mark.asyncio
+async def test_t21_unavailable_project_uses_no_hint_and_memory_degrades(t21):
+    rows = t21.rows
+    target = await t21.admit(hint=uuid.UUID(rows.project))
+    rows.actor(
+        f"UPDATE archive.projects SET status='archived' WHERE project_id='{rows.project}'"
+    )
+    memory = T21Memory(failure=MemoryUnavailable())
+    store = t21.with_memory(memory)
+    provider = T16Provider(TextDelta(text="Synthetic result"), Completed())
+    try:
+        assert await t21.executor(provider, store=store).execute(target) == "completed"
+    finally:
+        await store.close()
+
+    assert memory.calls == [(target.owner_id, "synthetic prompt", None)]
+    assert len(provider.requests) == 1
+    blocks = json.loads(provider.requests[0].request.prompt.split("\n", 1)[1])
+    assert [block["kind"] for block in blocks] == ["user_input"]
+    assert (
+        rows.actor(f"""
+        SELECT selected_memory_ids,memory_degraded FROM runtime.context_assembly_records
+        WHERE run_id='{target.run_id}'
+    """).stdout.strip()
+        == "{}|t"
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "invalid", ["reported_isolation", "foreign_revision", "fenced_revision"]
+)
+async def test_t21_memory_isolation_fails_before_provider(t21, invalid):
+    rows = t21.rows
+    target = await t21.admit()
+    if invalid == "reported_isolation":
+        memory = T21Memory(failure=MemoryIsolationError())
+    else:
+        if invalid == "foreign_revision":
+            foreign_rows = RuntimeRows(rows.database)
+            foreign_rows.user = str(t21.http.foreign_session.user_id)
+            foreign_rows.actor(f"""
+                INSERT INTO archive.conversations(conversation_id,user_id,title)
+                VALUES ('{foreign_rows.conversation}','{foreign_rows.user}','Synthetic foreign conversation');
+                {foreign_rows.message_sql(1, foreign_rows.message, foreign_rows.revision)}
+            """)
+            source = foreign_rows.revision
+        else:
+            rows.fence(rows.conversation)
+            source = rows.revision
+        memory = T21Memory(
+            MemoryResult(
+                "unsafe-hit",
+                "unsafe-hit-revision",
+                "Synthetic memory that must stay private",
+                0.9,
+                (uuid.UUID(source),),
+                "synthetic-memory",
+                None,
+            )
+        )
+    store = t21.with_memory(memory)
+    provider = T16Provider(Completed())
+    try:
+        assert await t21.executor(provider, store=store).execute(target) == "failed"
+    finally:
+        await store.close()
+    assert memory.calls == [(target.owner_id, "synthetic prompt", None)]
+    assert provider.requests == []
+    row = t21.record(target)
+    assert row["error_code"] == "dependency_unavailable"
+    assert row["checkpoint_sequence"] == 0 and row["checkpoint_text"] == ""
+    assert (
+        rows.actor(
+            "SELECT count(*) FROM runtime.context_assembly_records"
+        ).stdout.strip()
+        == "0"
+    )
+
+
+@pytest.mark.asyncio
+async def test_t21_cleanup_keeps_live_or_unresolved_and_scopes_erasure(t21):
+    rows = t21.rows
+    target = await t21.admit()
+    other = t21.http.foreign_session.user_id
+    cleanup = t21.cleanup
+    assert not await cleanup.purge(target.owner_id, target.run_id)
+    lease = await t21.store.claim(target)
+    assert not isinstance(lease, str)
+    assert not await cleanup.purge(target.owner_id, target.run_id)
+    assert t21.record(target)["input_text"] == "synthetic prompt"
+    await t21.store.finish(lease, Cancelled())
+
+    unresolved = t21.finalized("interrupted", unresolved=True)
+    assert not await cleanup.purge(unresolved.owner_id, unresolved.run_id)
+    unpurged = t21.record(unresolved)
+    assert unpurged["input_text"] and unpurged["checkpoint_text"]
+
+    statement = f"SELECT runtime.purge_standalone_artifacts('{target.owner_id}','{target.run_id}')"
+    assert rows.database.sql(statement, "mimir_maintenance").stdout.strip() == "f"
+    assert (
+        rows.database.sql(
+            f"BEGIN; SET LOCAL app.current_user_id='{other}'; {statement}; COMMIT;",
+            "mimir_maintenance",
+        ).stdout.strip()
+        == "f"
+    )
+    assert (
+        rows.database.sql(
+            f"SET row_security=off; {statement}", "mimir_maintenance"
+        ).stdout.strip()
+        == "f"
+    )
+    assert not await cleanup.purge(other, target.run_id)
+    assert (
+        rows.database.sql(
+            "SELECT run_id FROM runtime.model_runs", "mimir_maintenance", check=False
+        ).returncode
+        != 0
+    )
+    assert rows.actor(statement, check=False).returncode != 0
+    assert rows.actor(statement, role="worker", check=False).returncode != 0
+
+    assert await cleanup.purge(target.owner_id, target.run_id)
+    assert t21.record(target)["input_text"] is None
+    assert not await cleanup.purge(target.owner_id, target.run_id)
+
+
+@pytest.mark.asyncio
+async def test_t21_cleanup_completed_prompt_then_expired_result(t21):
+    near = t21.finalized("completed", age="1 hour")
+    assert await t21.cleanup.purge(near.owner_id, near.run_id)
+    row = t21.record(near)
+    assert row["input_text"] is None
+    assert row["final_text"] == "synthetic output"
+    assert (
+        row["checkpoint_text"] == "synthetic partial"
+        and row["checkpoint_sequence"] == 1
+    )
+    assert row["artifacts_purged_at"] is None
+    assert not await t21.cleanup.purge(near.owner_id, near.run_id)
+    expiry = datetime.fromisoformat(row["result_expires_at"])
+    snapshots = PostgresRunSnapshots(t21.rows.archive, FixedArchiveClock(expiry))
+    with pytest.raises(ArchiveNotFound):
+        await snapshots.get_run(t21.rows.session, near.run_id)
+
+    expired = t21.finalized("completed")
+    evidence_sql = f"""
+        SELECT row_to_json(l) FROM runtime.operation_ledger l WHERE run_id='{expired.run_id}'
+    """
+    ledger = t21.rows.actor(evidence_sql).stdout
+    assert (await t21.http.client.get(f"runs/{expired.run_id}")).status_code == 404
+    assert sorted(
+        await asyncio.gather(
+            t21.cleanup.purge(expired.owner_id, expired.run_id),
+            t21.cleanup.purge(expired.owner_id, expired.run_id),
+        )
+    ) == [False, True]
+    row = t21.record(expired)
+    assert row["status"] == "completed"
+    assert row["input_text"] is row["final_text"] is None
+    assert row["checkpoint_text"] == "" and row["checkpoint_sequence"] == 0
+    assert datetime.fromisoformat(row["artifacts_purged_at"]) >= datetime.fromisoformat(
+        row["result_expires_at"]
+    )
+    assert t21.rows.actor(evidence_sql).stdout == ledger
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["failed", "cancelled", "interrupted"])
+async def test_t21_unsuccessful_checkpoint_expiry_keeps_terminal_identity(t21, status):
+    near = t21.finalized(status, age="1 hour")
+    assert await t21.cleanup.purge(near.owner_id, near.run_id)
+    before = t21.record(near)
+    assert (
+        before["input_text"] is None
+        and before["checkpoint_text"] == "synthetic partial"
+    )
+    clock = FixedArchiveClock(
+        datetime.fromisoformat(before["completed_at"]) + timedelta(hours=168)
+    )
+    snapshots = PostgresRunSnapshots(t21.rows.archive, clock)
+    clock.value -= timedelta(microseconds=1)
+    visible = await snapshots.get_run(t21.rows.session, near.run_id)
+    assert visible.checkpoint_text == "synthetic partial"
+    clock.value += timedelta(microseconds=1)
+    concealed = await snapshots.get_run(t21.rows.session, near.run_id)
+    assert (concealed.run_id, concealed.status, concealed.checkpoint_text) == (
+        near.run_id,
+        status,
+        "",
+    )
+    assert concealed.checkpoint_sequence == 1
+    assert (await snapshots.read(t21.rows.session, near.run_id)).text == ""
+    assert not await t21.cleanup.purge(near.owner_id, near.run_id)
+    assert t21.record(near) == before
+
+    expired = t21.finalized(status)
+    assert (
+        t21.rows.actor(
+            f"UPDATE runtime.model_runs SET checkpoint_text='' WHERE run_id='{expired.run_id}'",
+            role="worker",
+            check=False,
+        ).returncode
+        != 0
+    )
+    assert await t21.cleanup.purge(expired.owner_id, expired.run_id)
+    after = t21.record(expired)
+    assert after["status"] == status and after["run_id"] == str(expired.run_id)
+    assert after["input_text"] is after["artifacts_purged_at"] is None
+    assert after["checkpoint_text"] == "" and after["checkpoint_sequence"] == 1
+    assert not await t21.cleanup.purge(expired.owner_id, expired.run_id)
+    path = f"runs/{expired.run_id}"
+    attached = t18_frames(await t21.http.client.get(path + "/events"), expired)
+    assert attached[0]["status"] == status and attached[0]["text"] == ""
+    assert (await t21.http.client.post(path + "/cancel")).status_code == 200
