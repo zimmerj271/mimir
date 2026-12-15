@@ -16,6 +16,8 @@ from mimir_backend.conversations import ArchiveStorageError, IDs
 from mimir_backend.message_submit import SubmissionModels
 from mimir_backend.standalone_runs import StandaloneAdmission, StandaloneSubmission
 
+_MAX_POSTGRES_OFFSET = (1 << 63) - 1
+
 
 class PostgresStandaloneRuns:
     def __init__(
@@ -94,11 +96,16 @@ class _Admissions:
         )
 
     async def at_capacity(self, limit: int) -> bool:
+        boundary = limit - 1
+        if boundary > _MAX_POSTGRES_OFFSET:
+            # OFFSET takes a signed bigint. A PostgreSQL table cannot hold
+            # enough outstanding runs to reach a limit beyond this range.
+            return False
         return bool(
             await self._sql.rows(
                 "SELECT 1 FROM runtime.model_runs WHERE user_id=:owner AND kind='standalone' "
                 "AND status IN ('pending','running') LIMIT 1 OFFSET :boundary",
-                {"boundary": limit - 1},
+                {"boundary": boundary},
             )
         )
 

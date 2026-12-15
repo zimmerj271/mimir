@@ -9614,6 +9614,20 @@ async def test_t22_applies_deployment_quota_override(t21):
 
 
 @pytest.mark.asyncio
+async def test_t22_quota_above_postgres_offset_range_accepts_new_run(t21):
+    key = "t22-config-large"
+    async with t22_app_client(t21.http, standalone_max_outstanding=2**63 + 1) as client:
+        accepted = await t22_post(client, key)
+        assert accepted.status_code == 201
+        replay = await t22_post(client, key)
+    assert replay.status_code == 201 and replay.json() == accepted.json()
+    assert (
+        t21.rows.actor("SELECT run_id FROM runtime.operation_ledger").stdout.strip()
+        == accepted.json()["run_id"]
+    )
+
+
+@pytest.mark.asyncio
 async def test_t22_retained_expiry_preserves_evidence_and_fingerprint_precedence(t21):
     from mimir_backend.standalone_postgres import _Admissions
 
@@ -9703,6 +9717,33 @@ async def test_t22_validation_and_browser_transport_preserve_acceptance_state(t2
     assert accepted.status_code == 201
     target = RunTarget(rows.session.user_id, uuid.UUID(accepted.json()["run_id"]))
     assert t21.record(target)["input_text"] == prompt
+
+
+@pytest.mark.asyncio
+async def test_t22_rejects_model_integer_beyond_json_parser_limit_without_accepting(
+    t21,
+):
+    h, rows = t21.http, t21.rows
+    before = t12_state(rows)
+    key = "t22-model-integer-limit"
+    number = "1" * 4301
+    raw = f'{{"prompt":"Synthetic","model_config_id":{number}}}'
+    with pytest.raises(ValueError):
+        json.loads(raw)
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=h.app, raise_app_exceptions=False),
+        base_url=h.client.base_url,
+        headers=h.client.headers,
+    ) as client:
+        rejected = await client.post(
+            "runs/standalone",
+            content=raw,
+            headers={"Content-Type": "application/json", "Idempotency-Key": key},
+        )
+    t22_error(rejected, 422, "invalid_request")
+    assert number not in rejected.text
+    assert t12_state(rows) == before
+    assert (await t22_post(h.client, key)).status_code == 201
 
 
 @pytest.mark.asyncio

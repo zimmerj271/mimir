@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Callable, Coroutine
 from contextlib import asynccontextmanager
 from datetime import datetime
-from json import JSONDecodeError, loads
+from json import loads
 from typing import Annotated
 from uuid import UUID, uuid7
 
@@ -126,7 +126,12 @@ class UTF8JSONRequest(Request):
 
     async def json(self) -> object:
         if not hasattr(self, "_utf8_json"):
-            self._utf8_json: object = loads((await self.body()).decode("utf-8"))
+            body = await self.body()
+            try:
+                self._utf8_json: object = loads(body.decode("utf-8"))
+            except ValueError:
+                # Python also raises ValueError for integers beyond its parser limit.
+                raise InvalidRequest from None
         return self._utf8_json
 
 
@@ -144,11 +149,7 @@ class JSONRequestRoute(APIRoute):
             if self.body_field is not None:
                 request = UTF8JSONRequest(request.scope, request.receive)
                 self.require_json(request)
-                await request.body()
-                try:
-                    await request.json()
-                except UnicodeDecodeError, JSONDecodeError:
-                    raise InvalidRequest from None
+                await request.json()
             return await handler(request)
 
         return checked
