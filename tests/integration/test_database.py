@@ -10847,23 +10847,34 @@ async def test_t25_http_move_unassign_and_reassign_preserve_history_and_provenan
     archive_before = rows.database.sql(archive_sql).stdout
 
     previous = {key: value for key, value in initial.items() if key != "active_run_id"}
-    for project_id in (destination, None, rows.project):
+    initial_update = datetime.fromisoformat(initial["updated_at"])
+    stored_update_sql = (
+        "SELECT updated_at FROM archive.conversations "
+        f"WHERE conversation_id='{rows.conversation}'"
+    )
+    for step, project_id in enumerate((destination, None, rows.project), start=1):
+        expected_update = initial_update + timedelta(seconds=step)
         command = {
             "expected_conversation_version": previous["conversation_version"],
             "project_id": project_id,
         }
         t11_validate("ConversationPatch", command)
-        response = await h.client.patch(path, json=command)
+        with patch.object(SystemClock, "now", return_value=expected_update):
+            response = await h.client.patch(path, json=command)
         assert response.status_code == 200
         changed = response.json()
         t11_validate("Conversation", changed)
-        assert changed == previous | {
+        committed = changed | {
+            "updated_at": datetime.fromisoformat(changed["updated_at"])
+        }
+        assert committed == previous | {
             "project_id": project_id,
             "conversation_version": previous["conversation_version"] + 1,
-            "updated_at": changed["updated_at"],
+            "updated_at": expected_update,
         }
-        assert datetime.fromisoformat(changed["updated_at"]) >= datetime.fromisoformat(
-            previous["updated_at"]
+        assert (
+            datetime.fromisoformat(rows.actor(stored_update_sql).stdout.strip())
+            == expected_update
         )
         detail = await h.client.get(path)
         assert detail.status_code == 200
@@ -10878,15 +10889,22 @@ async def test_t25_http_move_unassign_and_reassign_preserve_history_and_provenan
         assert rows.database.sql(provenance_sql).stdout.splitlines() == provenance
         previous = changed
 
-    for noop in ({}, {"project_id": rows.project}):
-        response = await h.client.patch(
-            path,
-            json={
-                "expected_conversation_version": previous["conversation_version"],
-                **noop,
-            },
-        )
-        assert response.status_code == 200 and response.json() == previous
+    with patch.object(
+        SystemClock, "now", return_value=expected_update + timedelta(seconds=1)
+    ):
+        for noop in ({}, {"project_id": rows.project}):
+            response = await h.client.patch(
+                path,
+                json={
+                    "expected_conversation_version": previous["conversation_version"],
+                    **noop,
+                },
+            )
+            assert response.status_code == 200 and response.json() == previous
+    assert (
+        datetime.fromisoformat(rows.actor(stored_update_sql).stdout.strip())
+        == expected_update
+    )
 
 
 @pytest.mark.asyncio
