@@ -10451,3 +10451,311 @@ async def test_t23_cleanup_skips_concurrent_http_replay(t23_http):
         assert rows.actor("SELECT count(*) FROM archive.projects").stdout.strip() == "2"
     finally:
         await cleanup.close()
+
+
+# T24 uses independent HTTP clients and the production auth and archive roles.
+@pytest.fixture(scope="module")
+def t24_database(tmp_path_factory):
+    stack = DatabaseStack(tmp_path_factory.mktemp("t24-sessions"), through_version=11)
+    try:
+        stack.start()
+        stack.migrate()
+        yield stack
+    finally:
+        stack.cleanup()
+
+
+@pytest_asyncio.fixture
+async def t24_http(t24_database):
+    async with _archive_http_harness(t24_database) as harness:
+        yield harness
+
+
+def t24_metadata(response, user_id):
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+    assert "set-cookie" not in response.headers
+    body = response.json()
+    t11_validate("Session", body)
+    assert body["user_id"] == str(user_id)
+    assert body["client_type"] == "cli"
+    return (
+        datetime.fromisoformat(body["expires_at"]),
+        datetime.fromisoformat(body["absolute_expires_at"]),
+    )
+
+
+async def t24_login(client, services, *, client_type="cli", headers=None):
+    return await client.post(
+        "auth/login",
+        json={
+            "username": services.username,
+            "password": services.password,
+            "client_type": client_type,
+        },
+        headers=headers,
+    )
+
+
+@pytest.mark.asyncio
+async def test_t24_http_concurrent_clients_renew_the_same_bearer(t24_http):
+    h = t24_http
+    services = h.services
+    token = services.seed_session(
+        created="-20 days", used="-2 days", idle="+10 days", absolute="+70 days"
+    )
+    digest = services.tokens.digest(token)
+    original = await services.repository.lookup_session(digest)
+    assert original is not None
+    count_sql = f"SELECT count(*) FROM auth.sessions WHERE user_id='{services.user}'"
+    count_before = services.stack.sql(count_sql).stdout
+    client_options = {
+        "base_url": h.client.base_url,
+        "headers": {"Authorization": f"Bearer {token}"},
+    }
+    blocker = create_async_engine(
+        services.auth_database.engine.url.set(
+            username="postgres",
+            password=services.stack.passwords["postgres_bootstrap"].read_text().strip(),
+        ),
+        hide_parameters=True,
+    )
+    try:
+        async with (
+            httpx.AsyncClient(
+                **client_options, transport=httpx.ASGITransport(app=h.app)
+            ) as first,
+            httpx.AsyncClient(
+                **client_options, transport=httpx.ASGITransport(app=h.app)
+            ) as second,
+            asyncio.TaskGroup() as requests,
+        ):
+            async with blocker.begin() as connection:
+                # Both renewals must reach the database before either can commit.
+                await connection.execute(
+                    text("SELECT FROM archive.users WHERE user_id=:user FOR UPDATE"),
+                    {"user": services.user},
+                )
+                first_read = requests.create_task(first.get("auth/session"))
+                second_read = requests.create_task(second.get("auth/session"))
+                await services.wait_for_auth_lock(minimum=2)
+
+            responses = await asyncio.wait_for(
+                asyncio.gather(first_read, second_read), timeout=10
+            )
+            deadlines = []
+            for response in responses:
+                idle, absolute = t24_metadata(response, services.user)
+                assert idle > original.expires_at
+                assert absolute == original.absolute_expires_at
+                deadlines.append(idle)
+            renewed = await services.repository.lookup_session(digest)
+            assert renewed is not None and renewed.revoked_at is None
+            assert renewed.last_used_at > original.last_used_at
+            assert renewed.expires_at == renewed.last_used_at + timedelta(days=30)
+            assert renewed.expires_at == max(deadlines)
+            assert renewed.absolute_expires_at == original.absolute_expires_at
+
+            # Both clients still use their original bearer for an ordinary request.
+            for client in (first, second):
+                profile = await client.get("users/me")
+                assert profile.status_code == 200
+                assert profile.json()["user_id"] == str(services.user)
+                assert "set-cookie" not in profile.headers
+
+        after_profile = await services.repository.lookup_session(digest)
+        assert after_profile is not None
+        assert after_profile.last_used_at > renewed.last_used_at
+        assert after_profile.expires_at == after_profile.last_used_at + timedelta(
+            days=30
+        )
+        assert after_profile.absolute_expires_at == original.absolute_expires_at
+        assert services.stack.sql(count_sql).stdout == count_before
+    finally:
+        await blocker.dispose()
+
+
+@pytest.mark.asyncio
+async def test_t24_http_expiry_ceiling_and_fresh_login_fallback(t24_http):
+    h = t24_http
+    services = h.services
+    capped = services.seed_session(
+        created="-89 days", used="-1 day", idle="+12 hours", absolute="+1 day"
+    )
+    capped_digest = services.tokens.digest(capped)
+    capped_header = {"Authorization": f"Bearer {capped}"}
+    original = await services.repository.lookup_session(capped_digest)
+    assert original is not None
+    assert original.expires_at < original.absolute_expires_at
+    for _ in range(2):
+        metadata = await h.client.get("auth/session", headers=capped_header)
+        idle, absolute = t24_metadata(metadata, services.user)
+        assert idle == absolute == original.absolute_expires_at
+    renewed = await services.repository.lookup_session(capped_digest)
+    assert renewed is not None
+    assert renewed.expires_at == renewed.absolute_expires_at
+
+    # Observe the exact ceiling using the clock seam and the real persisted session.
+    with patch.object(SystemClock, "now", return_value=renewed.absolute_expires_at):
+        denied = await h.client.get("users/me", headers=capped_header)
+    t22_error(denied, 401, "unauthenticated")
+    assert await services.repository.lookup_session(capped_digest) == renewed
+
+    # The idle deadline has passed in both PostgreSQL and the application clock.
+    expired = services.seed_session(idle="0 seconds")
+    expired_digest = services.tokens.digest(expired)
+    expired_header = {"Authorization": f"Bearer {expired}"}
+    expired_state = await services.repository.lookup_session(expired_digest)
+    assert expired_state is not None
+    assert expired_state.expires_at < expired_state.absolute_expires_at
+    t22_error(
+        await h.client.get("auth/session", headers=expired_header),
+        401,
+        "unauthenticated",
+    )
+
+    async with httpx.AsyncClient(
+        base_url=h.client.base_url,
+        transport=httpx.ASGITransport(app=h.app),
+    ) as unauthenticated:
+        assert (await unauthenticated.post("auth/refresh")).status_code == 404
+        assert "/api/v1/auth/refresh" not in h.app.openapi()["paths"]
+        login = await t24_login(unauthenticated, services)
+        assert login.status_code == 201
+        assert login.headers["cache-control"] == "no-store"
+        assert "set-cookie" not in login.headers
+        body = login.json()
+        assert set(body) == {"access_token", "session"}
+        t11_validate("Session", body["session"])
+        assert body["session"]["user_id"] == str(services.user)
+        assert body["session"]["client_type"] == "cli"
+        fresh_token = body["access_token"]
+        fresh_digest = services.tokens.digest(fresh_token)
+        issued_fresh_token = fresh_digest not in (capped_digest, expired_digest)
+        assert issued_fresh_token
+
+        fresh_header = {"Authorization": f"Bearer {fresh_token}"}
+        profile = await unauthenticated.get("users/me", headers=fresh_header)
+        assert profile.status_code == 200
+        assert profile.json()["user_id"] == str(services.user)
+        t22_error(
+            await unauthenticated.get("users/me", headers=expired_header),
+            401,
+            "unauthenticated",
+        )
+    assert await services.repository.lookup_session(expired_digest) == expired_state
+
+
+@pytest.mark.asyncio
+async def test_t24_http_logout_disable_and_bearer_owner_isolation(t24_http):
+    h = t24_http
+    services = h.services
+    issued = await services.login()
+    bearer = {"Authorization": f"Bearer {issued.token}"}
+    digest = services.tokens.digest(issued.token)
+    original = await services.repository.lookup_session(digest)
+    assert original is not None
+
+    # A bearer cannot be used as the browser credential, and an unknown bearer
+    # cannot resolve to either authenticated owner.
+    t22_error(
+        await h.web.get(
+            "auth/session", headers={"Cookie": f"__Host-mimir_session={issued.token}"}
+        ),
+        401,
+        "unauthenticated",
+    )
+    t22_error(
+        await h.client.get(
+            "auth/session",
+            headers={"Authorization": f"Bearer {services.tokens.generate()}"},
+        ),
+        401,
+        "unauthenticated",
+    )
+    assert await services.repository.lookup_session(digest) == original
+
+    web_login = await t24_login(
+        h.web,
+        services,
+        client_type="web",
+        headers={"Origin": "https://browser.invalid", "X-Mimir-CSRF": "1"},
+    )
+    assert web_login.status_code == 201
+    browser_token = h.web.cookies["__Host-mimir_session"]
+    browser_digest = services.tokens.digest(browser_token)
+    browser_session = await services.repository.lookup_session(browser_digest)
+    assert browser_session is not None and browser_session.client_type == ClientType.WEB
+    t22_error(
+        await h.client.get(
+            "auth/session", headers={"Authorization": f"Bearer {browser_token}"}
+        ),
+        401,
+        "unauthenticated",
+    )
+    assert await services.repository.lookup_session(browser_digest) == browser_session
+    assert (await h.web.get("users/me")).status_code == 200
+
+    logged_out = await h.client.post("auth/logout", headers=bearer)
+    assert logged_out.status_code == 204 and not logged_out.content
+    revoked = await services.repository.lookup_session(digest)
+    assert revoked is not None and revoked.revoked_at is not None
+    t22_error(
+        await h.client.get("auth/session", headers=bearer), 401, "unauthenticated"
+    )
+    assert await services.repository.lookup_session(digest) == revoked
+
+    # Logout affects only the presented token. A foreign valid bearer cannot
+    # read the owning client's project or impersonate that client.
+    project_path = f"projects/{h.cases.project}"
+    assert (await h.client.get(project_path)).status_code == 200
+    t22_error(await h.foreign.get(project_path), 404, "not_found")
+    t24_metadata(await h.foreign.get("auth/session"), h.foreign_session.user_id)
+
+    second = await services.login()
+    second_header = {"Authorization": f"Bearer {second.token}"}
+    t24_metadata(
+        await h.client.get("auth/session", headers=second_header), services.user
+    )
+    assert await services.admin.disable(services.user)
+    t22_error(await h.client.get(project_path), 401, "unauthenticated")
+    t22_error(await h.web.get("auth/session"), 401, "unauthenticated")
+    t22_error(
+        await h.client.get("auth/session", headers=second_header),
+        401,
+        "unauthenticated",
+    )
+    async with httpx.AsyncClient(
+        base_url=h.client.base_url,
+        transport=httpx.ASGITransport(app=h.app),
+    ) as unauthenticated:
+        t22_error(await t24_login(unauthenticated, services), 401, "unauthenticated")
+    t24_metadata(await h.foreign.get("auth/session"), h.foreign_session.user_id)
+
+
+@pytest.mark.asyncio
+async def test_t24_http_failed_renewal_preserves_state_and_recovers(t24_http):
+    h = t24_http
+    services = h.services
+    token = services.seed_session()
+    digest = services.tokens.digest(token)
+    bearer = {"Authorization": f"Bearer {token}"}
+    original = await services.repository.lookup_session(digest)
+    assert original is not None
+    services.stack.sql(
+        "REVOKE EXECUTE ON FUNCTION auth.renew_session(bytea) FROM mimir_auth"
+    )
+    try:
+        response = await h.client.get("users/me", headers=bearer)
+        t22_error(response, 503, "dependency_unavailable")
+        assert set(response.json()) == {"error", "request_id"}
+        assert await services.repository.lookup_session(digest) == original
+    finally:
+        services.stack.sql(
+            "GRANT EXECUTE ON FUNCTION auth.renew_session(bytea) TO mimir_auth"
+        )
+    idle, absolute = t24_metadata(
+        await h.client.get("auth/session", headers=bearer), services.user
+    )
+    assert idle > original.expires_at
+    assert absolute == original.absolute_expires_at
