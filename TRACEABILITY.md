@@ -479,3 +479,14 @@ verification. T34 retains real Mem0 integration.
 
 The submitted SHA and executed gate results are recorded in the T23 PR.
 CLI-07 and T28 retain consumer and cumulative integration verification.
+
+## T24 scoped CLI session continuity verification
+
+This entry records backend acceptance evidence. CLI-04 retains responsibility
+for CLI credential storage and process behavior. The T24 PR records the
+submitted SHA, validation results and independent review.
+
+| requirement ID | normative source | implementation owner task | automated test path | fake/integration/e2e | status | last verified commit | evidence |
+|---|---|---|---|---|---|---|---|
+| `API-SESSION-01` | docs/acceptance/REQUIREMENTS.md | T08 implementation, T24 backend verification | tests/integration/test_database.py | FastAPI HTTP and PostgreSQL 18 | Candidate | Submitted SHA in T24 PR | `test_t24_http_concurrent_clients_renew_the_same_bearer`, `test_t24_http_expiry_ceiling_and_fresh_login_fallback` and `test_t24_http_failed_renewal_preserves_state_and_recovers` verify overlapping renewal, ordinary activity extending the 30-day idle deadline, the fixed 90-day ceiling, opaque credential reuse, expiry, fresh login, no refresh route and recovery from a failed renewal. |
+| `AUTH-RENEW-01` | backend/ACCEPTANCE_TESTS.md | T24 backend verification, CLI-04 client conformance | tests/integration/test_database.py | FastAPI HTTP and PostgreSQL 18 | Candidate | Submitted SHA in T24 PR | `test_t24_http_concurrent_clients_renew_the_same_bearer`, `test_t24_http_expiry_ceiling_and_fresh_login_fallback` and `test_t24_http_logout_disable_and_bearer_owner_isolation` verify two independent HTTP clients sharing one bearer, expiry and login fallback, current-token revocation, account disablement, credential transport isolation and concealed cross-owner resource access. |
