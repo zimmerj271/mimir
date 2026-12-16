@@ -1299,6 +1299,7 @@ paths:
           - message_submit
           - branch_create
           - standalone_submit
+          - project_create
       - name: idempotency_key
         in: path
         required: true
@@ -1307,8 +1308,9 @@ paths:
           minLength: 8
           maxLength: 128
           pattern: ^[A-Za-z0-9._-]+$
-      description: 200 is authoritative known operation; 410 indicates expired identity; 404 means unknown within
-        retained evidence and is NOT proof that submission was never accepted. Never auto-resubmit a prompt on 404.
+      description: 200 returns the retained owner-visible receipt. 410 operation_expired requires retained
+        evidence and current visibility. 404 operation_unknown conceals unknown and inaccessible receipts
+        and resources. Never automatically resubmit after an ambiguous acknowledgment.
   /api/v1/models:
     get:
       operationId: listModels
@@ -1744,10 +1746,16 @@ components:
       - kind
       - status
     Operation:
+      anyOf:
+      - $ref: '#/components/schemas/OperationReceipt'
+      - $ref: '#/components/schemas/ProjectCreateOperation'
+    OperationReceipt:
       type: object
       additionalProperties: false
       properties:
-        operation_type: *id006
+        operation_type:
+          type: string
+          enum: [conversation_create, message_submit, branch_create, standalone_submit]
         idempotency_key: *id006
         run_id:
           oneOf:
@@ -1772,6 +1780,31 @@ components:
       - conversation_id
       - status
       - accepted_at
+    ProjectCreateOperation:
+      type: object
+      additionalProperties: false
+      properties:
+        operation_type:
+          type: string
+          const: project_create
+        idempotency_key: *id006
+        run_id:
+          type: 'null'
+        conversation_id:
+          type: 'null'
+        status:
+          type: string
+          const: accepted
+        accepted_at: *id007
+        project_id: *id004
+      required:
+      - operation_type
+      - idempotency_key
+      - run_id
+      - conversation_id
+      - status
+      - accepted_at
+      - project_id
     Model:
       type: object
       additionalProperties: false

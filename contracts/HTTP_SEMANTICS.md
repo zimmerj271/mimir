@@ -6,7 +6,8 @@ This supplement is contract-owned and must be checked with `openapi.yaml`, `erro
 - Project and conversation cursor pagination defaults to 50, maximum 200; message pagination defaults to 100, maximum 500. Cursor values are opaque, user-scoped and stable under their documented ordering policy. No full-history export may stop after the first page.
 - Deleting a conversation (`DELETE /api/v1/conversations/{id}`) returns HTTP 202 with a deletion identity, places the full subtree behind a durable deletion fence and performs asynchronous cleanup. It is not HTTP 204 synchronous deletion.
 - Branch creation takes explicit `mode: after_revision | replace_message` with `source_revision_id` and `expected_conversation_version`; exact inherited revision IDs are frozen transactionally. Branch creation does not silently launch inference.
-- `GET /api/v1/operations/{operation_type}/{idempotency_key}` returns 200 for retained accepted identity, 410 after expiration and 404 for unknown lookup. 404 is **not evidence** that the operation was never accepted. An expired standalone result may be absent while its operation identity is retained. No automatic replay after ambiguous acknowledgment.
+- `GET /api/v1/operations/{operation_type}/{idempotency_key}` returns 200 for a retained owner-visible receipt. The project-create variant has `status: accepted`, a required non-null original `project_id` and null `run_id` and `conversation_id`. Every other operation omits `project_id`, including when a conversation belongs to a project.
+- Check authenticated ownership and current visibility before returning 200 or `410 operation_expired`. An unknown or inaccessible receipt or resource returns concealed `404 operation_unknown`. Unsupported operation types and keys outside the lookup grammar also return `404 operation_unknown`. An expired or cleared standalone result can leave its owned run identity recoverable while the receipt is retained. A 404 does not prove that an operation was never accepted and does not authorize automatic resubmission after an ambiguous acknowledgment.
 - `POST /api/v1/runs/{run_id}/cancel` returns the authoritative Run with `cancellation_requested` until the terminal transition wins; a request does not imply a cancelled outcome.
 - `GET /api/v1/meta` provides unauthenticated supported contract-version discovery but no sensitive diagnostics. One canonical opaque session has exclusive CLI bearer and HTTPS browser-cookie transports; see S01-AUTH below. There is no refresh endpoint.
 - Standalone runs retain final result seven days, create no conversation revision and trigger no memory ingestion. Completed conversational runs atomically commit their canonical assistant revision, terminal run and eligible ingestion job.
@@ -129,10 +130,10 @@ operation ledger with its owner-validated project identity. Same key/request
 resolves the original identity; changed fingerprint is 409
 `idempotency_key_conflict`; concurrent duplicates create one project.
 
-The current public operation lookup enum/response does not represent project
-creation. Its resolution is a blocking prerequisite for T23, not a T11 endpoint
-addition. Existing ledger retention/tombstone and unresolved-evidence policies
-remain unchanged.
+T23 adds project creation to public operation lookup under the owner-approved
+visibility and response rules above. The ledger retains identities for 30 days,
+followed by a 30-day tombstone window. The original clocks stay fixed when an
+operation resolves late. Unresolved evidence remains ineligible for cleanup.
 
 The owner approved 410 `operation_expired` on project/conversation/branch create
 POST replay after the accepted identity's 30-day retention expires. Leave ledger

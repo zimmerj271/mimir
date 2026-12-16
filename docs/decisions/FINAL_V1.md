@@ -380,3 +380,25 @@ positive limit, with a default of one. Retained replay is evaluated before
 model resolution or capacity checks. The owner authorized the scoped contract,
 fixture and traceability updates and retained development version `1.0.0` and
 `/api/v1`. See the [T22 compatibility record](T22_CONTRACT_COMPATIBILITY.md).
+
+## Owner-approved T23 operation recovery and ledger cleanup
+
+The owner authorized public `project_create` lookup and a forward-only V011
+for bounded owner-scoped ledger cleanup. A retained, currently visible project
+creation returns its original project UUID with `status: accepted` and null run
+and conversation IDs. Other responses omit `project_id`. Check visibility
+before revealing expiration evidence. Unknown or inaccessible receipts use
+concealed 404, which never authorizes automatic resubmission.
+
+Delete only resolved receipts at or after the original 30-day identity and
+subsequent 30-day tombstone windows. Atomically committed, non-run creation
+receipts resolve at acceptance when the evidence establishes successful
+creation. Run-backed receipts need durable terminal resolution. Ambiguous
+evidence survives. Late resolution makes a receipt eligible once the original
+window has elapsed. Preserve FORCE RLS, a maintenance-only bounded function,
+unrestricted DELETE prohibitions and canonical resources.
+
+The owner expressly retained development contract `1.0.0` and `/api/v1` under
+the pre-release policy and authorized the scoped contract, fixtures, manifest,
+decision, compatibility, migration and acceptance traceability updates. See
+[the T23 compatibility record](T23_CONTRACT_COMPATIBILITY.md).

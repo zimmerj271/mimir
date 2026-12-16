@@ -63,6 +63,8 @@ from mimir_backend.message_submit import (
     ConfiguredSubmissionModels,
     InvalidSubmissionModel,
 )
+from mimir_backend.operation_http import OperationHTTP
+from mimir_backend.operation_recovery import OperationUnknown, PostgresOperationRecovery
 from mimir_backend.profile import PostgresProfiles, Profiles, User, UserPatch
 from mimir_backend.run_http import RunControlHTTP, RunHTTP, RunStreamUnavailable
 from mimir_backend.run_snapshots import PostgresRunSnapshots
@@ -330,6 +332,7 @@ ERROR_RESPONSES: dict[type[Exception], tuple[int, str]] = {
     ConversationVersionConflict: (409, "conversation_version_conflict"),
     IdempotencyConflict: (409, "idempotency_key_conflict"),
     OperationExpired: (410, "operation_expired"),
+    OperationUnknown: (404, "operation_unknown"),
     InvalidCanonicalText: (422, "invalid_request"),
     CanonicalTextTooLarge: (413, "payload_too_large"),
     ActiveRunConflict: (409, "active_run_conflict"),
@@ -398,6 +401,7 @@ def create_app(
         archive, models, clock, UUID7IDs(), max_outstanding=standalone_max_outstanding
     )
     StandaloneHTTP(standalone, guard, JSONRequestRoute).install(app)
+    OperationHTTP(PostgresOperationRecovery(archive, clock), guard).install(app)
     runs = PostgresRunSnapshots(archive, clock)
     RunControlHTTP(runs, guard).install(app)
     RunHTTP(runs, guard).install(app)

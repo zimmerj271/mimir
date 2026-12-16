@@ -1,0 +1,9 @@
+{
+  "operation_type": "project_create",
+  "idempotency_key": "example-project-key-123",
+  "run_id": null,
+  "conversation_id": null,
+  "status": "accepted",
+  "accepted_at": "2026-10-17T18:00:00Z",
+  "project_id": "0199a1b2-c3d4-7e8f-9123-123456789abe"
+}

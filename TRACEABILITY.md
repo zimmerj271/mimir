@@ -468,3 +468,14 @@ verification. T34 retains real Mem0 integration.
 | `RUN-STAND-01`, `API-01` | backend/ACCEPTANCE_TESTS.md | Authenticated acceptance and retained replay | `test_t22_lost_ack_replays_durable_receipt_through_terminal_run`, `test_t22_concurrent_quota_is_owner_scoped_and_replay_precedes_admission`, `test_t22_commit_failure_rolls_back_run_and_acceptance` in [real PostgreSQL ASGI tests](tests/integration/test_database.py). Covers lost response, process replacement, owner isolation, lack of archive and ingestion side effects, quota contention and commit rollback. | Candidate, exact SHA in T22 PR |
 | `RUN-STAND-02`, `SSE-STAND-01` | backend/ACCEPTANCE_TESTS.md | Existing standalone retention and terminal transport through a public submission | `test_t22_retained_expiry_preserves_evidence_and_fingerprint_precedence` and standalone completion and cancellation in [real PostgreSQL ASGI tests](tests/integration/test_database.py). Covers terminal SSE state and independent result and operation expiry. | Candidate, exact SHA in T22 PR |
 | `API-TEXT-01`, `CONTRACT-01` | docs/acceptance/REQUIREMENTS.md and backend/ACCEPTANCE_TESTS.md | Standalone HTTP producer | `test_t22_validation_and_browser_transport_preserve_acceptance_state` in [real PostgreSQL ASGI tests](tests/integration/test_database.py), [generated OpenAPI comparison](backend/tests/test_api_conformance.py) and [golden receipt](contracts/fixtures/standalone-accepted.json). T28 retains cross-client conformance. | Candidate, exact SHA in T22 PR |
+
+## T23 scoped operation recovery and ledger lifecycle
+
+| Acceptance IDs | Candidate evidence | Coverage |
+|---|---|---|
+| `OP-LOOKUP-01`, `API-01` | [Schema and wire variants](backend/tests/test_api_conformance.py) and [T23 real PostgreSQL HTTP tests](tests/integration/test_database.py) | Closed response variants, project recovery after a lost acknowledgment, atomic project and receipt writes, owner and resource concealment before expiration, typed errors, no prompt in the receipt. |
+| `OP-LOOKUP-02` | [T23 replay and cleanup race tests](tests/integration/test_database.py) | Stable receipt and fingerprint conflict before stale expected-version rejection, retained replay racing maintenance, and original resources preserved. |
+| `DB-01` | [T23 V011 fresh, upgrade and lifecycle tests](tests/integration/test_database.py) | Real PostgreSQL 18 and Flyway, preserved predecessor checksums, FORCE RLS and maintenance-only bounded cleanup, separate retention windows, historical receipt evidence, and terminal resolution after the original windows. |
+
+The submitted SHA and executed gate results are recorded in the T23 PR.
+CLI-07 and T28 retain consumer and cumulative integration verification.

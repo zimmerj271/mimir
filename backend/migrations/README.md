@@ -426,3 +426,28 @@ candidate is revised. Recreate owned disposable stacks from the corrected SQL;
 never repair an old candidate checksum for reuse. If V005 has been applied to a
 retained database, preserve its migration history and obtain separate approval
 for a forward migration instead of applying this revised candidate over it.
+
+## V011 operation ledger cleanup
+
+V011 adds `runtime.purge_operation_ledger(uuid, integer)`. A trusted
+`mimir_maintenance` connection must designate the same owner in its
+transaction-local `app.current_user_id` and function argument. The function
+works under FORCE RLS as the existing NOLOGIN owner with fixed `search_path`.
+Its batch accepts 1–100 rows and returns the number deleted. Competing cleanup
+and replay work is skipped. The routine neither discovers owners nor grants
+direct table privileges.
+
+The pass may record `resolved_at = accepted_at` for historical non-run creation
+receipts with corroborating owned canonical evidence. An absent or inconsistent
+historical resource leaves unresolved evidence untouched. Eligible operations
+retain their original clocks. A resolved receipt stays through its 30-day
+identity and following 30-day tombstone windows. A run receipt with late terminal
+resolution becomes eligible on a subsequent pass after resolution commits, if
+the original tombstone window has ended. Unresolved and ambiguous rows persist
+regardless of age. Only ledger rows are removed.
+
+Migrate and validate against PostgreSQL 18 with the checked-in immutable V001–V010
+and the forward V011. Use the existing coordinated backup and restore procedure
+for deployment recovery. Removing the routine or rolling back the service does
+not reconstruct purged receipts. Owner discovery and scheduling remain outside
+T23.
