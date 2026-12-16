@@ -437,23 +437,24 @@ Its batch accepts 1–100 rows and returns the number deleted. Competing cleanup
 and replay work is skipped. The routine neither discovers owners nor grants
 direct table privileges.
 
-The pass may record `resolved_at = accepted_at` for historical non-run creation
-receipts with corroborating owned canonical evidence. The V010 writer inserts
-the resource before the receipt in one transaction, separate from account
-provisioning. Cleanup requires surviving normal PostgreSQL tuple provenance in
-that order and corroborates it with immutable timestamps. V010 projects and
-receipts have the same database transaction timestamp. V010 conversations and
-branches use the application clock, so their creation time must fall inside
-the original identity interval and their version and branch shape must match.
-Missing or rewritten tuples and a shared account-write transaction leave
-historical evidence unresolved. A logical reload may erase or replace the
-original tuple evidence. V010 has no additional provenance marker for an
-import that reconstructs the same transaction shape. Eligible operations retain
-their original clocks. A resolved receipt stays through its 30-day
-identity and following 30-day tombstone windows. A run receipt with late terminal
-resolution becomes eligible on a subsequent pass after resolution commits, if
-the original tombstone window has ended. Unresolved and ambiguous rows persist
-regardless of age. Only ledger rows are removed.
+An eligible synchronous creation receipt has the durable marker
+`resolved_at = accepted_at` and `status = 'accepted'`. V011-era creation writes
+that marker atomically with the resource and receipt. A historical receipt
+already carrying that durable resolution marker follows the same retention
+rules. Shipped V010 creation writes persisted the accepted receipt and verified
+the then-owned resource identity. They left `resolved_at` null and lacked
+a separate attestation of the original creation transaction. Current resource timestamps
+and PostgreSQL tuple transaction IDs cannot recover that attestation after a
+logical import. The cleanup routine never backfills resolution from those
+fields or an account profile change.
+
+Unresolved legacy evidence may persist indefinitely and matching replays can
+continue to return `410 operation_expired` after visibility checks applicable
+to the route. Resolved receipts stay through the original 30-day identity
+and subsequent 30-day tombstone windows. A run-backed receipt needs recorded
+terminal resolution. If it resolves after both windows, it becomes eligible
+on a later pass. No resolution changes either retention clock. The routine
+deletes only ledger rows.
 
 Migrate and validate against PostgreSQL 18 with the checked-in immutable V001–V010
 and the forward V011. Use the existing coordinated backup and restore procedure
