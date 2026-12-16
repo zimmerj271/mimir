@@ -10759,3 +10759,301 @@ async def test_t24_http_failed_renewal_preserves_state_and_recovers(t24_http):
     )
     assert idle > original.expires_at
     assert absolute == original.absolute_expires_at
+
+
+# T25 verifies the existing PATCH route on the current migration baseline.
+@pytest.fixture(scope="module")
+def t25_database(tmp_path_factory):
+    stack = DatabaseStack(
+        tmp_path_factory.mktemp("t25-project-move"), through_version=11
+    )
+    try:
+        stack.start()
+        stack.migrate()
+        yield stack
+    finally:
+        stack.cleanup()
+
+
+@pytest_asyncio.fixture
+async def t25_http(t25_database):
+    async with _archive_http_harness(t25_database) as harness:
+        yield harness
+
+
+async def t25_project(client, key):
+    response = await client.post(
+        "projects", json={"name": key}, headers={"Idempotency-Key": key}
+    )
+    assert response.status_code == 201
+    return response.json()["project_id"]
+
+
+@pytest.mark.asyncio
+async def test_t25_http_move_unassign_and_reassign_preserve_history_and_provenance(
+    t25_http,
+):
+    h, rows = t25_http, t25_http.cases
+    path = f"conversations/{rows.conversation}"
+    rows.actor(rows.run_sql() + ";" + rows.job_sql())
+    rows.actor(rows.running_sql(), role="worker")
+    completed, assistant_revision = rows.success_sql()
+    rows.actor(completed + ";" + rows.ingestion_sql(assistant_revision), role="worker")
+
+    initial = (await h.client.get(path)).json()
+    t11_validate("ConversationDetail", initial)
+    branch = await h.client.post(
+        f"{path}/branches",
+        json={
+            "mode": "after_revision",
+            "source_revision_id": rows.revision,
+            "expected_conversation_version": initial["conversation_version"],
+        },
+        headers={"Idempotency-Key": "t25-frozen-branch"},
+    )
+    assert branch.status_code == 201
+    child_path = f"conversations/{branch.json()['conversation_id']}"
+    child = (await h.client.get(child_path)).json()
+    assert child["project_id"] == initial["project_id"] == rows.project
+    parent_history = (await h.client.get(f"{path}/messages")).json()
+    child_history = (await h.client.get(f"{child_path}/messages")).json()
+    for history in (parent_history, child_history):
+        t11_validate("ListMessages", history)
+    assert {item["revision_id"] for item in parent_history["items"]} == {
+        rows.revision,
+        assistant_revision,
+    }
+    assert [item["revision_id"] for item in child_history["items"]] == [rows.revision]
+    destination = await t25_project(h.client, "t25-owned-destination")
+
+    provenance_sql = f"""
+        SELECT * FROM runtime.memory_ingestions
+            WHERE user_id='{rows.user}' ORDER BY ingestion_id
+    """
+    provenance = rows.database.sql(provenance_sql).stdout.splitlines()
+    assert len(provenance) == 1
+    assert (
+        f"|{rows.conversation}|{rows.project}|{rows.revision}|{assistant_revision}|"
+        in provenance[0]
+    )
+    archive_sql = f"""
+        SELECT * FROM archive.messages WHERE user_id='{rows.user}' ORDER BY message_id;
+        SELECT * FROM archive.message_revisions WHERE user_id='{rows.user}' ORDER BY revision_id;
+        SELECT * FROM archive.conversation_branch_revisions
+            WHERE user_id='{rows.user}' ORDER BY conversation_id,ordinal;
+        SELECT * FROM runtime.jobs WHERE user_id='{rows.user}' ORDER BY job_id;
+        SELECT * FROM runtime.outbox_events WHERE user_id='{rows.user}' ORDER BY event_id
+    """
+    archive_before = rows.database.sql(archive_sql).stdout
+
+    previous = {key: value for key, value in initial.items() if key != "active_run_id"}
+    for project_id in (destination, None, rows.project):
+        command = {
+            "expected_conversation_version": previous["conversation_version"],
+            "project_id": project_id,
+        }
+        t11_validate("ConversationPatch", command)
+        response = await h.client.patch(path, json=command)
+        assert response.status_code == 200
+        changed = response.json()
+        t11_validate("Conversation", changed)
+        assert changed == previous | {
+            "project_id": project_id,
+            "conversation_version": previous["conversation_version"] + 1,
+            "updated_at": changed["updated_at"],
+        }
+        assert datetime.fromisoformat(changed["updated_at"]) >= datetime.fromisoformat(
+            previous["updated_at"]
+        )
+        detail = await h.client.get(path)
+        assert detail.status_code == 200
+        assert detail.json() == changed | {"active_run_id": None}
+        listing = await h.client.get("conversations")
+        assert listing.status_code == 200
+        assert changed in listing.json()["items"]
+        assert (await h.client.get(child_path)).json() == child
+        assert (await h.client.get(f"{path}/messages")).json() == parent_history
+        assert (await h.client.get(f"{child_path}/messages")).json() == child_history
+        assert rows.database.sql(archive_sql).stdout == archive_before
+        assert rows.database.sql(provenance_sql).stdout.splitlines() == provenance
+        previous = changed
+
+    for noop in ({}, {"project_id": rows.project}):
+        response = await h.client.patch(
+            path,
+            json={
+                "expected_conversation_version": previous["conversation_version"],
+                **noop,
+            },
+        )
+        assert response.status_code == 200 and response.json() == previous
+
+
+@pytest.mark.asyncio
+async def test_t25_http_foreign_missing_and_stale_project_moves_have_no_effect(
+    t25_http,
+):
+    h, rows = t25_http, t25_http.cases
+    path = f"conversations/{rows.conversation}"
+    destination = await t25_project(h.client, "t25-scoped-destination")
+    foreign_project = await t25_project(h.foreign, "t25-foreign-destination")
+    foreign = await h.foreign.post(
+        "conversations",
+        json={"project_id": foreign_project},
+        headers={"Idempotency-Key": "t25-foreign-conversation"},
+    )
+    assert foreign.status_code == 201
+    foreign_path = f"conversations/{foreign.json()['conversation_id']}"
+    before = (await h.client.get(path)).json()
+    foreign_before = (await h.foreign.get(foreign_path)).json()
+    version = before["conversation_version"]
+
+    for client, target, project_id in (
+        (h.client, path, foreign_project),
+        (h.client, path, str(uuid.uuid7())),
+        (h.foreign, path, foreign_project),
+        (h.client, foreign_path, destination),
+        (h.client, f"conversations/{uuid.uuid7()}", destination),
+    ):
+        response = await client.patch(
+            target,
+            json={"expected_conversation_version": version, "project_id": project_id},
+        )
+        t22_error(response, 404, "not_found")
+        assert (await h.client.get(path)).json() == before
+        assert (await h.foreign.get(foreign_path)).json() == foreign_before
+
+    t22_error(
+        await h.client.patch(path, json={"project_id": destination}),
+        422,
+        "invalid_request",
+    )
+    assert (await h.client.get(path)).json() == before
+    moved = await h.client.patch(
+        path, json={"expected_conversation_version": version, "project_id": destination}
+    )
+    assert moved.status_code == 200
+    t22_error(
+        await h.client.patch(
+            path, json={"expected_conversation_version": version, "project_id": None}
+        ),
+        409,
+        "conversation_version_conflict",
+    )
+    assert (await h.client.get(path)).json() == moved.json() | {"active_run_id": None}
+    assert (await h.foreign.get(foreign_path)).json() == foreign_before
+
+
+@pytest.mark.asyncio
+async def test_t25_http_concurrent_project_moves_commit_once(t25_http):
+    h, rows = t25_http, t25_http.cases
+    path = f"conversations/{rows.conversation}"
+    destination = await t25_project(h.client, "t25-concurrent-destination")
+    before = (await h.client.get(path)).json()
+    version = before["conversation_version"]
+
+    blocker = create_async_engine(
+        h.services.auth_database.engine.url.set(
+            username="postgres",
+            password=rows.database.passwords["postgres_bootstrap"].read_text().strip(),
+        ),
+        hide_parameters=True,
+    )
+    try:
+        async with asyncio.TaskGroup() as requests:
+            async with blocker.begin() as connection:
+                # Hold only the conversation lock so a request can authenticate.
+                await connection.execute(
+                    text(
+                        "SELECT FROM archive.conversations "
+                        "WHERE conversation_id=:conversation FOR UPDATE"
+                    ),
+                    {"conversation": uuid.UUID(rows.conversation)},
+                )
+                pending = [
+                    requests.create_task(
+                        asyncio.wait_for(
+                            h.client.patch(
+                                path,
+                                json={
+                                    "expected_conversation_version": version,
+                                    "project_id": project_id,
+                                },
+                            ),
+                            timeout=20,
+                        )
+                    )
+                    for project_id in (destination, None)
+                ]
+                # The other request can wait at auth renewal behind the first
+                # request's account share lock, or already be at the row lock.
+                await rows.wait_for_api_lock()
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    waiting = rows.database.sql("""
+                        SELECT count(*) FROM pg_stat_activity
+                        WHERE usename IN ('mimir_auth', 'mimir_api')
+                          AND wait_event_type='Lock'
+                    """).stdout.strip()
+                    if int(waiting) == 2:
+                        break
+                    await asyncio.sleep(0.02)
+                else:
+                    pytest.fail("Both PATCH requests did not reach PostgreSQL locks")
+    finally:
+        await blocker.dispose()
+
+    replies = [task.result() for task in pending]
+    assert sorted(response.status_code for response in replies) == [200, 409]
+    for response, attempted_project in zip(replies, (destination, None), strict=True):
+        if response.status_code == 409:
+            t22_error(response, 409, "conversation_version_conflict")
+            continue
+        winner = response.json()
+        t11_validate("Conversation", winner)
+        assert winner["project_id"] == attempted_project
+        assert winner["conversation_version"] == version + 1
+        assert (await h.client.get(path)).json() == winner | {"active_run_id": None}
+
+
+@pytest.mark.asyncio
+async def test_t25_http_project_move_commit_failure_rolls_back_and_can_retry(t25_http):
+    h, rows = t25_http, t25_http.cases
+    path = f"conversations/{rows.conversation}"
+    destination = await t25_project(h.client, "t25-rollback-destination")
+    initial = (await h.client.get(path)).json()
+    command = {
+        "expected_conversation_version": initial["conversation_version"],
+        "project_id": destination,
+        "title": "Synthetic renamed conversation",
+    }
+    rows.database.sql(f"""
+        CREATE FUNCTION archive.t25_reject_move() RETURNS trigger LANGUAGE plpgsql AS $body$
+        BEGIN
+            IF NEW.conversation_id='{rows.conversation}' AND NEW.project_id='{destination}' THEN
+                RAISE EXCEPTION 'Synthetic T25 private detail' USING ERRCODE='23514';
+            END IF;
+            RETURN NEW;
+        END $body$;
+        CREATE CONSTRAINT TRIGGER t25_reject_move AFTER UPDATE ON archive.conversations
+        DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION archive.t25_reject_move();
+    """)
+    try:
+        failed = await h.client.patch(path, json=command)
+        t22_error(failed, 503, "dependency_unavailable")
+        assert b"Synthetic T25 private detail" not in failed.content
+        assert (await h.client.get(path)).json() == initial
+    finally:
+        rows.database.sql("""
+            DROP TRIGGER t25_reject_move ON archive.conversations;
+            DROP FUNCTION archive.t25_reject_move()
+        """)
+
+    retried = await h.client.patch(path, json=command)
+    assert retried.status_code == 200
+    committed = retried.json()
+    t11_validate("Conversation", committed)
+    assert committed["project_id"] == destination
+    assert committed["title"] == command["title"]
+    assert committed["conversation_version"] == initial["conversation_version"] + 1
+    assert (await h.client.get(path)).json() == committed | {"active_run_id": None}
