@@ -490,3 +490,18 @@ submitted SHA, validation results and independent review.
 |---|---|---|---|---|---|---|---|
 | `API-SESSION-01` | docs/acceptance/REQUIREMENTS.md | T08 implementation, T24 backend verification | tests/integration/test_database.py | FastAPI HTTP and PostgreSQL 18 | Candidate | Submitted SHA in T24 PR | `test_t24_http_concurrent_clients_renew_the_same_bearer`, `test_t24_http_expiry_ceiling_and_fresh_login_fallback` and `test_t24_http_failed_renewal_preserves_state_and_recovers` verify overlapping renewal, ordinary activity extending the 30-day idle deadline, the fixed 90-day ceiling, opaque credential reuse, expiry, fresh login, no refresh route and recovery from a failed renewal. |
 | `AUTH-RENEW-01` | backend/ACCEPTANCE_TESTS.md | T24 backend verification, CLI-04 client conformance | tests/integration/test_database.py | FastAPI HTTP and PostgreSQL 18 | Candidate | Submitted SHA in T24 PR | `test_t24_http_concurrent_clients_renew_the_same_bearer`, `test_t24_http_expiry_ceiling_and_fresh_login_fallback` and `test_t24_http_logout_disable_and_bearer_owner_isolation` verify two independent HTTP clients sharing one bearer, expiry and login fallback, current-token revocation, account disablement, credential transport isolation and concealed cross-owner resource access. |
+
+## T25 conversation project reassignment verification
+
+| Requirement | Normative source | Task roles | Evidence | Status |
+|---|---|---|---|---|
+| `PROJECT-MOVE-01` | backend/ACCEPTANCE_TESTS.md | T10/T11 implement, T25 verifies backend behavior, CLI-05 verifies client conformance | [FastAPI and PostgreSQL 18 integration tests](tests/integration/test_database.py) verify move, explicit unassignment, reassignment, omitted and unchanged association, owner and destination concealment, stale versions, concurrent writes, and commit failure with recovery. They compare canonical reads, immutable message revisions, frozen branch snapshots, child association, and existing ingestion provenance before and after PATCH. | Candidate, tested SHA and results in T25 PR |
+
+The owner approved this additive entry and the split in memory evidence. T25
+checks that [the PATCH handler](backend/src/mimir_backend/archive_http.py)
+runs only the owner-scoped [conversation metadata service](backend/src/mimir_backend/conversations.py)
+and does not call a memory writer. PostgreSQL comparisons verify that ingestion
+provenance, jobs and outbox rows remain unchanged. Live verification that the
+PATCH leaves an existing Mem0 record unchanged is assigned to the later
+[T33 committed-turn ingestion integration](backend/milestones/T33_memory-ingestion.md),
+using the [T31 Mem0 adapter](backend/milestones/T31_mem0-adapter.md).
