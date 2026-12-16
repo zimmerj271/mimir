@@ -6801,7 +6801,7 @@ async def test_t11_http_expired_replay_preserves_evidence_without_replacement(t1
         )
         assert response.status_code == 201
     evidence_sql = (
-        "SELECT operation_type,project_id,conversation_id,request_fingerprint,"
+        "SELECT operation_type,status,project_id,conversation_id,request_fingerprint,"
         "accepted_at,retained_until,tombstone_until,resolved_at FROM runtime.operation_ledger "
         f"WHERE user_id='{rows.user}' ORDER BY operation_type"
     )
@@ -6836,12 +6836,14 @@ async def test_t11_http_expired_replay_preserves_evidence_without_replacement(t1
         rows.actor("SELECT count(*) FROM archive.conversations").stdout.strip()
         == before_count
     )
-    assert (
-        rows.actor(
-            "SELECT count(*) FROM runtime.operation_ledger WHERE resolved_at IS NULL"
-        ).stdout.strip()
-        == "3"
-    )
+    assert rows.actor("""
+        SELECT operation_type,status,resolved_at=accepted_at
+        FROM runtime.operation_ledger ORDER BY operation_type
+    """).stdout.strip().splitlines() == [
+        "branch_create|accepted|t",
+        "conversation_create|accepted|t",
+        "project_create|accepted|t",
+    ]
 
 
 @pytest.mark.asyncio
