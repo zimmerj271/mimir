@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator, Callable, Coroutine
 from contextlib import asynccontextmanager
 from datetime import datetime
-from json import JSONDecodeError, loads
+from json import loads
 from typing import Annotated
 from uuid import UUID, uuid7
 
@@ -54,6 +54,7 @@ from mimir_backend.conversations import (
     ArchiveStorageError,
     ConversationVersionConflict,
     InvalidBranchPoint,
+    UUID7IDs,
 )
 from mimir_backend.event_bus import InProcessRunEventBus
 from mimir_backend.message_http import MessageHTTP
@@ -77,6 +78,9 @@ from mimir_backend.session_guard import (
     SessionGuard,
     UntrustedHost,
 )
+from mimir_backend.standalone_http import StandaloneHTTP
+from mimir_backend.standalone_postgres import PostgresStandaloneRuns
+from mimir_backend.standalone_runs import InvalidStandaloneKey, StandaloneQuotaExceeded
 
 
 class LoginRequest(BaseModel):
@@ -122,7 +126,12 @@ class UTF8JSONRequest(Request):
 
     async def json(self) -> object:
         if not hasattr(self, "_utf8_json"):
-            self._utf8_json: object = loads((await self.body()).decode("utf-8"))
+            body = await self.body()
+            try:
+                self._utf8_json: object = loads(body.decode("utf-8"))
+            except ValueError:
+                # Python also raises ValueError for integers beyond its parser limit.
+                raise InvalidRequest from None
         return self._utf8_json
 
 
@@ -140,11 +149,7 @@ class JSONRequestRoute(APIRoute):
             if self.body_field is not None:
                 request = UTF8JSONRequest(request.scope, request.receive)
                 self.require_json(request)
-                await request.body()
-                try:
-                    await request.json()
-                except UnicodeDecodeError, JSONDecodeError:
-                    raise InvalidRequest from None
+                await request.json()
             return await handler(request)
 
         return checked
@@ -329,6 +334,8 @@ ERROR_RESPONSES: dict[type[Exception], tuple[int, str]] = {
     CanonicalTextTooLarge: (413, "payload_too_large"),
     ActiveRunConflict: (409, "active_run_conflict"),
     InvalidSubmissionModel: (422, "invalid_request"),
+    InvalidStandaloneKey: (422, "invalid_request"),
+    StandaloneQuotaExceeded: (429, "rate_limited"),
 }
 
 
@@ -342,10 +349,13 @@ def create_app(
     browser_origin: str | None = None,
     cursor_key: bytes | None = None,
     run_events: InProcessRunEventBus | None = None,
+    standalone_max_outstanding: int = 1,
 ) -> FastAPI:
     """Compose the ASGI application using deployment-supplied role credentials."""
     if auth_url.username != "mimir_auth":
         raise ValueError("Session access requires the authentication role")
+    if type(standalone_max_outstanding) is not int or standalone_max_outstanding <= 0:
+        raise ValueError("Standalone admission limit must be a positive integer")
     models = ConfiguredSubmissionModels(
         default_model_config_id, enabled_model_config_ids
     )
@@ -384,6 +394,10 @@ def create_app(
     AuthHTTP(auth, profiles, clock, guard).install(app)
     ArchiveHTTP(archive, clock, guard, cursors, JSONRequestRoute).install(app)
     MessageHTTP(archive, clock, guard, models, JSONRequestRoute).install(app)
+    standalone = PostgresStandaloneRuns(
+        archive, models, clock, UUID7IDs(), max_outstanding=standalone_max_outstanding
+    )
+    StandaloneHTTP(standalone, guard, JSONRequestRoute).install(app)
     runs = PostgresRunSnapshots(archive, clock)
     RunControlHTTP(runs, guard).install(app)
     RunHTTP(runs, guard).install(app)

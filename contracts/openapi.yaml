@@ -1031,11 +1031,11 @@ paths:
       description: "S01-AUTH: browser mutations require X-Mimir-CSRF: 1 and exact configured Origin; HTTPS-only cookie transport, no mixed credentials. See HTTP_SEMANTICS.md."
       responses:
         '201':
-          description: Success
+          description: Durable acceptance or retained replay of the original acceptance receipt.
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AcceptedRun'
+                $ref: '#/components/schemas/AcceptedStandaloneRun'
         '400':
           description: Typed error; see error catalog
           content:
@@ -1051,13 +1051,13 @@ paths:
           content:
             application/json:
               schema: *id001
-        '404':
-          description: Typed error; see error catalog
+        '409':
+          description: Retained idempotency evidence matches the key but the request fingerprint differs.
           content:
             application/json:
               schema: *id001
-        '409':
-          description: Typed error; see error catalog
+        '410':
+          description: Matching accepted operation evidence expired; no replacement is created.
           content:
             application/json:
               schema: *id001
@@ -1072,7 +1072,7 @@ paths:
             application/json:
               schema: *id001
         '429':
-          description: Typed error; see error catalog
+          description: A new submission would exceed the owner's configured outstanding standalone run limit.
           content:
             application/json:
               schema: *id001
@@ -1727,6 +1727,22 @@ components:
       - run_id
       - message_id
       - conversation_version
+    AcceptedStandaloneRun:
+      type: object
+      additionalProperties: false
+      description: Original acceptance receipt. Use run status or events for the current state.
+      properties:
+        run_id: *id004
+        kind:
+          type: string
+          const: standalone
+        status:
+          type: string
+          const: pending
+      required:
+      - run_id
+      - kind
+      - status
     Operation:
       type: object
       additionalProperties: false

@@ -12,8 +12,10 @@ import pytest
 import yaml
 from jsonschema import Draft202012Validator, ValidationError
 from openapi_spec_validator import OpenAPIV31SpecValidator
+from sqlalchemy import URL
 
 from mimir_backend.auth import AuthService
+from mimir_backend.auth_http import create_app
 from mimir_backend.export_openapi import offline_app
 
 CONTRACTS = Path(__file__).resolve().parents[2] / "contracts"
@@ -27,7 +29,6 @@ DEFERRED = {
     "healthReady",
     "listModels",
     "lookupOperation",
-    "submitStandalone",
 }
 ARCHIVE_GETS = {"getConversation", "getProject"}
 
@@ -206,7 +207,7 @@ def test_export_is_reproducible_from_production_composition(canonical, generated
 
 def test_operation_coverage_is_explicit(canonical, generated):
     approval, actual = operations(canonical), operations(generated)
-    assert len(approval) == 28 and len(actual) == 19
+    assert len(approval) == 28 and len(actual) == 20
     assert approval.keys() - actual.keys() == DEFERRED
     assert actual.keys() <= approval.keys()
     assert {
@@ -218,6 +219,19 @@ def test_operation_coverage_is_explicit(canonical, generated):
         assert structure(
             generated, generated["components"]["securitySchemes"][name]
         ) == structure(canonical, expected)
+
+
+@pytest.mark.parametrize("cap", [0, -1, True, 1.5])
+def test_standalone_deployment_cap_must_be_a_positive_integer(cap):
+    with pytest.raises(ValueError, match="Standalone admission limit"):
+        create_app(
+            auth_url=URL.create("postgresql+psycopg", username="mimir_auth"),
+            api_url=URL.create("postgresql+psycopg", username="mimir_api"),
+            cli_authority="127.0.0.1:8000",
+            default_model_config_id="schema-export",
+            enabled_model_config_ids=frozenset({"schema-export"}),
+            standalone_max_outstanding=cap,
+        )
 
 
 IMPLEMENTED = sorted(operations(offline_app().openapi()))
@@ -269,8 +283,8 @@ def test_implemented_operation_matches_wire_metadata(name, canonical, generated)
                 # Required token on the closed CLI model makes the branches disjoint.
                 assert actual_shape.pop("anyOf") == expected_shape.pop("oneOf")
             if name == "submitMessage" and code == "201":
-                # This route always creates an archive message and version. The
-                # canonical shared AcceptedRun also serves standalone submissions.
+                # The archive producer always returns a message and version,
+                # while the frozen conversation receipt schema permits nulls.
                 expected_properties = expected_shape["properties"]
                 expected_properties["message_id"] = {"type": "string", "format": "uuid"}
                 expected_properties["conversation_version"] = {"type": "integer"}

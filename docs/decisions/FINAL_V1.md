@@ -362,3 +362,21 @@ cases. Final `CONTRACT-01` requires the complete relevant live producer
 surface and independent consumer compatibility before release. This
 ownership assignment authorizes governance records. Each implementation task
 still requires fresh human assignment and its own review.
+
+## Owner-approved T22 standalone HTTP submission
+
+The owner approved a standalone-only 201 acceptance receipt with `run_id`,
+`kind: standalone` and `status: pending`. Retained matching replays return the
+original receipt. GET and SSE report current run state. The public request takes
+the prompt and an optional model ID. Project hints remain internal to the
+standalone domain. The submit route drops its unused 404 response and returns
+`410 operation_expired` for matching expired evidence. A different fingerprint
+for the same retained identity returns `409 idempotency_key_conflict`, including
+after expiry. Neither case creates a new run or prolongs retention.
+
+A new request beyond the configured per-owner limit on pending and running
+standalone runs across models returns `429 rate_limited`. Deployments can set a
+positive limit, with a default of one. Retained replay is evaluated before
+model resolution or capacity checks. The owner authorized the scoped contract,
+fixture and traceability updates and retained development version `1.0.0` and
+`/api/v1`. See the [T22 compatibility record](T22_CONTRACT_COMPATIBILITY.md).

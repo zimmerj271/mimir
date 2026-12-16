@@ -460,3 +460,11 @@ The owner authorized these additive test mappings for the T21 domain scope.
 T22 retains public standalone submission. T23 retains operation-ledger cleanup,
 T35 retains full account purge, and T39 retains scheduling and operational
 verification. T34 retains real Mem0 integration.
+
+## T22 standalone HTTP evidence
+
+| Requirement ID | Normative source | T22 scope | Evidence path | Status |
+|---|---|---|---|---|
+| `RUN-STAND-01`, `API-01` | backend/ACCEPTANCE_TESTS.md | Authenticated acceptance and retained replay | `test_t22_lost_ack_replays_durable_receipt_through_terminal_run`, `test_t22_concurrent_quota_is_owner_scoped_and_replay_precedes_admission`, `test_t22_commit_failure_rolls_back_run_and_acceptance` in [real PostgreSQL ASGI tests](tests/integration/test_database.py). Covers lost response, process replacement, owner isolation, lack of archive and ingestion side effects, quota contention and commit rollback. | Candidate, exact SHA in T22 PR |
+| `RUN-STAND-02`, `SSE-STAND-01` | backend/ACCEPTANCE_TESTS.md | Existing standalone retention and terminal transport through a public submission | `test_t22_retained_expiry_preserves_evidence_and_fingerprint_precedence` and standalone completion and cancellation in [real PostgreSQL ASGI tests](tests/integration/test_database.py). Covers terminal SSE state and independent result and operation expiry. | Candidate, exact SHA in T22 PR |
+| `API-TEXT-01`, `CONTRACT-01` | docs/acceptance/REQUIREMENTS.md and backend/ACCEPTANCE_TESTS.md | Standalone HTTP producer | `test_t22_validation_and_browser_transport_preserve_acceptance_state` in [real PostgreSQL ASGI tests](tests/integration/test_database.py), [generated OpenAPI comparison](backend/tests/test_api_conformance.py) and [golden receipt](contracts/fixtures/standalone-accepted.json). T28 retains cross-client conformance. | Candidate, exact SHA in T22 PR |

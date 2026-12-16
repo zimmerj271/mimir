@@ -642,6 +642,7 @@ async def test_genuine_server_failure_is_preserved(harness, source):
     [
         JSONDecodeError("Service JSON failure", "", 0),
         UnicodeDecodeError("utf-8", b"\xff", 0, 1, "Service encoding failure"),
+        ValueError("Service value failure"),
     ],
 )
 @pytest.mark.parametrize("source", ["body", "login"])
