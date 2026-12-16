@@ -28,7 +28,6 @@ DEFERRED = {
     "healthLive",
     "healthReady",
     "listModels",
-    "lookupOperation",
 }
 ARCHIVE_GETS = {"getConversation", "getProject"}
 
@@ -207,7 +206,7 @@ def test_export_is_reproducible_from_production_composition(canonical, generated
 
 def test_operation_coverage_is_explicit(canonical, generated):
     approval, actual = operations(canonical), operations(generated)
-    assert len(approval) == 28 and len(actual) == 20
+    assert len(approval) == 28 and len(actual) == 21
     assert approval.keys() - actual.keys() == DEFERRED
     assert actual.keys() <= approval.keys()
     assert {
@@ -396,3 +395,27 @@ def test_discovery_detail_and_summary_stay_distinct(
         ):
             with pytest.raises(ValidationError):
                 validate(api, schema, candidate)
+
+
+def test_operation_recovery_contract_variants_are_closed(canonical, generated):
+    fixtures = CONTRACTS / "fixtures"
+    legacy = json.loads((fixtures / "operation-known.json").read_text())
+    project = json.loads((fixtures / "operation-project-known.json").read_text())
+    for api in (canonical, generated):
+        schema = operations(api)["lookupOperation"][2]["responses"]["200"]["content"][
+            "application/json"
+        ]["schema"]
+        validate(api, schema, legacy)
+        validate(api, schema, project)
+        for invalid in (
+            {key: value for key, value in project.items() if key != "project_id"},
+            project | {"project_id": None},
+            project | {"status": "completed"},
+            project | {"run_id": legacy["run_id"]},
+            project | {"conversation_id": legacy["conversation_id"]},
+            legacy | {"project_id": None},
+            legacy | {"project_id": project["project_id"]},
+            legacy | {"prompt": "Synthetic prompt"},
+        ):
+            with pytest.raises(ValidationError):
+                validate(api, schema, invalid)

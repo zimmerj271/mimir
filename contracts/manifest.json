@@ -4,7 +4,7 @@
   "contract_version": "1.0.0",
   "hash_algorithm": "sha256",
   "files": {
-    "HTTP_SEMANTICS.md": "4105cb285a37e05d7d745c0679784440f6465165dea62cf69cee124c17106b25",
+    "HTTP_SEMANTICS.md": "b272398c068d6c04b4b6d658eba73cabc24dc0a81a91fc4880d2e59595d45adf",
     "README.md": "0d66d66c43c7dd10c35bf33a5291a49b1f918ca552252638940a1694edcb5cf7",
     "SSE_PROTOCOL.md": "ab0e6597014210f0fb88d5d345bba87ceb3388a680e6d0d5f9401dbd6e68388a",
     "VERSION": "59854984853104df5c353e2f681a15fc7924742f9a2e468c29af248dce45ce03",
@@ -26,7 +26,7 @@
     "fixtures/error.json": "af32b4c72fe955a13194b6532bcae404591f4d97ec02dd42809399f4a9a21ee8",
     "fixtures/history-cases.json": "1f6fc9a1aae803f42e739913c56a660e875502b85cdd7e28ad3d41e2e2c1283a",
     "fixtures/http-errors.json": "5e33329be19f7b976007675b5f3ae87135da0bcf8b42806ac94a603ce410e902",
-    "fixtures/index.json": "e7312caea936651162bca8ff17326bd6d87c3b3117264859fdd2b8bb1f9f6d50",
+    "fixtures/index.json": "5e2d23e14c4dab93604cbf5db015bebc3f9c6735ecaba8d6678b48f2f5752d0b",
     "fixtures/listing-cases.json": "d148ce7efe0c51bbaafd4bc781ff51800e596aa6e798fc69a03beae1e5f54538",
     "fixtures/login-web.json": "44da46499ffe90c01ddda0e5812c21ee5ad01766c35d623d735d43bda0ec2ba4",
     "fixtures/message-content.json": "5204ccf5055eb7c780b66958c6f78d2e0af4de18754f7fbe16514ff276830061",
@@ -34,6 +34,7 @@
     "fixtures/message-submit-unicode.json": "c1b3b38eefb9bcc2eb2bab0b51f2b3f86d6388d74504cff3d0c3c349a917dc8e",
     "fixtures/message-submit.json": "468aac42d6cd0ae36ca262e82286f9b328081d380de1a74ffbad52a1f1aff92a",
     "fixtures/operation-known.json": "f52001b7685b0c7434657325eb8028ad630afa8cf64eaffd7f58a45ee1ffd6ef",
+    "fixtures/operation-project-known.json": "07e37118dec6e881668651ff91b9e7c5735d34d0b40aabdea8b3f45e6756da2e",
     "fixtures/project-create-text-controls.json": "fd64e293757b892d4f14494ce64a729afc8769aa2b94507c0a98fc519ef1bbf1",
     "fixtures/project-create.json": "8eb269c7bf273de08274767b0cbb4d508dffd4b4f97c745b7d3957b6587b5470",
     "fixtures/project-patch.json": "d8047939d85eadb1a6920c0e0981a64a23d399225835a93dd963b9ea47ab6dde",
@@ -53,7 +54,7 @@
     "fixtures/standalone-submit.json": "c08e188faf71a4c6c1444de53020eab56c3e1f2586b3b55b76aad779ee996822",
     "fixtures/user-patch-multibyte.json": "19147e4d3ec919f627a4ef3988ab270fbefe4ff21d9c5eba3dbc5fc23e9ef2fd",
     "fixtures/user-patch.json": "36b39b82f90dd43cce3130a3a6095fe6785251dfbdffc42091b907d7f50eca7f",
-    "openapi.yaml": "ff132d5a4b67b869780e1480f409258acddb94e527253cf3eb022d0ef9a46993",
+    "openapi.yaml": "3504440283ef90a72de11c510cd601b51a1099d8f357d3347de56e4d162b55d5",
     "sse.schema.json": "228c911c6b8777123df8b94f61b378ae4be8961e84fb31001e60bb75e2216555"
   }
 }

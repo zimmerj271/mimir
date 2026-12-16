@@ -6801,7 +6801,7 @@ async def test_t11_http_expired_replay_preserves_evidence_without_replacement(t1
         )
         assert response.status_code == 201
     evidence_sql = (
-        "SELECT operation_type,project_id,conversation_id,request_fingerprint,"
+        "SELECT operation_type,status,project_id,conversation_id,request_fingerprint,"
         "accepted_at,retained_until,tombstone_until,resolved_at FROM runtime.operation_ledger "
         f"WHERE user_id='{rows.user}' ORDER BY operation_type"
     )
@@ -6836,12 +6836,14 @@ async def test_t11_http_expired_replay_preserves_evidence_without_replacement(t1
         rows.actor("SELECT count(*) FROM archive.conversations").stdout.strip()
         == before_count
     )
-    assert (
-        rows.actor(
-            "SELECT count(*) FROM runtime.operation_ledger WHERE resolved_at IS NULL"
-        ).stdout.strip()
-        == "3"
-    )
+    assert rows.actor("""
+        SELECT operation_type,status,resolved_at=accepted_at
+        FROM runtime.operation_ledger ORDER BY operation_type
+    """).stdout.strip().splitlines() == [
+        "branch_create|accepted|t",
+        "conversation_create|accepted|t",
+        "project_create|accepted|t",
+    ]
 
 
 @pytest.mark.asyncio
@@ -9773,3 +9775,679 @@ async def test_t22_commit_failure_rolls_back_run_and_acceptance(t21):
             f"DROP TRIGGER t22_reject_insert ON runtime.operation_ledger; DROP FUNCTION {function}()"
         )
     assert (await t22_post(client, key)).status_code == 201
+
+
+# T23 operation recovery and bounded ledger maintenance on real PostgreSQL 18.
+V011 = "V011__operation_ledger_cleanup.sql"
+T23_PURGE = "runtime.purge_operation_ledger"
+
+
+@pytest.fixture(scope="module")
+def t23_database(tmp_path_factory):
+    stack = DatabaseStack(tmp_path_factory.mktemp("t23-recovery"), through_version=11)
+    try:
+        stack.start()
+        stack.migrate()
+        yield stack
+    finally:
+        stack.cleanup()
+
+
+@pytest_asyncio.fixture
+async def t23_http(t23_database):
+    async with _archive_http_harness(t23_database) as h:
+        yield h
+
+
+def t23_project_receipt(rows, project, key, days, *, resolved=False):
+    resolved_column = ",resolved_at" if resolved else ""
+    resolved_value = f",CURRENT_TIMESTAMP-interval '{days} days'" if resolved else ""
+    return f"""
+        INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,
+            request_fingerprint,project_id,accepted_at,retained_until,tombstone_until{resolved_column})
+        VALUES ('{rows.user}','project_create','{key}',sha256('synthetic'::bytea),
+            '{project}',CURRENT_TIMESTAMP-interval '{days} days',
+            CURRENT_TIMESTAMP-interval '{days} days'+interval '720 hours',
+            CURRENT_TIMESTAMP-interval '{days} days'+interval '1440 hours'{resolved_value})
+    """
+
+
+def t23_touch_cleanup(rows, batch=100):
+    return rows.actor(
+        f"SELECT {T23_PURGE}('{rows.user}',{batch})", role="maintenance"
+    ).stdout.strip()
+
+
+def test_t23_fresh_v011_migration_privileges_and_force_rls(t23_database):
+    stack = t23_database
+    history = "SELECT version,checksum,success FROM public.flyway_schema_history ORDER BY installed_rank"
+    before = stack.sql(history).stdout
+    assert [line.split("|")[0] for line in before.splitlines()] == [
+        f"{n:03}" for n in range(1, 12)
+    ]
+    assert stack.sql("SHOW server_version_num").stdout.strip().startswith("18")
+    stack.migrate()
+    stack.flyway("validate")
+    assert stack.sql(history).stdout == before
+    assert (
+        stack.sql("""
+        SELECT relrowsecurity,relforcerowsecurity
+        FROM pg_class WHERE oid='runtime.operation_ledger'::regclass
+    """).stdout.strip()
+        == "t|t"
+    )
+    assert (
+        stack.sql(f"""
+        SELECT pg_get_userbyid(proowner),prosecdef,proconfig
+        FROM pg_proc WHERE oid='{T23_PURGE}(uuid,integer)'::regprocedure
+    """).stdout.strip()
+        == 'mimir_owner|t|{"search_path=pg_catalog, pg_temp",row_security=on}'
+    )
+    rows = ArchiveRows(stack)
+    rows.seed()
+    rows.actor(
+        t23_project_receipt(rows, rows.project, "protected-row", 61, resolved=True)
+    )
+    for role in RUNTIME:
+        assert stack.sql(f"""
+            SELECT has_function_privilege('mimir_{role}','{T23_PURGE}(uuid,integer)','EXECUTE'),
+                   has_table_privilege('mimir_{role}','runtime.operation_ledger','DELETE,TRUNCATE')
+        """).stdout.strip() == ("t|f" if role == "maintenance" else "f|f")
+        assert (
+            rows.actor(
+                "DELETE FROM runtime.operation_ledger", role=role, check=False
+            ).returncode
+            != 0
+        )
+        if role != "maintenance":
+            assert (
+                rows.actor(
+                    f"SELECT {T23_PURGE}('{rows.user}',1)", role=role, check=False
+                ).returncode
+                != 0
+            )
+    assert (
+        stack.sql(f"""
+        SELECT NOT EXISTS (
+            SELECT FROM pg_proc, LATERAL aclexplode(proacl) a
+            WHERE oid='{T23_PURGE}(uuid,integer)'::regprocedure
+                AND a.grantee=0 AND a.privilege_type='EXECUTE')
+    """).stdout.strip()
+        == "t"
+    )
+    assert (
+        stack.sql(
+            f"SELECT {T23_PURGE}('{rows.user}',1)", "mimir_maintenance", check=False
+        ).returncode
+        != 0
+    )
+    foreign = ArchiveRows(stack)
+    foreign.seed()
+    assert (
+        foreign.actor(
+            f"SELECT {T23_PURGE}('{rows.user}',1)", role="maintenance", check=False
+        ).returncode
+        != 0
+    )
+    for invalid in ("0", "-1", "101", "NULL"):
+        assert (
+            rows.actor(
+                f"SELECT {T23_PURGE}('{rows.user}',{invalid})",
+                role="maintenance",
+                check=False,
+            ).returncode
+            != 0
+        )
+    assert (
+        stack.sql(
+            "SELECT idempotency_key FROM runtime.operation_ledger", "mimir_api"
+        ).stdout.strip()
+        == ""
+    )
+    assert (
+        rows.actor(
+            "SET row_security=off; SELECT idempotency_key FROM runtime.operation_ledger",
+            check=False,
+        ).returncode
+        != 0
+    )
+    assert (
+        rows.actor(
+            "SELECT idempotency_key FROM runtime.operation_ledger"
+        ).stdout.strip()
+        == "protected-row"
+    )
+
+
+def t23_historical_conversation(rows, key, *, branch, resolved):
+    identity = str(uuid.uuid7())
+    accepted_at = "CURRENT_TIMESTAMP-interval '61 days'"
+    # V010 used the application clock for the resource and transaction time
+    # for the receipt. Model their offset without changing PostgreSQL's clock.
+    created_at = f"{accepted_at}+interval '1 millisecond'"
+    parent = f"'{rows.conversation}'" if branch else "NULL"
+    revision = f"'{rows.revision}'" if branch else "NULL"
+    mode = "'replace_message'" if branch else "NULL"
+    kind = "branch_create" if branch else "conversation_create"
+    resolution = accepted_at if resolved else "NULL"
+    rows.actor(f"""
+        INSERT INTO archive.conversations(conversation_id,user_id,project_id,title,
+            parent_conversation_id,branch_point_revision_id,branch_mode,created_at,updated_at)
+        VALUES ('{identity}','{rows.user}','{rows.project}','Synthetic historical conversation',
+            {parent},{revision},{mode},{created_at},{created_at});
+        INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,
+            request_fingerprint,conversation_id,conversation_version,accepted_at,retained_until,
+            tombstone_until,resolved_at)
+        VALUES ('{rows.user}','{kind}','{key}',sha256('synthetic'::bytea),
+            '{identity}',1,{accepted_at},{accepted_at}+interval '720 hours',
+            {accepted_at}+interval '1440 hours',{resolution})
+    """)
+    return identity
+
+
+def test_t23_upgrade_preserves_recorded_and_ambiguous_historical_evidence(tmp_path):
+    stack = DatabaseStack(tmp_path, through_version=10)
+    try:
+        stack.start()
+        stack.migrate()
+        rows, reloaded = ArchiveRows(stack), ArchiveRows(stack)
+        # V010 has no enabled commit timestamp tracking or original-transaction
+        # field. A reload can reproduce the same visible receipt and row values.
+        assert stack.sql("SHOW track_commit_timestamp").stdout.strip() == "off"
+        rows.owner(f"""
+            INSERT INTO archive.users(user_id,status,created_at)
+            VALUES ('{rows.user}','active',CURRENT_TIMESTAMP-interval '120 days')
+        """)
+        unproven, expired, retained = (str(uuid.uuid7()) for _ in range(3))
+        rows.actor(f"""
+            INSERT INTO archive.projects(project_id,user_id,name,created_at) VALUES
+                ('{rows.project}','{rows.user}','Synthetic project',CURRENT_TIMESTAMP-interval '120 days'),
+                ('{unproven}','{rows.user}','Synthetic legacy',CURRENT_TIMESTAMP-interval '61 days'),
+                ('{expired}','{rows.user}','Synthetic expired',CURRENT_TIMESTAMP-interval '61 days'),
+                ('{retained}','{rows.user}','Synthetic retained',CURRENT_TIMESTAMP-interval '20 days');
+            INSERT INTO archive.conversations(conversation_id,user_id,project_id,title,created_at,updated_at)
+                VALUES ('{rows.conversation}','{rows.user}','{rows.project}','Synthetic parent',
+                    CURRENT_TIMESTAMP-interval '120 days',CURRENT_TIMESTAMP-interval '120 days');
+            INSERT INTO archive.messages(message_id,user_id,conversation_id,ordinal,role,status,created_at)
+                VALUES ('{rows.message}','{rows.user}','{rows.conversation}',1,'user','completed',
+                    CURRENT_TIMESTAMP-interval '120 days');
+            INSERT INTO archive.message_revisions(revision_id,user_id,message_id,
+                revision_number,content_text,created_at)
+                VALUES ('{rows.revision}','{rows.user}','{rows.message}',1,'Synthetic legacy revision',
+                    CURRENT_TIMESTAMP-interval '120 days');
+            UPDATE archive.messages SET current_revision_id='{rows.revision}'
+                WHERE message_id='{rows.message}';
+            {t23_project_receipt(rows, unproven, "project-unproven", 61)};
+            {t23_project_receipt(rows, expired, "project-expired", 61, resolved=True)};
+            {t23_project_receipt(rows, retained, "project-retained", 20, resolved=True)};
+            {t23_project_receipt(rows, rows.project, "project-contradictory", 150)}
+        """)
+        reloaded.owner(f"""
+            INSERT INTO archive.users(user_id,status,created_at)
+                VALUES ('{reloaded.user}','active',CURRENT_TIMESTAMP-interval '120 days');
+            INSERT INTO archive.projects(project_id,user_id,name,created_at)
+                VALUES ('{reloaded.project}','{reloaded.user}','Synthetic legacy',
+                    CURRENT_TIMESTAMP-interval '61 days');
+            {t23_project_receipt(reloaded, reloaded.project, "project-bulk-reload", 61)}
+        """)
+        canonical_ids = []
+        for kind in ("conversation", "branch"):
+            for state in ("explicitly-resolved", "unresolved"):
+                canonical_ids.append(
+                    t23_historical_conversation(
+                        rows,
+                        f"{kind}-{state}",
+                        branch=kind == "branch",
+                        resolved=state == "explicitly-resolved",
+                    )
+                )
+
+        history = "SELECT version,checksum FROM public.flyway_schema_history WHERE version<>'011' ORDER BY installed_rank"
+        before = stack.sql(history).stdout
+        evidence = """
+            SELECT idempotency_key,accepted_at,retained_until,tombstone_until,resolved_at
+            FROM runtime.operation_ledger ORDER BY idempotency_key
+        """
+        initial = {
+            line.split("|")[0]: line
+            for line in rows.actor(evidence).stdout.splitlines()
+        }
+        assert len(initial) == 8
+        assert len([row for row in initial.values() if row.endswith("|")]) == 4
+        reload_evidence = reloaded.actor(evidence).stdout.strip()
+        assert reload_evidence.startswith(
+            "project-bulk-reload|"
+        ) and reload_evidence.endswith("|")
+        for table in ("projects", "conversations", "users"):
+            stack.sql(f"VACUUM (FREEZE) archive.{table}")
+        stack.sql("VACUUM (FREEZE) runtime.operation_ledger")
+        shutil.copy(ROOT / "backend/migrations" / V011, stack.migrations / V011)
+        stack.migrate()
+        stack.flyway("validate")
+        assert stack.sql(history).stdout == before
+
+        # The initial bulk transaction includes account provisioning. An
+        # ordinary profile update rewrites only that account tuple. Afterward
+        # both histories satisfy the previous physical-tuple heuristic.
+        tuple_shape = """
+            SELECT p.xmin=l.xmin,p.cmin::text::bigint<l.cmin::text::bigint,
+                   p.created_at=l.accepted_at,u.xmin<>l.xmin
+            FROM runtime.operation_ledger l
+                JOIN archive.projects p USING (user_id,project_id)
+                JOIN archive.users u USING (user_id)
+            WHERE l.idempotency_key IN ('project-unproven','project-bulk-reload')
+        """
+        assert reloaded.actor(tuple_shape).stdout.strip() == "t|t|t|f"
+        assert t23_touch_cleanup(reloaded) == "0"
+        assert (
+            reloaded.actor(f"""
+            UPDATE archive.users SET display_name='Synthetic profile edit'
+            WHERE user_id='{reloaded.user}' AND status='active'
+            RETURNING display_name
+        """).stdout.strip()
+            == "Synthetic profile edit"
+        )
+        assert (
+            reloaded.actor(tuple_shape).stdout.strip()
+            == rows.actor(tuple_shape).stdout.strip()
+            == "t|t|t|t"
+        )
+        assert t23_touch_cleanup(reloaded) == "0"
+        assert reloaded.actor(evidence).stdout.strip() == reload_evidence
+
+        assert t23_touch_cleanup(rows) == "3"
+        deleted = {
+            "project-expired",
+            "conversation-explicitly-resolved",
+            "branch-explicitly-resolved",
+        }
+        final = {
+            line.split("|")[0]: line
+            for line in rows.actor(evidence).stdout.splitlines()
+        }
+        assert final == {key: row for key, row in initial.items() if key not in deleted}
+        assert t23_touch_cleanup(rows) == "0"
+        for identity in canonical_ids:
+            assert (
+                rows.actor(
+                    f"SELECT count(*) FROM archive.conversations WHERE conversation_id='{identity}'"
+                ).stdout.strip()
+                == "1"
+            )
+        assert (
+            rows.actor(
+                f"SELECT count(*) FROM archive.projects WHERE project_id IN ('{expired}','{retained}','{unproven}')"
+            ).stdout.strip()
+            == "3"
+        )
+    finally:
+        stack.cleanup()
+
+
+@pytest.mark.asyncio
+async def test_t23_project_lost_ack_atomicity_and_concealed_expiry(t23_http):
+    from mimir_backend.archive_operations import PostgresOperations
+
+    h, rows = t23_http, t23_http.cases
+    key = "lost-project-ack"
+    path = f"operations/project_create/{key}"
+
+    class LostAcknowledgment(httpx.ASGITransport):
+        async def handle_async_request(self, request):
+            response = await super().handle_async_request(request)
+            assert response.status_code == 201
+            await response.aclose()
+            raise httpx.ReadError("Synthetic lost acknowledgment", request=request)
+
+    async with httpx.AsyncClient(
+        transport=LostAcknowledgment(app=h.app),
+        base_url=h.client.base_url,
+        headers=h.client.headers,
+    ) as client:
+        with pytest.raises(httpx.ReadError, match="Synthetic lost acknowledgment"):
+            await client.post(
+                "projects",
+                json={"name": "Synthetic recovered project"},
+                headers={"Idempotency-Key": key},
+            )
+
+    result = await h.client.get(path)
+    assert result.status_code == 200 and result.headers["cache-control"] == "no-store"
+    payload = result.json()
+    t11_validate("Operation", payload)
+    identity = payload["project_id"]
+    assert payload == {
+        "project_id": identity,
+        "operation_type": "project_create",
+        "status": "accepted",
+        "idempotency_key": key,
+        "run_id": None,
+        "conversation_id": None,
+        "accepted_at": payload["accepted_at"],
+    }
+    assert (
+        rows.actor(
+            f"SELECT project_id,resolved_at=accepted_at FROM runtime.operation_ledger WHERE idempotency_key='{key}'"
+        ).stdout.strip()
+        == f"{identity}|t"
+    )
+    assert (await h.client.get(f"projects/{identity}")).status_code == 200
+    t22_error(await h.foreign.get(path), 404, "operation_unknown")
+
+    original = PostgresOperations.accept
+
+    async def rollback_after_receipt(self, *args):
+        await original(self, *args)
+        raise ArchiveStorageError("Synthetic failure after ledger insert")
+
+    with patch.object(PostgresOperations, "accept", rollback_after_receipt):
+        rejected = await h.client.post(
+            "projects",
+            json={"name": "Synthetic rolled back project"},
+            headers={"Idempotency-Key": "rollback-t23-project"},
+        )
+        t22_error(rejected, 503, "dependency_unavailable")
+    t22_error(
+        await h.client.get("operations/project_create/rollback-t23-project"),
+        404,
+        "operation_unknown",
+    )
+    assert (
+        rows.actor(
+            "SELECT count(*) FROM archive.projects WHERE name='Synthetic rolled back project'"
+        ).stdout.strip()
+        == "0"
+    )
+
+    for age, expected, code in (
+        (29, 200, None),
+        (30, 410, "operation_expired"),
+        (59, 410, "operation_expired"),
+    ):
+        age_key = f"project-age-{age}"
+        rows.actor(t23_project_receipt(rows, identity, age_key, age, resolved=True))
+        lookup = f"operations/project_create/{age_key}"
+        response = await h.client.get(lookup)
+        assert response.status_code == expected
+        if code:
+            t22_error(response, expected, code)
+        t22_error(await h.foreign.get(lookup), 404, "operation_unknown")
+    rows.owner(f"DELETE FROM archive.projects WHERE project_id='{identity}'")
+    for item in (
+        path,
+        "operations/project_create/project-age-30",
+        "operations/project_create/project-age-59",
+        "operations/project_create/unseen-key",
+        "operations/project_create/bad",
+        "operations/unsupported/unseen-key",
+    ):
+        t22_error(await h.client.get(item), 404, "operation_unknown")
+    t22_error(await h.web.get(path), 401, "unauthenticated")
+
+
+@pytest.mark.asyncio
+async def test_t23_legacy_lookup_shapes_ordering_and_fences(t23_http):
+    h, rows = t23_http, t23_http.cases
+    response = await h.client.post(
+        "conversations",
+        json={"title": "Synthetic created conversation", "project_id": rows.project},
+        headers={"Idempotency-Key": "create-t23-legacy"},
+    )
+    assert response.status_code == 201
+    branch_path = f"conversations/{rows.conversation}/branches"
+    branch_command = {
+        "mode": "after_revision",
+        "source_revision_id": rows.revision,
+        "expected_conversation_version": 1,
+    }
+    branch_headers = {"Idempotency-Key": "branch-t23-legacy"}
+    branch = await h.client.post(
+        branch_path, json=branch_command, headers=branch_headers
+    )
+    assert branch.status_code == 201
+    assert rows.actor("""
+        SELECT operation_type,resolved_at=accepted_at
+        FROM runtime.operation_ledger
+        WHERE idempotency_key IN ('create-t23-legacy','branch-t23-legacy')
+        ORDER BY operation_type
+    """).stdout.strip().splitlines() == [
+        "branch_create|t",
+        "conversation_create|t",
+    ]
+    message = await t12_post(h, key="message-t23-legacy")
+    assert message.status_code == 201
+    # Message submission advanced the parent version. The old version still
+    # replays the original branch and accepted message while their receipts exist.
+    replay = await h.client.post(
+        branch_path, json=branch_command, headers=branch_headers
+    )
+    assert replay.status_code == 201 and replay.json() == branch.json()
+    replay = await t12_post(h, key="message-t23-legacy")
+    assert replay.status_code == 201 and replay.json() == message.json()
+    conflict = await t12_post(
+        h, t12_body(text="Synthetic conflicting request"), key="message-t23-legacy"
+    )
+    t22_error(conflict, 409, "idempotency_key_conflict")
+    standalone = await t22_post(h.client, "run-t23-legacy", "Synthetic standalone")
+    assert standalone.status_code == 201
+
+    cases = (
+        (
+            "conversation_create",
+            "create-t23-legacy",
+            response.json()["conversation_id"],
+            None,
+        ),
+        ("branch_create", "branch-t23-legacy", branch.json()["conversation_id"], None),
+        (
+            "message_submit",
+            "message-t23-legacy",
+            rows.conversation,
+            message.json()["run_id"],
+        ),
+        ("standalone_submit", "run-t23-legacy", None, standalone.json()["run_id"]),
+    )
+    for kind, key, conversation, run in cases:
+        path = f"operations/{kind}/{key}"
+        receipt = await h.client.get(path)
+        assert receipt.status_code == 200
+        payload = receipt.json()
+        t11_validate("Operation", payload)
+        assert payload == {
+            "operation_type": kind,
+            "idempotency_key": key,
+            "run_id": run,
+            "conversation_id": conversation,
+            "status": "accepted",
+            "accepted_at": payload["accepted_at"],
+        }
+        t22_error(await h.foreign.get(path), 404, "operation_unknown")
+    run_id = standalone.json()["run_id"]
+    rows.actor(rows.running_sql(run_id), role="worker")
+    rows.actor(
+        f"""
+        UPDATE runtime.model_runs SET status='completed',execution_token=NULL,
+            lease_expires_at=NULL,completed_at=CURRENT_TIMESTAMP,final_text='Synthetic result',
+            result_expires_at=CURRENT_TIMESTAMP+interval '168 hours' WHERE run_id='{run_id}';
+        UPDATE runtime.operation_ledger SET status='completed',resolved_at=CURRENT_TIMESTAMP
+            WHERE run_id='{run_id}'
+        """,
+        role="worker",
+    )
+    result_expiry = datetime.fromisoformat(
+        rows.actor(
+            f"SELECT result_expires_at FROM runtime.model_runs WHERE run_id='{run_id}'"
+        ).stdout.strip()
+    )
+    with patch.object(SystemClock, "now", return_value=result_expiry):
+        t22_error(await h.client.get(f"runs/{run_id}"), 404, "not_found")
+        receipt = await h.client.get("operations/standalone_submit/run-t23-legacy")
+        assert receipt.status_code == 200 and receipt.json()["run_id"] == run_id
+        assert receipt.json()["status"] == "completed"
+    rows.fence(rows.conversation)
+    for kind, key, _, _ in cases[1:3]:
+        t22_error(
+            await h.client.get(f"operations/{kind}/{key}"), 404, "operation_unknown"
+        )
+
+
+def test_t23_cleanup_retention_batch_owner_isolation_and_late_terminal_resolution(
+    t23_database,
+):
+    rows = RuntimeRows(t23_database)
+    foreign = ArchiveRows(t23_database)
+    rows.seed()
+    foreign.seed()
+    for age in (29, 30, 59, 60, 61):
+        rows.actor(
+            t23_project_receipt(
+                rows, rows.project, f"deadline-project-{age}", age, resolved=True
+            )
+        )
+    foreign.actor(
+        t23_project_receipt(
+            foreign, foreign.project, "foreign-deadline", 61, resolved=True
+        )
+    )
+
+    rows.actor(rows.run_sql(kind="standalone"))
+    aged = (
+        rows.operation_sql("late-terminal-proof", kind="standalone_submit")
+        .replace(
+            "retained_until,tombstone_until",
+            "accepted_at,retained_until,tombstone_until",
+        )
+        .replace(
+            "CURRENT_TIMESTAMP+interval '720 hours'",
+            "CURRENT_TIMESTAMP-interval '61 days',CURRENT_TIMESTAMP-interval '31 days'",
+        )
+        .replace(
+            "CURRENT_TIMESTAMP+interval '1440 hours'",
+            "CURRENT_TIMESTAMP-interval '1 day'",
+        )
+    )
+    rows.actor(aged)
+    timestamps = (
+        "SELECT accepted_at,retained_until,tombstone_until FROM runtime.operation_ledger "
+        "WHERE idempotency_key='late-terminal-proof'"
+    )
+    before = rows.actor(timestamps).stdout
+    eligible = (
+        "SELECT idempotency_key FROM runtime.operation_ledger ORDER BY idempotency_key"
+    )
+    assert t23_touch_cleanup(rows, batch=1) == "1"
+    assert rows.actor(eligible).stdout.strip().splitlines() == [
+        "deadline-project-29",
+        "deadline-project-30",
+        "deadline-project-59",
+        "deadline-project-60",
+        "late-terminal-proof",
+    ]
+    assert t23_touch_cleanup(rows, batch=1) == "1"
+    assert t23_touch_cleanup(rows) == "0"
+    assert foreign.actor(eligible).stdout.strip() == "foreign-deadline"
+
+    # Run and receipt terminal resolution are recorded together in the worker
+    # transaction. The original deadlines are already in the past.
+    rows.actor(rows.running_sql(), role="worker")
+    rows.actor(
+        rows.finish_sql()
+        + f""";
+        UPDATE runtime.operation_ledger SET status='cancelled',resolved_at=clock_timestamp()
+        WHERE run_id='{rows.run}'
+        """,
+        role="worker",
+    )
+    assert rows.actor(timestamps).stdout == before
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        jobs = [pool.submit(t23_touch_cleanup, rows, 1) for _ in range(2)]
+        assert sorted(job.result(timeout=15) for job in jobs) == ["0", "1"]
+    assert rows.actor(eligible).stdout.strip().splitlines() == [
+        "deadline-project-29",
+        "deadline-project-30",
+        "deadline-project-59",
+    ]
+    assert (
+        rows.actor(
+            f"SELECT status FROM runtime.model_runs WHERE run_id='{rows.run}'"
+        ).stdout.strip()
+        == "cancelled"
+    )
+    assert (
+        rows.actor(
+            f"SELECT count(*) FROM archive.projects WHERE project_id='{rows.project}'"
+        ).stdout.strip()
+        == "1"
+    )
+    assert (
+        rows.actor(
+            f"SELECT count(*) FROM archive.conversations WHERE conversation_id='{rows.conversation}'"
+        ).stdout.strip()
+        == "1"
+    )
+
+
+@pytest.mark.asyncio
+async def test_t23_cleanup_skips_concurrent_http_replay(t23_http):
+    from mimir_backend.archive_operations import PostgresOperations
+    from mimir_backend.operation_recovery import PostgresOperationCleanup
+
+    h, rows = t23_http, t23_http.cases
+    key = "cleanup-replay-race"
+    headers = {"Idempotency-Key": key}
+    command = {"name": "Synthetic project"}
+    acknowledgement = asyncio.Event()
+    release = asyncio.Event()
+    original = PostgresOperations.replay
+
+    async def hold_resolved_replay(self, kind, request_key, fingerprint):
+        try:
+            return await original(self, kind, request_key, fingerprint)
+        except OperationExpired:
+            acknowledgement.set()
+            await release.wait()
+            raise
+
+    # Use the original producer fingerprint and acceptance trigger. An aged
+    # receipt is a synthetic import with the same fingerprint and owner identity.
+    created = await h.client.post("projects", json=command, headers=headers)
+    assert created.status_code == 201
+    identity = created.json()["project_id"]
+    rows.owner(f"""
+        WITH seed AS (
+            DELETE FROM runtime.operation_ledger WHERE idempotency_key='{key}'
+            RETURNING user_id,operation_type,idempotency_key,request_fingerprint,project_id
+        )
+        INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,
+            request_fingerprint,project_id,accepted_at,retained_until,tombstone_until,resolved_at)
+        SELECT user_id,operation_type,idempotency_key,request_fingerprint,project_id,
+            CURRENT_TIMESTAMP-interval '61 days',CURRENT_TIMESTAMP-interval '31 days',
+            CURRENT_TIMESTAMP-interval '1 day',CURRENT_TIMESTAMP-interval '61 days'
+        FROM seed
+    """)
+    cleanup = PostgresOperationCleanup(h.services.maintenance_database.engine.url)
+    try:
+        with patch.object(PostgresOperations, "replay", hold_resolved_replay):
+            pending = asyncio.create_task(
+                h.client.post("projects", json=command, headers=headers)
+            )
+            try:
+                await asyncio.wait_for(acknowledgement.wait(), 10)
+                assert (
+                    await asyncio.wait_for(cleanup.purge(rows.session.user_id, 1), 10)
+                    == 0
+                )
+            finally:
+                release.set()
+                reply = await asyncio.wait_for(pending, 10)
+            t22_error(reply, 410, "operation_expired")
+        assert await cleanup.purge(rows.session.user_id, 1) == 1
+        t22_error(
+            await h.client.get(f"operations/project_create/{key}"),
+            404,
+            "operation_unknown",
+        )
+        assert (await h.client.get(f"projects/{identity}")).status_code == 200
+        assert rows.actor("SELECT count(*) FROM archive.projects").stdout.strip() == "2"
+    finally:
+        await cleanup.close()

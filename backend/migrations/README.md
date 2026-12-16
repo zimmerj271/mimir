@@ -426,3 +426,38 @@ candidate is revised. Recreate owned disposable stacks from the corrected SQL;
 never repair an old candidate checksum for reuse. If V005 has been applied to a
 retained database, preserve its migration history and obtain separate approval
 for a forward migration instead of applying this revised candidate over it.
+
+## V011 operation ledger cleanup
+
+V011 adds `runtime.purge_operation_ledger(uuid, integer)`. A trusted
+`mimir_maintenance` connection must designate the same owner in its
+transaction-local `app.current_user_id` and function argument. The function
+works under FORCE RLS as the existing NOLOGIN owner with fixed `search_path`.
+Its batch accepts 1–100 rows and returns the number deleted. Competing cleanup
+and replay work is skipped. The routine neither discovers owners nor grants
+direct table privileges.
+
+An eligible synchronous creation receipt has the durable marker
+`resolved_at = accepted_at` and `status = 'accepted'`. V011-era creation writes
+that marker atomically with the resource and receipt. A historical receipt
+already carrying that durable resolution marker follows the same retention
+rules. Shipped V010 creation writes persisted the accepted receipt and verified
+the then-owned resource identity. They left `resolved_at` null and lacked
+a separate attestation of the original creation transaction. Current resource timestamps
+and PostgreSQL tuple transaction IDs cannot recover that attestation after a
+logical import. The cleanup routine never backfills resolution from those
+fields or an account profile change.
+
+Unresolved legacy evidence may persist indefinitely and matching replays can
+continue to return `410 operation_expired` after visibility checks applicable
+to the route. Resolved receipts stay through the original 30-day identity
+and subsequent 30-day tombstone windows. A run-backed receipt needs recorded
+terminal resolution. If it resolves after both windows, it becomes eligible
+on a later pass. No resolution changes either retention clock. The routine
+deletes only ledger rows.
+
+Migrate and validate against PostgreSQL 18 with the checked-in immutable V001–V010
+and the forward V011. Use the existing coordinated backup and restore procedure
+for deployment recovery. Removing the routine or rolling back the service does
+not reconstruct purged receipts. Owner discovery and scheduling remain outside
+T23.

@@ -109,9 +109,9 @@ class PostgresOperations:
             text(
                 "INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,"
                 "request_fingerprint,project_id,conversation_id,conversation_version,"
-                "retained_until,tombstone_until) VALUES (:owner,:kind,:key,:fingerprint,"
+                "retained_until,tombstone_until,resolved_at) VALUES (:owner,:kind,:key,:fingerprint,"
                 ":project,:conversation,:version,CURRENT_TIMESTAMP+interval '720 hours',"
-                "CURRENT_TIMESTAMP+interval '1440 hours')"
+                "CURRENT_TIMESTAMP+interval '1440 hours',CURRENT_TIMESTAMP)"
             ),
             {
                 "owner": self._owner,
