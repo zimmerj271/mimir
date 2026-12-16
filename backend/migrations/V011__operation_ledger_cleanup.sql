@@ -51,16 +51,29 @@ BEGIN
                                     AND (r.status <> l.status OR r.completed_at IS NULL
                                         OR r.completed_at > l.resolved_at)))))
                 OR
-                -- An immutable, accepted, well-typed historical creation
-                -- receipt needs corroborating owned canonical creation evidence.
-                -- Keep ambiguous receipts, including missing resources.
+                -- V010 creates the canonical row before its receipt in one
+                -- transaction, separate from account provisioning. Require
+                -- surviving normal tuple provenance and compatible immutable
+                -- creation times. A logical reload or later update can erase
+                -- this evidence, in which case preserve the receipt.
                 (l.resolved_at IS NULL AND l.run_id IS NULL AND l.status = 'accepted'
+                    AND l.xmin NOT IN ('0'::xid, '1'::xid, '2'::xid)
+                    AND NOT EXISTS (SELECT FROM archive.users u
+                        WHERE u.user_id = l.user_id AND u.xmin = l.xmin)
                     AND ((l.operation_type = 'project_create' AND EXISTS (
                             SELECT FROM archive.projects p WHERE p.user_id = l.user_id
-                                AND p.project_id = l.project_id))
+                                AND p.project_id = l.project_id
+                                AND p.xmin = l.xmin
+                                AND p.cmin::text::bigint < l.cmin::text::bigint
+                                AND p.created_at = l.accepted_at))
                         OR (l.operation_type IN ('conversation_create', 'branch_create') AND EXISTS (
                             SELECT FROM archive.conversations c WHERE c.user_id = l.user_id
                                 AND c.conversation_id = l.conversation_id
+                                AND c.xmin = l.xmin
+                                AND c.cmin::text::bigint < l.cmin::text::bigint
+                                AND c.conversation_version = l.conversation_version
+                                AND c.created_at >= l.accepted_at
+                                AND c.created_at < l.retained_until
                                 AND (c.parent_conversation_id IS NOT NULL) =
                                     (l.operation_type = 'branch_create')))))
             )

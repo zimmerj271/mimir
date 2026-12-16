@@ -438,9 +438,18 @@ and replay work is skipped. The routine neither discovers owners nor grants
 direct table privileges.
 
 The pass may record `resolved_at = accepted_at` for historical non-run creation
-receipts with corroborating owned canonical evidence. An absent or inconsistent
-historical resource leaves unresolved evidence untouched. Eligible operations
-retain their original clocks. A resolved receipt stays through its 30-day
+receipts with corroborating owned canonical evidence. The V010 writer inserts
+the resource before the receipt in one transaction, separate from account
+provisioning. Cleanup requires surviving normal PostgreSQL tuple provenance in
+that order and corroborates it with immutable timestamps. V010 projects and
+receipts have the same database transaction timestamp. V010 conversations and
+branches use the application clock, so their creation time must fall inside
+the original identity interval and their version and branch shape must match.
+Missing or rewritten tuples and a shared account-write transaction leave
+historical evidence unresolved. A logical reload may erase or replace the
+original tuple evidence. V010 has no additional provenance marker for an
+import that reconstructs the same transaction shape. Eligible operations retain
+their original clocks. A resolved receipt stays through its 30-day
 identity and following 30-day tombstone windows. A run receipt with late terminal
 resolution becomes eligible on a subsequent pass after resolution commits, if
 the original tombstone window has ended. Unresolved and ambiguous rows persist

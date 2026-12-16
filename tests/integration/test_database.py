@@ -9917,6 +9917,39 @@ def test_t23_fresh_v011_migration_privileges_and_force_rls(t23_database):
     )
 
 
+def t23_historical_conversation(rows, key, *, branch, age, contradiction=False):
+    identity = str(uuid.uuid7())
+    accepted_value = rows.actor(
+        f"SELECT CURRENT_TIMESTAMP-interval '{age} days'"
+    ).stdout.strip()
+    accepted_at = f"'{accepted_value}'::timestamptz"
+    # The V010 writer used the app clock for creation after the transaction
+    # started. Model its offset without advancing the actual database clock.
+    created_at = (
+        "CURRENT_TIMESTAMP"
+        if contradiction
+        else f"{accepted_at}+interval '1 millisecond'"
+    )
+    parent = f"'{rows.conversation}'" if branch else "NULL"
+    revision = f"'{rows.revision}'" if branch else "NULL"
+    mode = "'replace_message'" if branch else "NULL"
+    creation = f"""
+        INSERT INTO archive.conversations(conversation_id,user_id,project_id,title,
+            parent_conversation_id,branch_point_revision_id,branch_mode,created_at,updated_at)
+        VALUES ('{identity}','{rows.user}','{rows.project}','Synthetic historical conversation',
+            {parent},{revision},{mode},{created_at},{created_at})
+    """
+    kind = "branch_create" if branch else "conversation_create"
+    receipt = f"""
+        INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,
+            request_fingerprint,conversation_id,conversation_version,accepted_at,retained_until,tombstone_until)
+        VALUES ('{rows.user}','{kind}','{key}',sha256('synthetic'::bytea),
+            '{identity}',1,{accepted_at},{accepted_at}+interval '720 hours',
+            {accepted_at}+interval '1440 hours')
+    """
+    return identity, creation, receipt
+
+
 def test_t23_upgrade_preserves_checksums_and_resolves_only_historical_creation_evidence(
     tmp_path,
 ):
@@ -9926,62 +9959,110 @@ def test_t23_upgrade_preserves_checksums_and_resolves_only_historical_creation_e
         stack.migrate()
         rows = ArchiveRows(stack)
         rows.seed()
-        removed = str(uuid.uuid7())
-        branch = str(uuid.uuid7())
+        retained, expired, removed, rewritten = (str(uuid.uuid7()) for _ in range(4))
         rows.actor(f"""
-            INSERT INTO archive.projects(project_id,user_id,name)
-                VALUES ('{removed}','{rows.user}','synthetic');
-            INSERT INTO archive.conversations(conversation_id,user_id,project_id,title,
-                parent_conversation_id,branch_point_revision_id,branch_mode)
-                VALUES ('{branch}','{rows.user}','{rows.project}','synthetic branch',
-                    '{rows.conversation}','{rows.revision}','replace_message');
-            {t23_project_receipt(rows, rows.project, "historical-retained", 20)};
-            {t23_project_receipt(rows, removed, "historical-ambiguous", 61)};
-            INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,
-                request_fingerprint,conversation_id,conversation_version,accepted_at,retained_until,tombstone_until)
-                VALUES ('{rows.user}','conversation_create','historical-conversation',
-                    sha256('synthetic'::bytea),'{rows.conversation}',1,CURRENT_TIMESTAMP,
-                    CURRENT_TIMESTAMP+interval '720 hours',CURRENT_TIMESTAMP+interval '1440 hours'),
-                ('{rows.user}','branch_create','historical-branch',
-                    sha256('synthetic'::bytea),'{branch}',1,CURRENT_TIMESTAMP,
-                    CURRENT_TIMESTAMP+interval '720 hours',CURRENT_TIMESTAMP+interval '1440 hours'),
-                ('{rows.user}','branch_create','historical-branch-expired',
-                    sha256('synthetic'::bytea),'{branch}',1,CURRENT_TIMESTAMP-interval '61 days',
-                    CURRENT_TIMESTAMP-interval '31 days',CURRENT_TIMESTAMP-interval '1 day')
+            INSERT INTO archive.projects(project_id,user_id,name,created_at) VALUES
+                ('{retained}','{rows.user}','Synthetic retained',CURRENT_TIMESTAMP-interval '20 days'),
+                ('{expired}','{rows.user}','Synthetic expired',CURRENT_TIMESTAMP-interval '61 days'),
+                ('{removed}','{rows.user}','Synthetic removed',CURRENT_TIMESTAMP-interval '61 days'),
+                ('{rewritten}','{rows.user}','Synthetic rewritten',CURRENT_TIMESTAMP-interval '61 days');
+            {t23_project_receipt(rows, retained, "project-retained", 20)};
+            {t23_project_receipt(rows, expired, "project-expired", 61)};
+            {t23_project_receipt(rows, removed, "project-missing", 61)};
+            {t23_project_receipt(rows, rewritten, "project-rewritten", 61)};
+            {t23_project_receipt(rows, rows.project, "project-contradictory", 61)}
         """)
         rows.owner(f"DELETE FROM archive.projects WHERE project_id='{removed}'")
+        # Rename rewrites the tuple, even though the timestamp survives.
+        rows.actor(
+            f"UPDATE archive.projects SET name='Synthetic renamed' WHERE project_id='{rewritten}'"
+        )
+        # Timestamp equality alone does not establish the create transaction.
+        rows.actor(f"""
+            INSERT INTO runtime.operation_ledger(user_id,operation_type,idempotency_key,
+                request_fingerprint,project_id,accepted_at,retained_until,tombstone_until)
+            SELECT user_id,'project_create','project-separate-write',sha256('synthetic'::bytea),
+                project_id,created_at,created_at+interval '720 hours',created_at+interval '1440 hours'
+            FROM archive.projects WHERE user_id='{rows.user}' AND project_id='{expired}'
+        """)
+        reloaded = ArchiveRows(stack)
+        reloaded.owner(f"""
+            INSERT INTO archive.users(user_id,status) VALUES ('{reloaded.user}','active');
+            INSERT INTO archive.projects(project_id,user_id,name,created_at)
+                VALUES ('{reloaded.project}','{reloaded.user}','Synthetic bulk reload',
+                    CURRENT_TIMESTAMP-interval '61 days');
+            {t23_project_receipt(reloaded, reloaded.project, "project-bulk-reload", 61)}
+        """)
+        expected = {
+            "project-retained": "true",
+            "project-missing": "unset",
+            "project-contradictory": "unset",
+            "project-rewritten": "unset",
+            "project-separate-write": "unset",
+        }
+        canonical_ids = []
+        for kind in ("conversation", "branch"):
+            is_branch = kind == "branch"
+            for state, age in (
+                ("retained", 20),
+                ("expired", 61),
+                ("contradictory", 61),
+                ("separate-write", 61),
+            ):
+                key = f"{kind}-{state}"
+                identity, create, receipt = t23_historical_conversation(
+                    rows,
+                    key,
+                    branch=is_branch,
+                    age=age,
+                    contradiction=state == "contradictory",
+                )
+                canonical_ids.append(identity)
+                if state == "separate-write":
+                    rows.actor(create)
+                    rows.actor(receipt)
+                else:
+                    rows.actor(f"{create}; {receipt}")
+                if state != "expired":
+                    expected[key] = "true" if state == "retained" else "unset"
+
         history = "SELECT version,checksum FROM public.flyway_schema_history WHERE version<>'011' ORDER BY installed_rank"
         before = stack.sql(history).stdout
         select = """
             SELECT idempotency_key,coalesce((resolved_at=accepted_at)::text,'unset')
             FROM runtime.operation_ledger ORDER BY idempotency_key
         """
-        assert rows.actor(select).stdout.strip().splitlines() == [
-            f"historical-{kind}|unset"
-            for kind in (
-                "ambiguous",
-                "branch",
-                "branch-expired",
-                "conversation",
-                "retained",
-            )
-        ]
+        initial = dict(
+            line.split("|") for line in rows.actor(select).stdout.splitlines()
+        )
+        assert len(initial) == 14 and set(initial.values()) == {"unset"}
+        # Ordinary PG18 freezing retains the insertion provenance. Exercise it
+        # before migration to model older tuples on a live database.
+        for table in ("projects", "conversations", "users"):
+            stack.sql(f"VACUUM (FREEZE) archive.{table}")
+        stack.sql("VACUUM (FREEZE) runtime.operation_ledger")
         shutil.copy(ROOT / "backend/migrations" / V011, stack.migrations / V011)
         stack.migrate()
         stack.flyway("validate")
         assert stack.sql(history).stdout == before
-        assert t23_touch_cleanup(rows) == "1"
-        assert rows.actor(select).stdout.strip().splitlines() == [
-            "historical-ambiguous|unset",
-            "historical-branch|true",
-            "historical-conversation|true",
-            "historical-retained|true",
-        ]
+        assert t23_touch_cleanup(rows) == "3"
+        final = dict(line.split("|") for line in rows.actor(select).stdout.splitlines())
+        assert final == expected
+        assert t23_touch_cleanup(rows) == "0"
+        assert t23_touch_cleanup(reloaded) == "0"
+        assert reloaded.actor(select).stdout.strip() == "project-bulk-reload|unset"
+        for identity in canonical_ids:
+            assert (
+                rows.actor(
+                    f"SELECT count(*) FROM archive.conversations WHERE conversation_id='{identity}'"
+                ).stdout.strip()
+                == "1"
+            )
         assert (
             rows.actor(
-                f"SELECT count(*) FROM archive.conversations WHERE conversation_id='{branch}'"
+                f"SELECT count(*) FROM archive.projects WHERE project_id IN ('{expired}','{retained}')"
             ).stdout.strip()
-            == "1"
+            == "2"
         )
     finally:
         stack.cleanup()
@@ -10033,6 +10114,14 @@ async def test_t23_project_lost_ack_atomicity_and_concealed_expiry(t23_http):
             f"SELECT project_id,resolved_at=accepted_at FROM runtime.operation_ledger WHERE idempotency_key='{key}'"
         ).stdout.strip()
         == f"{identity}|t"
+    )
+    assert (
+        rows.actor(f"""
+        SELECT p.xmin=l.xmin,p.cmin::text::bigint<l.cmin::text::bigint,p.created_at=l.accepted_at
+        FROM runtime.operation_ledger l JOIN archive.projects p USING (user_id,project_id)
+        WHERE l.idempotency_key='{key}'
+    """).stdout.strip()
+        == "t|t|t"
     )
     assert (await h.client.get(f"projects/{identity}")).status_code == 200
     t22_error(await h.foreign.get(path), 404, "operation_unknown")
@@ -10108,6 +10197,19 @@ async def test_t23_legacy_lookup_shapes_ordering_and_fences(t23_http):
         branch_path, json=branch_command, headers=branch_headers
     )
     assert branch.status_code == 201
+    # The unchanged production writer records the creation and receipt in
+    # one transaction, despite using the application time for the archive row.
+    assert rows.actor("""
+        SELECT l.operation_type,c.xmin=l.xmin,c.cmin::text::bigint<l.cmin::text::bigint,
+               c.created_at>=l.accepted_at,
+               c.created_at<l.retained_until,c.conversation_version=l.conversation_version
+        FROM runtime.operation_ledger l JOIN archive.conversations c USING (user_id,conversation_id)
+        WHERE l.idempotency_key IN ('create-t23-legacy','branch-t23-legacy')
+        ORDER BY l.operation_type
+    """).stdout.strip().splitlines() == [
+        "branch_create|t|t|t|t|t",
+        "conversation_create|t|t|t|t|t",
+    ]
     message = await t12_post(h, key="message-t23-legacy")
     assert message.status_code == 201
     # Message submission advanced the parent version. The old version still
