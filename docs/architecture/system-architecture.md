@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-17 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Sections 2.1–2.2 approved; system architecture in development |
+| Status | Section 1 product baseline finalized; Sections 2.1–2.3 approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Sections 2.1–2.2 are approved (SYS-FR-001–SYS-FR-029, owner reviews 2026-12-17). Sections 2.3–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Sections 2.1–2.3 are approved (SYS-FR-001–SYS-FR-047, owner reviews 2026-12-17). Sections 2.4–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.3 — Model inference (including user-owned provider connections) from the finalized Section 1 baseline, using the original Mimir design as a reconciliation input. Sections 2.1–2.2's SYS-FR-001–SYS-FR-029 are approved. Continue the system requirement sequence at SYS-FR-030; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
+**Current next action:** Develop Section 2.4 — Context management from the finalized Section 1 baseline and approved Sections 2.1–2.3, using the original Mimir design as a reconciliation input. SYS-FR-001–SYS-FR-047 are approved. Continue the system requirement sequence at SYS-FR-048; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
 
 
 ## 1. Purpose, Vision and Scope
@@ -518,7 +518,7 @@ The finalized scope integrates the approved D01-09–D01-24 decisions. The probl
 
 ## 2. Functional Requirements
 
-**Status:** In development. Sections 2.1–2.2 approved on 2026-12-17; Sections 2.3–2.9 pending design and owner review.
+**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Sections 2.4–2.9 pending design and owner review.
 
 This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
@@ -859,7 +859,253 @@ Section 2.2 is complete at the functional-requirement level. Begin Section 2.3 w
 
 ### 2.3 Model inference
 
-*Pending:* Determine the expected model-interaction capabilities.
+**Status:** Owner-approved, 2026-12-17. The owner approved SYS-FR-030–SYS-FR-042 and SYS-FR-044–SYS-FR-047, requested clarification of SYS-FR-043, and subsequently approved the revised SYS-FR-043 — Remote inference data boundaries without further considerations. All eighteen requirements are approved; concrete integration feasibility and downstream design remain pending.
+
+The following requirements reconcile the original Mimir inference design, including the historical decision ledger, backend architecture, T13 inference contract, T15 Ollama adapter, T16 execution design, model registry and managed-memory integration, with D01-10, D01-12–D01-14, D01-17–D01-18, D01-20 and D01-23. The original Ollama-only V1 restriction is superseded. Local and remote generation are first-class capabilities; the original implementation and provider-specific contracts are review inputs, not authority to implement unchanged.
+
+#### SYS-FR-030 — Provider-neutral model inference
+
+- **Requirement:** Mimir MUST expose a consistent, provider-neutral model inference capability that supports the integration and replacement of compatible local and remote inference providers without requiring fundamental changes to the conversation archive, working-context management, managed-memory subsystem or public client contracts.
+- **Applicability:** All supported conversational and standalone inference integrations.
+- **Rationale:** Enable composable, independently replaceable provider integrations while maintaining canonical application behavior (D01-12, D01-14, D01-23).
+- **Allocation:** Backend inference architecture; external integration and technology boundaries in Sections 5–6 and 9 and the backend SDD.
+- **Verification:** Demonstrate different supported local and remote providers executing through the common inference boundary without changing canonical application behavior or exposing provider-native objects in public application contracts.
+
+#### SYS-FR-031 — First-class local inference
+
+- **Requirement:** Mimir MUST support local model inference as a fully operational V1 capability, independently of remote provider availability, credentials or subscriptions.
+- **Applicability:** Supported local inference configurations.
+- **Rationale:** Provide a genuine self-hosted execution path, not merely a testing substitute or fallback (D01-10, D01-14).
+- **Allocation:** Local inference integration and Section 9 — Technology architecture.
+- **Verification:** Execute approved conversational and standalone generation, streaming, cancellation and conversation/context integration through a supported local model on suitable hardware with no remote credentials configured.
+
+#### SYS-FR-032 — Fully local operating mode
+
+- **Requirement:** Mimir MUST support an operating mode in which all model operations necessary for the approved core application capabilities execute locally, without transmitting user content to remote inference providers.
+- **Applicability:** All approved inference and memory workloads when local-only operation is selected.
+- **Rationale:** Preserve local-first operation and user control of workload placement independently of remote connections (D01-10, D01-13–D01-14, D01-17).
+- **Allocation:** Inference configuration, managed-memory integration and Section 8 — Security and trust architecture; operational verification in Sections 10–11 and backend SDD.
+- **Verification:** Exercise conversational and standalone inference, memory ingestion, consolidation and retrieval with remote model services inaccessible and no remote credentials required. Verify local-only user and deployment restrictions across interactive and background model workloads.
+
+#### SYS-FR-033 — First-class remote inference
+
+- **Requirement:** Mimir MUST support conversational and standalone inference through approved external model providers while retaining the same authoritative conversation, context and managed-memory capabilities available through local inference.
+- **Applicability:** Supported remote inference connections.
+- **Rationale:** Make remote execution practical on hardware not suited to sustained local generative model execution while preserving canonical local data and continuity (D01-10, D01-12, D01-14).
+- **Allocation:** Backend remote inference integration; Sections 5–6, 8–9 and backend SDD.
+- **Verification:** Execute conversational and standalone inference through an authorized remote connection; verify canonical persistence for conversations and compatible context/memory integration without a separate archive.
+
+#### SYS-FR-034 — Subscription-backed remote inference
+
+- **Requirement:** Mimir MUST evaluate and, subject to successful feasibility verification, support an officially authorized subscription-backed remote inference connection through which eligible users can utilize their own provider subscription entitlements.
+- **Applicability:** Eligible subscription-backed provider connections.
+- **Rationale:** Prefer the owner's existing OpenAI subscription for personal remote inference where an officially supported integration can satisfy the application requirements (D01-10, D01-12–D01-13).
+- **Allocation:** Remote inference integration, provider authorization and Section 9 — Technology architecture; feasibility and trust review in Sections 6 and 8.
+- **Verification:** Demonstrate eligible inference using an officially authorized user subscription entitlement without a separately billed API credential; verify the required feasibility criteria below or return the unresolved integration decision for owner review.
+
+#### SYS-FR-035 — Usage-based remote inference
+
+- **Requirement:** Mimir MUST support at least one remote inference connection through which an authenticated user can utilize their own separately billed provider credentials, independently of subscription-backed inference availability.
+- **Applicability:** User-authorized, usage-based remote connections.
+- **Rationale:** Permit explicit paid remote execution when a subscription is unavailable, exhausted or not preferred, without sharing another user's entitlement (D01-12–D01-14).
+- **Allocation:** Remote inference integration and provider connection management; technology selection in Section 9.
+- **Verification:** Execute inference using a user's separately billed connection while that user's subscription connection is unavailable or unconfigured; confirm no implicit connection substitution.
+
+#### SYS-FR-036 — User-owned provider connection management
+
+- **Requirement:** Mimir MUST allow authenticated users to configure, authorize, inspect, disable and remove their own remote inference-provider connections. Provider connection management MUST remain independent of Mimir account authentication and canonical user identity.
+- **Applicability:** All user-owned remote provider connections.
+- **Rationale:** Support independent personal authorization, multiple connections and different billing routes regardless of application session or account identity (D01-13, SYS-FR-002, SYS-FR-013).
+- **Allocation:** Provider connection management and Section 8 — Security and trust architecture; client-facing operations in Sections 2.7 and 6 and backend SDD.
+- **Verification:** Configure multiple connections, inspect nonsecret status, renew or replace authorization, disable and remove connections; verify that the Mimir identity and existing application data remain unchanged and that removed or disabled connections cannot authorize new work.
+
+#### SYS-FR-037 — Provider credential and entitlement isolation
+
+- **Requirement:** Mimir MUST ensure that every remote inference operation utilizes credentials and provider entitlements authorized for the owning Mimir user. Mimir MUST NOT substitute another user's credentials, subscription, billing account or remote provider connection.
+- **Applicability:** All remote provider operations, including background memory processing.
+- **Rationale:** Maintain the multi-user ownership and bring-your-own-credential boundary for both foreground and asynchronous calls (D01-11–D01-13, SYS-FR-001, SYS-FR-013).
+- **Allocation:** Provider authorization, execution management and Section 8; managed-memory integration in Section 2.5 and backend SDD.
+- **Verification:** Configure distinct remote connections for multiple users, including background memory work; verify that every invocation uses the correct owner-authorized connection and that unauthorized credential access or substitution is denied.
+
+#### SYS-FR-038 — Model discovery and capability inspection
+
+- **Requirement:** Mimir MUST allow an authenticated user to discover the models available through enabled and authorized inference-provider connections and inspect the relevant capabilities and limitations of those models.
+- **Applicability:** Enabled local and user-authorized remote connections.
+- **Rationale:** Allow informed model and billing-route selection across providers that differ in capabilities, entitlement and availability (D01-12–D01-14, D01-16).
+- **Allocation:** Backend model registry and inference-provider integrations; exact discovery and public representations in Sections 6, 8–9 and backend SDD.
+- **Verification:** Discover models via distinct authorized connections; verify correct model/profile identity, route and capability representation and exclusion of disabled or unauthorized models from selectable options.
+
+#### SYS-FR-039 — Explicit model selection and personal defaults
+
+- **Requirement:** Mimir MUST allow an authenticated user to select an authorized model for an inference operation and establish a personal default inference configuration for subsequent operations.
+- **Applicability:** All conversational and standalone inference submissions.
+- **Rationale:** Support predictable personal choices and per-invocation overrides without conflating model identity with provider authorization or billing (D01-12–D01-14, SYS-FR-005).
+- **Allocation:** Model selection, user preferences and Section 2.7 — Client interaction; exact contract and run acceptance semantics in Sections 2.6, 6 and backend SDD.
+- **Verification:** Exercise explicit selection, personal defaults and a permitted deployment-local default when no personal preference exists; reject invalid or unavailable selected configurations without substituting another connection.
+
+#### SYS-FR-040 — Model capability and configuration validation
+
+- **Requirement:** Mimir MUST validate an inference operation against the supported capabilities and configuration of its selected model and provider connection. Unsupported required capabilities or incompatible configuration MUST NOT be silently ignored or misrepresented as supported.
+- **Applicability:** All model configurations and inference requests.
+- **Rationale:** Support heterogeneous providers without pretending their controls, capacities or semantics are identical (D01-14, D01-23).
+- **Allocation:** Model registry, inference integrations and Section 2.4 — Context management; technology evidence in Section 9 and contracts in backend SDD.
+- **Verification:** Submit supported and unsupported configurations to different models; verify correct validation, explicit rejection or reporting of limitations without silently claiming unsupported controls were applied.
+
+#### SYS-FR-041 — Explicit provider switching and fallback
+
+- **Requirement:** Mimir MUST allow authenticated users to explicitly switch between supported and authorized inference models and provider connections while retaining access to their existing conversation and relevant managed memory. Mimir MUST NOT automatically switch to another provider or billing arrangement following an inference failure, quota exhaustion or provider unavailability.
+- **Applicability:** Model changes, provider failures and exhausted usage allowances.
+- **Rationale:** Preserve conversation continuity, cost control and predictable external data boundaries without hidden routing (D01-12–D01-14, D01-20).
+- **Allocation:** Inference selection and Section 2.6 — Execution management; retry/fallback behavior and connection identity in backend SDD.
+- **Verification:** Simulate provider failure, quota exhaustion and revoked authorization; verify explicit failure reporting, no automatic alternative invocation and continuation with existing context following a new authorized user selection.
+
+#### SYS-FR-042 — Independent model workload configuration
+
+- **Requirement:** Mimir MUST support independent model configurations for conversational generation, managed-memory generation and embedding generation. Selecting or changing the conversational model MUST NOT implicitly change the models, provider connections or billing arrangements used for memory processing or embedding generation.
+- **Applicability:** All generative and embedding workloads.
+- **Rationale:** Maintain independent workload placement and billing decisions, and enable practical remote generative operation on limited local hardware while retaining the fully local path (D01-10, D01-14, D01-17, D01-23). The owner approved the extension to separately authorized remote memory generation subject to Mem0 feasibility.
+- **Allocation:** Inference configuration and Section 2.5 — Long-term memory; Sections 7–9 and backend SDD for embedding compatibility and provider isolation.
+- **Verification:** Configure independent workload models/connections; change conversational selection and verify no implicit memory-generation or embedding configuration change. Verify all-local operation and separately selected remote memory-generation operation when its required feasibility is established.
+
+#### SYS-FR-043 — Remote inference data boundaries
+
+- **Requirement:** Mimir MUST transmit only the owning user's information and applicable application instructions required for inference through the selected remote provider connection. Mimir MUST retain authoritative ownership and management of its conversation archive and managed-memory lifecycle independently of external inference providers.
+- **Applicability:** All remote model workloads.
+- **Rationale:** Preserve user isolation, local-first data ownership and independence from external inference providers without introducing redundant data-transfer authorization mechanisms.
+- **Allocation:** Context management, inference integration, managed-memory integration and security architecture.
+- **Verification:** Verify that remote inference receives the applicable owner-scoped working context, that no cross-user data is disclosed, and that external inference providers do not become authoritative dependencies for retrieving canonical conversation history or managed memory.
+
+#### SYS-FR-044 — Streaming model generation
+
+- **Requirement:** Mimir MUST support incremental streaming of model-generated conversational and standalone responses through a normalized, provider-independent interface. Successful inference MUST produce one authoritative, completed result.
+- **Applicability:** All supported conversational and standalone model generation.
+- **Rationale:** Retain streaming-first inference with consistent canonical completion behavior across provider-specific protocols (D01-16, D01-18, SYS-FR-021).
+- **Allocation:** Inference integration, execution management and Section 6 — Integration and communication architecture.
+- **Verification:** Execute streamed inference through deterministic test providers and supported local and remote integrations; verify ordered incremental output and one authoritative completion outcome distinct from provisional content.
+
+#### SYS-FR-045 — Model generation cancellation
+
+- **Requirement:** Mimir MUST allow an authenticated user to request cancellation of an owned model-generation operation and MUST propagate cancellation to the selected inference provider through its supported mechanisms.
+- **Applicability:** Active conversational and standalone generation.
+- **Rationale:** Preserve explicit user control and truthful application execution state without assuming a remote provider can guarantee cessation or eliminate incurred usage (D01-16, D01-18).
+- **Allocation:** Inference provider integrations and Section 2.6 — Execution management.
+- **Verification:** Exercise cancellation before and during execution, including provider limitations and completion races; verify requested versus confirmed state, correct provider propagation where supported, and no false successful response after authoritative cancellation.
+
+#### SYS-FR-046 — Inference failure reporting and retry safety
+
+- **Requirement:** Mimir MUST normalize inference failures into meaningful application-level outcomes and MUST NOT automatically replay an inference operation when doing so could cause duplicate generation, duplicate externally billed usage or contradictory committed results.
+- **Applicability:** All inference-provider operations.
+- **Rationale:** Ensure predictable failure handling and prevent hidden duplicate execution or charges across local and remote providers (D01-12, D01-16, SYS-FR-027, SYS-FR-041).
+- **Allocation:** Inference error normalization and Section 2.6 — Execution management; exact error catalog and retry/reconciliation rules in Sections 6, 11 and backend SDD.
+- **Verification:** Inject transient, permanent and ambiguous provider failures; verify meaningful classification, safe bounded retries only under the approved policy, truthful partial/terminal state, and absence of unintended duplicate execution or provider substitution.
+
+#### SYS-FR-047 — Inference provenance and usage reporting
+
+- **Requirement:** Mimir MUST retain sufficient owner-scoped execution metadata to identify the model and provider connection used for an inference operation, its execution outcome and the usage information reported by the provider when available.
+- **Applicability:** Conversational, standalone and applicable background model operations.
+- **Rationale:** Make local, subscription-backed and usage-based execution traceable without inventing exact usage values or implementing a billing service (D01-12–D01-13, D01-16, D01-20).
+- **Allocation:** Inference execution metadata, security and operational observability in Sections 7–8 and 11 and backend SDD.
+- **Verification:** Execute requests across different model and connection types; verify correct owner-scoped provenance and truthful available or unknown usage information without exposing secret credentials.
+
+#### Reviewed behavioral policies and design boundaries
+
+These dispositions clarify SYS-FR-030–SYS-FR-047 at the system-behavior level. Logical terms identify responsibilities and decisions, not a required schema, registry class, plugin protocol, or implementation technology.
+
+##### Conceptual inference model
+
+| Concept | Meaning |
+|---|---|
+| Inference provider | Integration with a local runtime or external model execution service, responsible for normalizing provider-specific authentication, requests, capabilities, events, errors and cancellation behind the approved inference boundary. |
+| Provider connection | A configured access route to a provider, incorporating the applicable owner or deployment boundary, authorization and billing/entitlement model. Distinct subscription-backed and separately billed connections to the same provider remain distinct selections. |
+| Model profile | A selectable model configuration with identity and validated available capabilities/limitations. Model names alone do not identify an authorized execution route. |
+| Model workload | The purpose of model execution: conversational/standalone generation, managed-memory extraction/consolidation, or embedding generation. These configurations remain independent. |
+
+Mimir owns canonical conversation, context and execution behavior. Mem0 remains initially responsible for its encapsulated managed-memory lifecycle under D01-17; the normalized conversational inference boundary and managed-memory boundary need not share a common provider superclass or force the memory provider through the same implementation interface. Provider-native objects and persistent remote conversation facilities are not required public or canonical application contracts.
+
+##### Selection, authorization and execution policies
+
+| Concern | Reviewed policy and requirement relationship |
+|---|---|
+| Local path | Support local interactive and standalone inference through replaceable runtime integration; local inference remains operational without remote authorization on suitable hardware. An authorized deployment-provisioned local runtime may be shared across users without sharing user data. Ollama remains a candidate (SYS-FR-030–SYS-FR-031). |
+| Local-only mode | Enforce local-only operation per user and support a deployment-wide restriction. Local-only covers interactive and background memory/embedding model workloads, not just conversational selection. No remote credentials or external model calls are required. Define policy changes, queued work handling, administrator controls and egress safeguards downstream (SYS-FR-032). |
+| Remote path | At least one supported, independently usable usage-based remote integration is required. Subscription-backed inference is preferred and conditional on successful feasibility assessment, not guaranteed by possession of a subscription (SYS-FR-033–SYS-FR-035). |
+| Multiple connections | Support multiple owner-authorized remote connections, including distinct routes to one vendor. Users may inspect nonsecret configuration/authorization status, establish, renew/replace, disable and remove their own connections. Neither provider authorization nor its removal changes the Mimir identity. Define in-flight and queued work treatment, revocation, credential retention and account purge downstream (SYS-FR-036–SYS-FR-037). |
+| Credential selection | Every model operation against a remote provider MUST use the selected owner's valid authorization. No implicit deployment-wide paid credential, shared subscription, or other user's entitlement. Apply this rule equally to delayed background workloads; revoke or fail affected operations without another user's credential substitution (SYS-FR-037). |
+| Model discovery | Provide owner-aware discovery for enabled, authorized connections. Identify provider/model, local/remote location, subscription/usage-based route, availability, supported input, context capacity and applicable generation/streaming/cancellation controls and limitations. Validated configuration may supplement provider catalogs; unknown support must not be represented as verified. Exact freshness and unavailable-state semantics remain downstream (SYS-FR-038–SYS-FR-040). |
+| Selection precedence | Explicit request selection takes precedence over the user's configured personal default; a permitted deployment-local default is eligible only when no personal default is configured. If no applicable selection exists, require a valid choice. An explicit or personal selection that is invalid, disabled, unavailable or unauthorized is rejected/reported, not silently replaced by a lower-precedence choice. Persistent project/conversation-level defaults are deferred (SYS-FR-039, SYS-FR-041). |
+| Continuing paid use | A user may explicitly select a usage-based connection as a personal default for ordinary inference, without a new confirmation for each invocation. The chosen configuration includes connection and billing route, not merely model identifier. Workload-specific defaults do not implicitly authorize another workload (SYS-FR-035, SYS-FR-039, SYS-FR-042–SYS-FR-043). |
+| Capability validation | Support a small common conversational capability set while explicitly representing differences. Unsupported required controls, context constraints or incompatible configuration cannot be silently ignored. No requirement for every provider to implement identical temperature, reasoning, structured-output, token-limit or cancellation controls; Section 2.4 must define safe effective context/input and output limits for each supported route (SYS-FR-040). |
+| Explicit switching | Switching models/connections preserves canonical archive and access to relevant memory. A failure, exhausted allowance or lapsed authorization does not authorize an automatic model or provider substitution, including a local/free fallback. Require the user to select an alternative or restore the selected connection. Retrying an ambiguous accepted operation is distinct from explicitly initiating new generation; Section 2.6 defines safe retry rules (SYS-FR-041, SYS-FR-046). |
+| Remote data boundary | Explicit selection or configuration of a remote provider for a particular model workload constitutes authorization to transmit the applicable inference context to that provider. No separate data-transfer authorization workflow is required in V1. Possession or configuration of a connection alone does not select it for all workloads. Maintain owning-user isolation, workload placement, selected connection and applicable application instructions. No separate consent screen, per-request confirmation, content-classification framework or outbound-data approval mechanism is required. The canonical archive and durable managed-memory lifecycle remain under Mimir's authority (SYS-FR-001, SYS-FR-032, SYS-FR-037, SYS-FR-041–SYS-FR-043). |
+| Streaming and completion | Streaming-first generation for both conversational and standalone inference; a nonstreaming consumer may collect the stream. Normalize output ordering and terminal outcome without treating fragments or interrupted results as successful canonical assistant content. Exact events, completion, recovery and materialization rules remain in Sections 2.6 and 6 (SYS-FR-021, SYS-FR-044). |
+| Cancellation | User requests cancellation of owned work; propagate through the provider's available mechanism where applicable. A request is not confirmed cancellation. Authoritative terminal-state races and partial output are governed by execution design. Do not promise confirmed remote cessation or absence of charges solely because Mimir accepts cancellation (SYS-FR-045). |
+| Failure and retry | Distinguish configuration, authorization, exhausted entitlement/quota, provider availability, context capacity, interrupted output and ambiguous external outcome. Bounded automatic retry only when the approved execution policy establishes safety; no blind replay of ambiguous or potentially duplicate chargeable work. Exact retry limits and reconciliation are deferred (SYS-FR-046). |
+| Provenance and usage | Retain relevant owner-scoped model and connection identities, local/subscription/usage route, applicable configuration version, timing, terminal outcome and provider-reported usage if available. Represent unavailable usage as unknown; do not fabricate exact tokens or costs. No central billing, chargeback or cost guarantee (SYS-FR-047). |
+
+##### Independent workload configuration
+
+| Workload | V1 placement and authorization |
+|---|---|
+| Conversational and standalone generation | Required local and remote paths. Subscription-backed path preferred, subject to successful feasibility verification; independently billed user-owned path required. |
+| Memory extraction and consolidation | Required local capability. Include at least one independently configured and explicitly selected user-authorized remote generative integration, subject to verifying Mem0 compatibility and enforcing per-user authorization. This is an approved extension of the original local-only memory-generation direction (SYS-FR-042). Do not infer that a subscription connection also supports or authorizes background memory-generation calls. |
+| Embedding generation | Retain local embeddings as the V1 direction. Remote embeddings are deferred. Preserve a consistent embedding representation and controlled compatibility/migration strategy across memory ingestion and retrieval; do not change embedding configuration when conversational model or billing route changes. Section 2.5 and Sections 7 and 9 establish the exact embedding configuration and migration boundaries. |
+
+Illustrative workload combinations (not provider/model commitments):
+
+| Workload | Fully local | Hybrid | Remote generative workloads |
+|---|---|---|---|
+| Conversational generation | Local | Subscription-backed or separately billed remote | Subscription-backed or separately billed remote |
+| Memory generation | Local | Local | Separately selected and authorized remote generation |
+| Embeddings | Local | Local | Local |
+| Canonical data | Self-hosted | Self-hosted | Self-hosted |
+
+The configurations preserve the same canonical archive and managed-memory lifecycle. Separately selecting an authorized remote model for memory extraction/consolidation authorizes the applicable remote processing for that workload, not an additional consent step per job. No automatic inference provider fallback or change to the embedding configuration follows conversational provider failure. Detailed scope of configuration, model-profile versions, queued work capture/revalidation and memory-provider execution are downstream decisions.
+
+##### Required feasibility review and technology candidates
+
+Section 9 must review these candidates and record validation evidence before approving specific integrations or versions. No provider capability is assumed proven by this functional baseline.
+
+| Candidate | Required disposition |
+|---|---|
+| Ollama | Evaluate as initial local model runtime against first-class local inference, fully local managed-memory operation and the provider replacement boundary. |
+| OpenAI Sign in with ChatGPT | Preferred officially documented subscription-backed integration. Validate registration and intended self-hosted deployment eligibility, owner-bound authorization/renewal/revocation, account-specific model discovery, streaming/completion, cancellation limitations, supported controls, allowance exhaustion, and compatibility with Mimir-owned context and history. If infeasible, escalate to owner review; do not use unofficial access or silently substitute separately billed usage. |
+| OpenAI API | Preferred initial separately billed remote integration candidate. Validate user-owned API credentials, capability and billing-route distinction, streaming and failure handling. |
+| Anthropic and other providers | Additional candidate integrations through compatible provider adapters, not mandatory V1 implementations. OpenAI-compatible endpoints may be evaluated; this does not authorize arbitrary user-provided network destinations or unrestricted provider plugins. |
+| Mem0 | Selected initial managed-memory provider under D01-17. Validate local and separately authorized remote memory-generation compatibility, owner-specific configuration and credentials in concurrent background execution, local embedding operation, memory lifecycle requirements and safe failure handling. If the required remote generation extension is infeasible, escalate rather than weaken isolation or silently substitute another inference route. |
+| Qwen3-Embedding-4B | Original local embedding candidate; validate model configuration, accuracy/adequacy, vector compatibility, runtime and memory-provider requirements. No embedding dimension, version or runtime is finalized by this section. |
+
+**Non-normative feasibility references:** [OpenAI Sign in with ChatGPT overview](https://developers.openai.com/siwc/token-sharing-open-source), [models and inference](https://developers.openai.com/siwc/token-sharing-open-source/models-and-inference), [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations), and [separate API billing](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform), reviewed during Section 2.3 development. The documented integration supports eligible plan-backed inference; preview limitations include streaming and restrictions on certain generation controls. This is documentation evidence, not a Mimir interoperability test or a guarantee of plan coverage, supported background extraction, embedding access, cost or eventual cloud eligibility. Recheck the current provider documentation and validate the selected integration during technology review.
+
+#### Additional scope dispositions
+
+| Concern | V1 disposition |
+|---|---|
+| Local and remote conversational inference | Both required; no separate archive or distinct memory system for each provider. |
+| Subscription-backed inference | Preferred, conditional on successful feasibility review. |
+| Usage-based remote inference | At least one owner-authorized provider required; not a requirement to ship every adapter. |
+| Remote memory generation | Included subject to explicit per-workload selection and successful Mem0 feasibility. Local memory generation remains mandatory. |
+| Local embeddings | Initial V1 direction; remote embeddings deferred. |
+| Automatic provider fallback and model routing | Excluded for V1, including automatic local/free fallback. |
+| Provider-specific features | Represent explicitly; V1 does not require feature parity beyond approved core capabilities. |
+| Separate data-transfer authorization | Not required; explicit workload-specific selection or configuration is sufficient. User isolation and authorized connection boundaries remain mandatory. |
+| Central billing and chargeback | Excluded; report provider usage when available without fabricating charges or cost guarantees. |
+| Custom inference runtime, agent harness and tool execution | Deferred consistent with D01-20 and D01-23. |
+
+#### Deferred design decisions and downstream dependencies
+
+| Concern | Assigned design boundary |
+|---|---|
+| Model-compatible context assembly, effective capacities, optional versus mandatory content, token estimates and output reservation | Section 2.4 and backend SDD. |
+| Memory-generation and embedding configuration, local/remote Mem0 capability, user-scope enforcement, embedding compatibility and retrieval/ingestion semantics | Section 2.5; Sections 7–9; backend SDD. |
+| Provider authorization validity at execution, queued work capture versus current policies, no duplicate billable execution, cancellation races, checkpoint/finalization, retry and recovery | Section 2.6; Sections 7–8 and 11; backend SDD. |
+| Model registry discovery, availability and refresh semantics, canonical model/profile/connection metadata, user preferences and client contract | Sections 2.7, 6–7 and backend SDD; future client SDDs for user interaction. |
+| Connection removal, credential and execution provenance lifecycle, account deletion and retention | Section 2.8; Sections 7–8 and 11; backend SDD. |
+| Deployment-local defaults, permitted providers, local-only deployment policies, model/runtime configuration and health | Section 2.9; Sections 8–11 and backend SDD. |
+| Secret storage, subscription OAuth/credential lifecycle, user ownership, trust boundary enforcement and remote provider endpoints | Section 8 and backend SDD; no separate data-transfer consent workflow for V1. |
+| Adapters, exact API transports, provider-specific capabilities and limitations, subscription route and remote memory-generation feasibility | Sections 5–6, 8–9 and backend SDD; explicit owner review on infeasibility. |
+| Usage, provenance, observability and resource policies | Sections 3, 7–8 and 11 and backend SDD; no billing platform. |
+
+Section 2.3 is complete at the functional-requirement level. Begin Section 2.4 with SYS-FR-048. No technology selections, feasibility outcomes, exact provider contracts or downstream implementation decisions are approved by omission; implementation and verification remain pending.
 
 ### 2.4 Context management
 
