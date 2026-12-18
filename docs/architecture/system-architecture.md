@@ -3,12 +3,12 @@
 | Attribute | Value |
 |---|---|
 | Intended repository location | `docs/architecture/system-architecture.md` |
-| Date | 2026-12-17 |
+| Date | 2026-12-18 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Sections 2.1–2.3 approved; system architecture in development |
+| Status | Section 1 product baseline finalized; Sections 2.1–2.4 approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Sections 2.1–2.3 are approved (SYS-FR-001–SYS-FR-047, owner reviews 2026-12-17). Sections 2.4–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Sections 2.1–2.4 are approved (SYS-FR-001–SYS-FR-062, owner reviews 2026-12-17–2026-12-18). Sections 2.5–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.4 — Context management from the finalized Section 1 baseline and approved Sections 2.1–2.3, using the original Mimir design as a reconciliation input. SYS-FR-001–SYS-FR-047 are approved. Continue the system requirement sequence at SYS-FR-048; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
+**Current next action:** Develop Section 2.5 — Long-term memory from the finalized Section 1 baseline and approved Sections 2.1–2.4, using the original Mimir design as a reconciliation input. SYS-FR-001–SYS-FR-062 are approved. Continue the system requirement sequence at SYS-FR-063; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
 
 
 ## 1. Purpose, Vision and Scope
@@ -518,7 +518,7 @@ The finalized scope integrates the approved D01-09–D01-24 decisions. The probl
 
 ## 2. Functional Requirements
 
-**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Sections 2.4–2.9 pending design and owner review.
+**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Sections 2.5–2.9 pending design and owner review.
 
 This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
@@ -1109,7 +1109,235 @@ Section 2.3 is complete at the functional-requirement level. Begin Section 2.4 w
 
 ### 2.4 Context management
 
-*Pending:* Determine the required working-context and selection capabilities.
+**Status:** Owner-approved, 2026-12-18. All fifteen requirements SYS-FR-048–SYS-FR-062 approved without modification or additional considerations.
+
+The following requirements reconcile the historical backend architecture, T14 working-context assembler, T34 memory retrieval, prompt and memory contract and context acceptance criteria with the finalized Section 1 baseline and approved Sections 2.1–2.3. The historical conflict between optional context allocation and overflow eviction is resolved by the reviewed priority policy below. Historical physical structures and wire formats are not independent implementation authority.
+
+#### SYS-FR-048 — Independent working-context assembly
+
+- **Requirement:** Mimir MUST construct a request-specific working context independently of the selected inference provider and managed-memory implementation. Working-context assembly MUST NOT modify the canonical conversation archive or managed-memory state.
+- **Applicability:** All conversational and standalone inference requests.
+- **Rationale:** Preserve composable architecture and distinct responsibilities of authoritative archive, managed memory and transient working context (D01-16–D01-18, D01-23, SYS-FR-030).
+- **Allocation:** Backend context management; logical boundaries and integration design in Sections 5–7 and the backend SDD.
+- **Verification:** Construct equivalent working contexts using different supported inference and memory integrations; verify that assembly does not modify persistent application state.
+
+#### SYS-FR-049 — Authorized context source selection
+
+- **Requirement:** Mimir MUST restrict working-context construction to the current request, applicable application instructions and information accessible within the owning user's authorized resource boundary.
+- **Applicability:** All working-context source retrieval and assembly.
+- **Rationale:** Reinforce user isolation and selected workload/provider boundaries without a distinct data-transfer consent system (D01-11, D01-13, SYS-FR-001, SYS-FR-037, SYS-FR-043).
+- **Allocation:** Context gathering and Section 8 — Security and trust architecture.
+- **Verification:** Attempt context assembly using another user's conversation, project or memory information; verify unauthorized content cannot enter model input.
+
+#### SYS-FR-050 — Instruction precedence
+
+- **Requirement:** Mimir MUST distinguish application-level instructions, applicable user-defined project instructions and the current user request, preserving their respective instruction authority during working-context assembly.
+- **Applicability:** All assembled requests containing instructions or reference information.
+- **Rationale:** Preserve application constraints and explicit user intent while incorporating project-level guidance and avoiding unintended promotion of retrieved information (SYS-FR-015, SYS-FR-043).
+- **Allocation:** Context management and inference-provider serialization; trust and enforcement in Section 8 and backend SDD.
+- **Verification:** Construct conflicting application, project, current-request and retrieved-memory inputs; verify their intended roles and authority are preserved in the context representation.
+
+#### SYS-FR-051 — Branch-aware conversation history selection
+
+- **Requirement:** Mimir MUST select historical conversational context from the authoritative visible history of the target conversation, preserving chronological order and exact inherited message content.
+- **Applicability:** All persistent conversational inference, including nested branches.
+- **Rationale:** Respect independent branch history without incorporating excluded parent suffixes or repeating the current input (SYS-FR-020–SYS-FR-025).
+- **Allocation:** Conversation management and context gathering; information model in Section 7.
+- **Verification:** Construct context for ordinary and nested branches, editing and regeneration; verify selected history belongs to the branch's visible history, retains exact content and order, and represents the current request exactly once.
+
+#### SYS-FR-052 — Managed-memory context retrieval
+
+- **Requirement:** Mimir MUST retrieve relevant managed memories within the authenticated user's ownership boundary for ordinary conversational and standalone inference, subject to the applicable context policy and available memory subsystem capabilities.
+- **Applicability:** Conversational and standalone inference.
+- **Rationale:** Carry relevant durable knowledge across conversation/project boundaries and avoid a separate application-owned semantic retrieval engine (D01-09, D01-16–D01-18, D01-23).
+- **Allocation:** Context gathering and Section 2.5 — Long-term memory.
+- **Verification:** Retrieve relevant owned memories across conversations and projects; verify owner isolation, provider relevance ordering and that project affinity does not become a restrictive memory partition.
+
+#### SYS-FR-053 — Standalone inference context
+
+- **Requirement:** Mimir MUST support construction of a working context for standalone inference without requiring a persistent conversation, canonical message history or newly created conversation record.
+- **Applicability:** Standalone inference as defined by D01-18.
+- **Rationale:** Provide memory-enhanced one-shot inference without implicit conversation creation, history retrieval or ingestion (D01-18, SYS-FR-016, SYS-FR-033).
+- **Allocation:** Context management and Section 2.6 — Execution management; client selection in Section 2.7.
+- **Verification:** Execute a standalone request without a conversation identifier; verify relevant memory retrieval, no implicit conversational history, project instructions only for explicitly supplied owned project context, and no persistent conversation creation or ingestion.
+
+#### SYS-FR-054 — Context consistency during execution
+
+- **Requirement:** Mimir MUST construct each accepted inference operation's working context from a coherent, identifiable set of applicable conversation state, project instructions, model configuration and retrieved memory information.
+- **Applicability:** Accepted conversational and standalone inference operations.
+- **Rationale:** Make queued and concurrent execution consistent with accepted operation intent while accounting for eventually consistent managed memory and current authorization (SYS-FR-026–SYS-FR-027, SYS-FR-036–SYS-FR-043).
+- **Allocation:** Context management, Section 2.6 — Execution management and Section 7 — Data and information architecture.
+- **Verification:** Modify conversation metadata, project instructions or model preferences after request acceptance; verify the operation uses its applicable accepted context configuration, gathers memory under the approved policy, and does not bypass subsequent access restrictions.
+
+#### SYS-FR-055 — Model-aware context budgeting
+
+- **Requirement:** Mimir MUST construct working contexts within the validated effective input and output capacity constraints of the selected model and provider connection.
+- **Applicability:** All supported inference configurations.
+- **Rationale:** Preserve safe and truthful request construction across heterogeneous model context windows, request formats, tokenization facilities and output controls (SYS-FR-038–SYS-FR-040).
+- **Allocation:** Context assembler, model registry and inference integrations; technology capability validation in Section 9 and backend SDD.
+- **Verification:** Generate contexts for models with differing capacities and tokenization characteristics; verify that the final serialized request satisfies the validated effective budget, including protocol overhead and required reservations; distinguish exact counting from conservative estimation.
+
+#### SYS-FR-056 — Mandatory context preservation
+
+- **Requirement:** Mimir MUST preserve the complete mandatory input required for an inference request. When mandatory input and required execution reservations exceed the selected model's effective capacity, Mimir MUST reject the operation explicitly rather than silently truncate mandatory content.
+- **Applicability:** All context assembly operations.
+- **Rationale:** Protect immediate user intent and applicable instructions from hidden truncation, including under model/provider changes (D01-16, SYS-FR-040–SYS-FR-041).
+- **Allocation:** Context management; typed error and execution semantics in Sections 2.6 and 6.
+- **Verification:** Exercise requests whose mandatory inputs or required reservations exceed the model budget; verify explicit failure, no silent truncation and no automatic model/provider fallback.
+
+#### SYS-FR-057 — Prioritized optional context allocation
+
+- **Requirement:** Mimir MUST allocate the remaining context capacity between recent conversational history, relevant managed memories and older conversational history according to a defined, deterministic selection policy.
+- **Applicability:** Contexts containing optional history and memory candidates.
+- **Rationale:** Preserve immediate conversational continuity and relevant durable knowledge before older history; reconcile the historical inconsistency between allocation and eviction priorities (D01-09, D01-16–D01-17).
+- **Allocation:** Working-context assembler; exact configuration, selection and accounting algorithm in backend SDD.
+- **Verification:** Exercise small and large model budgets with varying history and memory availability; verify selection priorities, redistribution of unused capacity, deterministic reverse-priority eviction and mandatory content preservation.
+
+#### SYS-FR-058 — Coherent context units and duplicate suppression
+
+- **Requirement:** Mimir MUST preserve the logical integrity of selected conversation and memory information during context budgeting and MUST prevent unintended duplication of context elements.
+- **Applicability:** Optional context selection and final budget reconciliation.
+- **Rationale:** Preserve original message/turn meaning and memory content without corrupting chronology or erasing intentional repeated events (SYS-FR-020–SYS-FR-021, SYS-FR-051).
+- **Allocation:** Context management; logical units, source identities, and duplicate equivalence criteria in backend SDD.
+- **Verification:** Exercise oversized memory records, incomplete historical turns, repeated legitimate messages and duplicate retrieval results; verify coherent selection without silent modification of source content or fabricated responses.
+
+#### SYS-FR-059 — Deterministic context assembly
+
+- **Requirement:** Mimir MUST produce equivalent working-context selection, ordering and assembly diagnostics when supplied with identical context candidates, model configuration and context policy.
+- **Applicability:** Working-context assembly and capacity reconciliation.
+- **Rationale:** Enable independently testable, reproducible selection without dependent model calls or hidden mutations; retrieval results may evolve between invocations (SYS-FR-048, SYS-FR-057).
+- **Allocation:** Backend context management; deterministic candidate identity/order and counting seams in backend SDD.
+- **Verification:** Repeat assembly with identical supplied inputs, model configuration, policy and applicable counting inputs; verify equivalent selected content, ordering and diagnostics without external calls or persistent state changes during selection and assembly.
+
+#### SYS-FR-060 — Context source and instruction integrity
+
+- **Requirement:** Mimir MUST preserve distinctions between application instructions, user instructions, historical conversation content and retrieved memory information when representing working context for an inference provider. Retrieved or historical content MUST NOT acquire privileged instruction authority merely through its inclusion in the context.
+- **Applicability:** Context assembly and provider-specific request serialization.
+- **Rationale:** Prevent accidental elevation of untrusted historical or retrieved text into application instructions while preserving genuine user intent (SYS-FR-049–SYS-FR-050).
+- **Allocation:** Context management, inference integration and Section 8 — Security and trust architecture.
+- **Verification:** Assemble historical messages and memory records containing instruction-like text or delimiter characters; verify that source identities, roles and intended authority are preserved during serialization.
+
+#### SYS-FR-061 — Context degradation and unavailable information
+
+- **Requirement:** Mimir MUST distinguish between unavailable optional context sources, unavailable mandatory context sources and context ownership or integrity failures. Inference MAY proceed with an explicitly degraded context when optional managed memory is unavailable, but MUST NOT proceed when mandatory context or its ownership cannot be established.
+- **Applicability:** All context acquisition and assembly failures.
+- **Rationale:** Maintain assistant availability during optional memory outages without misrepresenting missing required context or risking cross-user disclosure (D01-16–D01-17, SYS-FR-001, SYS-FR-040, SYS-FR-049).
+- **Allocation:** Context management, managed-memory integration and Section 2.6 — Execution management.
+- **Verification:** Inject optional memory outages, empty retrieval, budget omissions, mandatory source failures and ownership violations; verify distinct normal, degraded or failed outcomes and fail-closed behavior for ownership/integrity uncertainty.
+
+#### SYS-FR-062 — Context provenance and diagnostics
+
+- **Requirement:** Mimir MUST retain sufficient owner-scoped diagnostic information to identify the context policy, selected context sources, applicable model configuration, context-budget estimates and any relevant omissions or degradation associated with an inference operation.
+- **Applicability:** Accepted inference operations and context construction diagnostics.
+- **Rationale:** Support architectural verification and troubleshooting without introducing additional raw assembled-prompt retention or credential exposure (SYS-FR-047, SYS-FR-059).
+- **Allocation:** Context management, execution metadata and operational observability; Sections 7–8 and 11 and backend SDD.
+- **Verification:** Inspect diagnostic evidence for successful, degraded and failed context assembly; verify meaningful owner-scoped provenance, counting method and omission information without raw assembled-prompt or credential disclosure.
+
+#### Reviewed behavioral policies and design boundaries
+
+These policies clarify the approved functional requirements. They identify logical responsibilities and observable behavior, not prescribed class signatures, exact prompt schemas, tokenization libraries, numerical limits, persistence mechanisms or provider-specific details.
+
+##### Information domains and logical context flow
+
+| Domain | Responsibility |
+|---|---|
+| Canonical conversation archive | Authoritative persistent conversation history and immutable inherited content; backend-owned. |
+| Managed memory | Durable user-scoped information extracted, consolidated, maintained and retrieved by the replaceable managed-memory provider; Mem0 initially. |
+| Working context | Transient request-specific model input assembled by Mimir from applicable instructions, current request, selected visible history and relevant authorized memories; not another authoritative information store. |
+
+Context gathering acquires the applicable authorized sources through existing application/managed-memory boundaries. Context assembly selects, orders, budgets and represents the supplied inputs deterministically and without persistent mutations or external calls. Provider integration serializes the resulting logical working context into compatible requests. The assembler MUST NOT perform memory extraction/consolidation, archive persistence, direct vector-store search or model inference. No shared physical interface between the inference and managed-memory providers is implied (D01-23, SYS-FR-048, SYS-FR-059).
+
+##### Instruction authority and context source integrity
+
+| Priority | Source | Reviewed behavior |
+|---|---|---|
+| Highest | Application instructions | Application-defined constraints and behavior; user-defined content cannot override enforced system or security boundaries. |
+| Immediate intent | Current user request | Explicit immediate task; may intentionally override a conflicting project-level user preference for this request. |
+| Persistent guidance | Applicable project instructions | User-defined standing guidance applicable to the associated or explicitly supplied owned project; mandatory inclusion when applicable, subordinate to application constraints and current explicit user intent. |
+| Reference | Historical conversation and retrieved managed memories | Relevant prior information and context, not newly privileged application instructions. Earlier user guidance can inform a continuing task without being automatically elevated above the current request. |
+
+Maintain source distinctions and intended roles during normalized assembly and provider-specific serialization. Retrieved or historical instruction-like text cannot become privileged merely through formatting, role conversion or delimiter interpretations. This is an architectural integrity requirement, not a guarantee of perfect model obedience. Actual data and operation authorization MUST be enforced outside the generation model. The precise normalized roles, provider mapping and treatment of incompatible provider request formats belong in Sections 6, 8–9 and the backend SDD (SYS-FR-049–SYS-FR-050, SYS-FR-060).
+
+##### Context acquisition, ownership and consistency
+
+| Concern | Reviewed policy and requirement relationship |
+|---|---|
+| Owner scope | All gathered information is within the authenticated owning user's resource boundary, with applicable application instructions. Selecting a remote connection for the workload authorizes the applicable transfer; no separate transfer-consent workflow (SYS-FR-001, SYS-FR-037, SYS-FR-043, SYS-FR-049). |
+| Branch history | Use the target conversation's exact visible history and inherited prefix in chronological order. Excluded parent suffixes, sibling histories and future ancestor messages are not conversation context merely by lineage. Relevant independently retrieved owned memories may originate from other branches or projects. Represent the current user input exactly once, including edit and regeneration operations (SYS-FR-020, SYS-FR-023–SYS-FR-025, SYS-FR-051). |
+| Managed-memory retrieval | Ordinary conversational and standalone inference retrieves relevant user-scoped memory subject to approved policy and capacity. Use the current request as the primary retrieval query; bounded relevant recent context may assist ambiguous follow-ups. Preserve provider relevance order and use project affinity as a soft relevance signal, not a mandatory partition or owner substitute. Do not implement a separate semantic retrieval engine, custom semantic reranker or LLM query-expansion pipeline. Exact query, limits, score semantics and project-affinity feasibility are reviewed in Section 2.5 (SYS-FR-052). |
+| Standalone | No conversation identity or canonical message history required. Include application instructions and current input, relevant owned memory, and project instructions/hint only when an owned project context is explicitly supplied. Do not infer history from a recent or sticky conversation. Do not create a persistent conversation or ingest a standalone turn. Client-side project selection and request resolution may create a normal persistent conversation as separately designed in Section 2.7 (D01-18, SYS-FR-053). |
+| Accepted context consistency | Bind accepted inference to applicable coherent conversation state, model/connection configuration and project instructions; subsequent ordinary edits/preferences do not silently substitute newer versions for accepted work. Retrieve memory during context gathering, recognizing its eventual consistency. Revalidate applicable ownership, deletion fences, local-only policy and provider authorization before execution. No automatic new generation to reconstruct lost context. Define identity/snapshot representation, concurrent acceptance, queued work, revocation and safe retry rules in Sections 2.6–2.8 and 7–8 (SYS-FR-054). |
+
+##### Mandatory input, budgeting and optional allocation
+
+Determine effective context capacity for the actual selected model/connection. Account for mandatory input, required formatting and protocol overhead, applicable output reservation, estimation safety margin, selected conversation history and selected memories. Prefer a compatible counting facility; otherwise use validated conservative estimation. Reconcile with the final provider-compatible representation, including serialization overhead. Distinguish estimated from exact counts; do not claim a provider-side output control is enforceable when unsupported. Exact capacity limits and reservations must be validated per supported model route, including routes with limited generation controls (SYS-FR-040, SYS-FR-055).
+
+| Classification | Elements |
+|---|---|
+| Mandatory content | Applicable application instructions, complete applicable project instructions, and complete current user request. |
+| Required reservations | Applicable format/protocol overhead, applicable output capacity reservation, and safety margin required by the validated counting policy. |
+| Optional content | Coherent recent and older conversation-history units, and relevant managed-memory records. |
+
+If mandatory content and required reservations exceed effective capacity, reject explicitly using the approved context-budget error semantics; do not truncate mandatory content, silently change the model or invoke another provider (SYS-FR-056, SYS-FR-041).
+
+The reviewed optional allocation order is:
+
+1. Allocate recent coherent conversation turns, newest first, up to a configurable soft target.
+2. Allocate relevant provider-ranked managed memories within configured retrieval and inclusion limits.
+3. Allocate additional older conversation history using remaining capacity.
+
+Redistribute unused capacity dynamically rather than fixing percentages for each source. If final provider-compatible capacity reconciliation detects overflow, remove lower-priority older optional history first, then least-relevant selected memories, then reduce the recent-history soft allocation if necessary; mandatory input and reservations remain protected. This explicitly supersedes the conflicting historical rule that discarded memories before older optional history. Selected history remains chronologically ordered after selection. The exact tier boundaries, deterministic tie-breaking, soft targets, caps, treatment of oversized optional units, counting policy and diagnostics are backend SDD decisions; illustrative token budgets used during owner review are not approved numerical defaults (SYS-FR-057).
+
+Select and evict coherent units without modifying source content: keep an earlier user/completed-assistant turn together rather than splitting it solely to fit the budget; omit an oversized optional memory intact. Preserve logical chronology; do not claim a partial/failed assistant response is completed or fabricate missing responses. Suppress unintended duplicate source/retrieval results, including duplicate memory results, without removing intentional repeated historical user messages solely due to text equality. Do not introduce a separate semantic deduplication, consolidation or summary engine. Define eligible incomplete turns and exact identity/equivalence rules in the backend SDD (SYS-FR-058).
+
+Identical candidate inputs, applicable counting inputs, model configuration and context policy MUST yield equivalent selection, order and assembly diagnostics. This guarantee applies to deterministic assembly, not to the evolving contents or results of independent managed-memory retrieval or model generation. No LLM invocation is required to decide which context candidates to retain (SYS-FR-059).
+
+##### Context availability and degraded operation
+
+| Condition | Reviewed behavior |
+|---|---|
+| Successful memory retrieval with no relevant results | Proceed normally; empty retrieval is not a failure. |
+| Optional history or memory excluded by budget | Follow deterministic omission policy; record relevant omission reasons. |
+| Optional memory provider unavailable | Inference MAY continue with explicit memory-degraded status, subject to ownership/integrity checks and downstream timeout/failure policy. |
+| Applicable mandatory project or application instructions unavailable | Fail rather than silently omit. |
+| Required canonical archive unavailable for conversational inference | Fail; no silent substitution of memory for archive history. |
+| Effective model capacity cannot be established safely | Fail explicit configuration/context validation. |
+| Source ownership or isolation cannot be established, or context integrity cannot be established | Fail closed; do not allow ambiguous or unauthorized source content into inference. |
+
+The explicit degraded outcome differentiates a genuine outage from empty retrieval and ordinary budget omission. Actual timeouts, error classes, operation outcomes and the client-visible representation are downstream decisions (SYS-FR-061).
+
+##### Context provenance and diagnostics
+
+Retain owner-scoped model configuration identity; applicable project and instruction configuration identity; selected historical-message and available memory identifiers; context policy identity/version; effective context budget, counting/estimation method and estimates; relevant omission reasons; and memory-degradation status. This supports verification and troubleshooting without claiming exact provider counts or exact historical memory provenance beyond supported provider capabilities.
+
+Do not retain an additional full serialized or raw assembled prompt for diagnostic purposes in V1. Do not expose provider credentials, raw prompt/context contents or other users' information in ordinary diagnostic logs, error responses or telemetry. This does not prohibit separately approved retention in the canonical archive or protected execution state required for standalone recovery and other approved lifecycles. Exact diagnostic schema, access, scope, retention and redaction mechanisms remain downstream (SYS-FR-047, SYS-FR-062).
+
+#### Additional scope dispositions
+
+| Concern | V1 disposition |
+|---|---|
+| Logical assembly, model-specific budgeting, deterministic selection, dynamic allocation and branch-aware history | Required; provider-native serialization and exact algorithms are downstream design. |
+| User-scoped memory retrieval and project instructions | Required; project relevance is soft and source trust boundaries apply. |
+| Explicit memory degradation and context provenance | Required. |
+| Conversation summarization and separate semantic history search | Deferred, consistent with D01-20. |
+| Custom semantic memory reranking or LLM-based retrieval-query expansion | Deferred; managed-memory provider retains its retrieval and consolidation responsibilities. |
+| Additional full-prompt diagnostic retention | Excluded; replaces the original optional disabled-by-default diagnostic retention proposal. |
+| Agentic tool or external knowledge retrieval | Deferred, consistent with D01-20. |
+
+#### Deferred design decisions and downstream dependencies
+
+| Concern | Assigned design boundary |
+|---|---|
+| Memory retrieval query, bounded follow-up grounding, provider-returned relevance, project affinity, memory identity/provenance and result limitations, memory-provider timeout and stale/deleted records | Section 2.5; Sections 7–9 and backend SDD. |
+| Accepted context binding, queued state and revalidation, atomic acceptance, cancellation, safe replay/retry and terminal execution outcomes | Section 2.6; Sections 7–8 and backend SDD. |
+| Standalone/project/conversation request selection and client-visible degraded/failed/normal states | Section 2.7; Section 6 and future client SDDs. |
+| Context and operational metadata retention, deletion, and restoring prior snapshots | Section 2.8; Sections 7–8 and 11 and backend SDD. |
+| Normalized context representations, provider role/serialization mappings, effective context capacities and supported output controls, exact tokenization or conservative estimation | Sections 6, 8–9 and backend SDD. |
+| Coherent history units, candidate ordering/tie-breaking, recent-history soft targets, memory caps, oversized unit policy, exact duplicate equivalence and deterministic reconciliation | Backend SDD; information constraints in Section 7 and measurable verification in Sections 3 and 13. |
+| Ownership checks, instruction trust boundaries, context access, diagnostic redaction and provider authorization | Section 8 and backend SDD. |
+| Model/resource configuration, observability and feasibility of selected provider capabilities | Sections 3, 9–11 and backend SDD. |
+
+Section 2.4 is complete at the functional-requirement level. Begin Section 2.5 with SYS-FR-063. Exact context algorithms, numerical policy defaults, operational state and compatibility mechanisms remain subject to downstream design approval; implementation and verification remain pending.
 
 ### 2.5 Long-term memory
 
