@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-17 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Section 2.1 approved; system architecture in development |
+| Status | Section 1 product baseline finalized; Sections 2.1–2.2 approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Section 2.1 is approved (SYS-FR-001–SYS-FR-013, owner review 2026-12-17). Sections 2.2–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Sections 2.1–2.2 are approved (SYS-FR-001–SYS-FR-029, owner reviews 2026-12-17). Sections 2.3–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.2 — Conversation management (including projects) from the finalized Section 1 baseline, using the original Mimir design as a reconciliation input. Section 2.1's SYS-FR-001–SYS-FR-013 are approved. Continue the system requirement sequence at SYS-FR-014; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
+**Current next action:** Develop Section 2.3 — Model inference (including user-owned provider connections) from the finalized Section 1 baseline, using the original Mimir design as a reconciliation input. Sections 2.1–2.2's SYS-FR-001–SYS-FR-029 are approved. Continue the system requirement sequence at SYS-FR-030; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
 
 
 ## 1. Purpose, Vision and Scope
@@ -518,7 +518,7 @@ The finalized scope integrates the approved D01-09–D01-24 decisions. The probl
 
 ## 2. Functional Requirements
 
-**Status:** In development. Section 2.1 approved on 2026-12-17; Sections 2.2–2.9 pending design and owner review.
+**Status:** In development. Sections 2.1–2.2 approved on 2026-12-17; Sections 2.3–2.9 pending design and owner review.
 
 This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
@@ -665,7 +665,197 @@ Section 2.1 is complete at the functional-requirement level. None of the deferre
 
 ### 2.2 Conversation management
 
-*Pending:* Determine conversation organization, persistence, retrieval and branching capabilities.
+**Status:** Owner-approved, 2026-12-17. All sixteen requirements SYS-FR-014–SYS-FR-029 approved without modification or additional considerations.
+
+The following requirements govern user-owned projects, persistent conversations, immutable visible history, independent conversation branching, concurrency and archive lifecycle. They reconcile the two historical Mimir design archives, especially the reconciled `docs/decisions/FINAL_V1.md`, backend architecture and database design, public contracts, and T05, T06, T10, T11, T25, T26 and T36 briefs. Historical mechanisms and public schemas are design review inputs, not authorization to implement them unchanged. The current Section 1 and Section 2.1 baseline governs in case of historical conflict.
+
+#### SYS-FR-014 — Project management
+
+- **Requirement:** Mimir MUST allow authenticated users to create, retrieve, list and modify their own projects. Each project MUST have a stable identity and remain within the ownership boundary of its creating user.
+- **Applicability:** All user-owned projects.
+- **Rationale:** Projects provide optional organization within the private user ownership boundary, rather than introducing a separate tenant (D01-11, D01-16, SYS-FR-001–SYS-FR-002).
+- **Allocation:** Backend conversation and project management; detailed data and interface design in Sections 6–8 and the backend SDD.
+- **Verification:** Create, retrieve, list and modify projects, including an empty project; verify stable identity, persistence and denial of unauthorized access.
+
+#### SYS-FR-015 — Project-specific instructions
+
+- **Requirement:** Mimir MUST allow authenticated users to define, modify and remove instructions associated with their own projects. Applicable project instructions MUST be considered when assembling the working context for subsequent conversational inference requests.
+- **Applicability:** Inference associated with a project.
+- **Rationale:** Support project-specific assistant behavior without changing earlier history (D01-16); close the historical omission of instructions from the public project schemas.
+- **Allocation:** Project management and Section 2.4 — Context management; precise instruction inclusion, precedence, capture and budget rules in the context design and backend SDD.
+- **Verification:** Set, modify and remove project instructions; verify application to subsequent inference without changing historical messages.
+
+#### SYS-FR-016 — Persistent conversation creation
+
+- **Requirement:** Mimir MUST allow authenticated users to create independently identifiable, persistent conversations, with or without an associated project, without requiring immediate model inference.
+- **Applicability:** All persistent conversations, including initially empty conversations and branch creation.
+- **Rationale:** Decouple creating an organizational resource from performing model inference or memory ingestion (D01-16, D01-18).
+- **Allocation:** Backend conversation management; interface and operation identity details in Sections 2.6, 6–7 and the backend SDD.
+- **Verification:** Create and retrieve initially empty conversations with and without a project and verify no inference or memory ingestion is initiated solely by creation.
+
+#### SYS-FR-017 — Conversation project association and reassignment
+
+- **Requirement:** Mimir MUST allow an authenticated user to associate, reassign or unassign their own conversations from their own projects. Each conversation MUST be associated with at most one project. Changes in project association MUST NOT alter historical messages, branch lineage, existing managed memories or the project associations of other conversations.
+- **Applicability:** Existing active or archived conversations.
+- **Rationale:** Preserve flexible user-owned organization independently of historical information and branch identity (D01-16, SYS-FR-001, SYS-FR-002).
+- **Allocation:** Conversation and project management; context management in Section 2.4; information and authorization boundaries in Sections 7–8.
+- **Verification:** Reassign and unassign ordinary and branched conversations, including archived conversations; reject unauthorized destinations; verify unchanged history, ownership, lineage, descendant associations and existing memories.
+
+#### SYS-FR-018 — Project deletion
+
+- **Requirement:** Mimir MUST allow an authenticated user to delete their own empty projects. Mimir MUST reject deletion of a project while any conversation remains associated with it. Project deletion MUST NOT implicitly delete conversations or managed memories.
+- **Applicability:** User-initiated deletion of an owned project; archived conversations also count as associated conversations.
+- **Rationale:** Avoid implicit data loss or detachment caused by a project-level operation; clarify historically underspecified deletion semantics (D01-16, SYS-FR-017).
+- **Allocation:** Project management and Section 2.8 — Data lifecycle; atomic integrity and authorization in Sections 7–8 and the backend SDD.
+- **Verification:** Reject deletion when active or archived conversations remain associated; permit deletion after all associations have been removed; verify preservation of unaffected conversations and existing memories. Exercise competing project association and deletion operations.
+
+#### SYS-FR-019 — Conversation metadata and discovery
+
+- **Requirement:** Mimir MUST allow authenticated users to retrieve and modify supported metadata for their own conversations and discover conversations through deterministically ordered, bounded result sets.
+- **Applicability:** All persistent conversations.
+- **Rationale:** Enable independently developed clients to discover, select and resume owned conversations without implementing authoritative server-side ordering themselves (D01-16, D01-19).
+- **Allocation:** Backend conversation management and Section 2.7 — Client interaction; exact filters, activity ordering, page bounds, pagination and metadata contracts in Sections 6–7 and the backend SDD.
+- **Verification:** Retrieve, rename, filter by project and archive status, and paginate conversations with consistent documented ordering; verify access isolation.
+
+#### SYS-FR-020 — Canonical conversation history
+
+- **Requirement:** Mimir MUST maintain an authoritative, deterministically ordered history of messages for every persistent conversation. The system MUST allow authorized retrieval of the complete visible history, including any inherited branch history, without silently omitting messages.
+- **Applicability:** All persistent conversations, including nested branches.
+- **Rationale:** Preserve the full conversation archive independent of model context limits and client implementation (D01-16, D01-19).
+- **Allocation:** Backend conversation management and Section 7 — Data and information architecture; interface and pagination details in Section 6 and the backend SDD.
+- **Verification:** Retrieve the complete ordered history of ordinary and nested branched conversations across multiple pages; verify exact inherited content and that context selection does not truncate the retrievable archive.
+
+#### SYS-FR-021 — Durable message persistence
+
+- **Requirement:** Mimir MUST durably retain an accepted conversational user message before initiating its associated inference. Successfully completed conversational inference MUST produce an authoritative assistant message. Provisional output MUST NOT be represented as a successfully completed assistant message.
+- **Applicability:** Persistent conversational inference.
+- **Rationale:** Maintain authoritative conversational evidence despite transport or model failures and distinguish committed content from execution checkpoints (D01-16, D01-17).
+- **Allocation:** Conversation management and Section 2.6 — Execution management; archive/finalization and checkpoint semantics in Sections 7, 11 and the backend SDD.
+- **Verification:** Exercise successful, failed, cancelled and interrupted generations; verify prior persistence of accepted user messages, correct successful assistant messages and no false successful message from partial output.
+
+#### SYS-FR-022 — Conversation archiving and restoration
+
+- **Requirement:** Mimir MUST allow authenticated users to archive and subsequently restore their own conversations without losing historical messages, branch relationships or managed memories.
+- **Applicability:** User-owned persistent conversations.
+- **Rationale:** Provide reversible organization distinct from permanent deletion (D01-16); preserve independent branches and memory lifecycle.
+- **Allocation:** Conversation management and execution management; detailed transition, filtering and conflict semantics in Sections 2.6, 2.7, 6–7 and the backend SDD.
+- **Verification:** Archive and restore conversations; verify they are excluded from default active discovery, history remains accessible, applicable metadata/reassignment/deletion is supported, new inference and branching require restoration, active runs reach terminal state first, and descendants remain unchanged.
+
+#### SYS-FR-023 — Independent conversation branching
+
+- **Requirement:** Mimir MUST allow an authenticated user to create a distinct conversation derived from a selected point in the visible history of an owned conversation. The new conversation MUST preserve the exact inherited history through the selected branch point and MUST evolve independently of the source conversation.
+- **Applicability:** All active conversations, including existing branches.
+- **Rationale:** Retain immutable inherited content and alternate conversation paths while allowing independent subsequent work (D01-16).
+- **Allocation:** Backend conversation management and Section 7; exact branch anchor validity, storage, identity and concurrency design in the backend SDD.
+- **Verification:** Create ordinary and nested branches at chosen visible historical points; verify distinct conversation identity, initially inherited project association, unchanged inherited content, independent subsequent changes, and no inference initiated by ordinary branch creation.
+
+#### SYS-FR-024 — Historical user message editing
+
+- **Requirement:** Mimir MUST support editing previously submitted user messages by creating an independent conversation branch containing the exact historical prefix preceding the selected message and the replacement user message. The original conversation MUST remain unchanged.
+- **Applicability:** Eligible user messages in visible history of an active owned conversation.
+- **Rationale:** Allow correcting or revisiting a past user request without rewriting the original history or descendants (D01-16, SYS-FR-023).
+- **Allocation:** Conversation management and inference execution; branch acceptance, replacement submission and inference authorization semantics in Sections 2.6, 6–7 and the backend SDD.
+- **Verification:** Edit an eligible historical user message; verify exact prefix exclusion of the original selected message and later suffix, replacement content and unchanged original/descendant histories; ensure replacement generation requires explicit authorization.
+
+#### SYS-FR-025 — Assistant response regeneration
+
+- **Requirement:** Mimir MUST allow an authenticated user to regenerate an existing assistant response by creating an independent conversation branch from the historical context preceding that response and executing a new, explicitly authorized generation. The original assistant response and its conversation MUST remain unchanged.
+- **Applicability:** Successfully completed, eligible assistant responses in an active owned conversation.
+- **Rationale:** Enable alternative responses without overwriting historical evidence or implicitly replaying failed or potentially chargeable inference (D01-12–D01-16, SYS-FR-023).
+- **Allocation:** Conversation management, Section 2.3 — Model inference and Section 2.6 — Execution management; historical input association, model authorization and operation contract in the backend SDD.
+- **Verification:** Regenerate a selected completed assistant response; verify correct associated historical user input, new conversation and execution identity, correct inherited prefix, unchanged original response/history and explicit authorization of the selected provider route.
+
+#### SYS-FR-026 — Concurrent conversation integrity
+
+- **Requirement:** Mimir MUST preserve conversation consistency when multiple authenticated clients access or modify the same conversation concurrently. Conflicting modifications based on outdated conversation state MUST NOT silently overwrite newer accepted changes.
+- **Applicability:** Concurrent conversation mutations and generation submissions.
+- **Rationale:** Prevent lost updates, inconsistent branch snapshots and ambiguous message interleaving without serializing all independent conversations (D01-16, SYS-FR-008).
+- **Allocation:** Conversation management, Section 2.6 — Execution management and Section 7; exact version guards, conflict responses, locking and state transitions in the backend SDD.
+- **Verification:** Submit competing metadata changes, branch operations and generation requests; verify rejection or safe resolution of stale/conflicting updates and preservation of canonical history; verify at most one nonterminal generation per conversation and independent bounded concurrency across conversations.
+
+#### SYS-FR-027 — Idempotent conversation operations
+
+- **Requirement:** Mimir MUST prevent unintended duplicate projects, conversations, branches and associated generation operations when an already accepted creation request is retransmitted within its supported operation recovery lifecycle.
+- **Applicability:** Project creation, conversation creation, branching, editing and regeneration.
+- **Rationale:** Support reliable client recovery without duplicate resources, execution or potential remote-provider charges (D01-12, D01-16).
+- **Allocation:** Conversation management and Section 2.6 — Execution management; identities, recovery/expiry, conflicting reuse and contract details in Sections 6–7 and the backend SDD.
+- **Verification:** Simulate lost acknowledgements and repeated requests; verify recovery of the original accepted operation without duplicate resources or executions; exercise conflicting reuse and expiration under the approved downstream operation recovery policy.
+
+#### SYS-FR-028 — Conversation and dependent-branch deletion
+
+- **Requirement:** Mimir MUST allow an authenticated user to initiate permanent deletion of an owned conversation and its dependent descendant branches. Once deletion is accepted, affected conversations MUST become inaccessible and MUST NOT accept new operations.
+- **Applicability:** Permanent deletion of persistent conversations, including branches whose descendants belong to other own projects.
+- **Rationale:** Preserve the integrity of branch lineage and user control of archived information; ensure deletion is not undermined by a descendant project reassignment (D01-16, SYS-FR-001, SYS-FR-017).
+- **Allocation:** Conversation management and Section 2.8 — Data lifecycle; accepted-operation fences, execution control, purge/recovery and restore safety in Sections 2.6, 7–8, 11 and the backend SDD.
+- **Verification:** Delete an ordinary conversation and a nested branch subtree spanning project associations; verify immediate inaccessibility on acceptance, no new affected operations and preservation of parent/sibling/unrelated conversations; verify the eventual purge and source-work handling according to Section 2.8.
+
+#### SYS-FR-029 — Independence of conversation and managed-memory lifecycles
+
+- **Requirement:** Mimir MUST maintain the conversation archive independently of managed memory. Archiving, branching, reassigning or deleting conversations MUST NOT implicitly modify or delete previously created managed memories. Inherited conversation history MUST NOT, by itself, create additional memory ingestion obligations.
+- **Applicability:** All conversation lifecycle operations and associated memory processing.
+- **Rationale:** Preserve durable personal memory as a distinct managed information lifecycle, avoiding duplicate ingestion of inherited content (D01-16, D01-17, D01-21).
+- **Allocation:** Conversation management, Section 2.5 — Long-term memory and Section 2.8 — Data lifecycle; precise eligibility, coordination, deletion/ingestion races and provider capabilities in the backend SDD.
+- **Verification:** Exercise archive/restore, branch creation, reassignment and subtree deletion; independently verify unchanged existing managed memories and absence of inherited-only ingestion. Verify individual memory deletion leaves the archive unchanged and account purge encompasses both stores under their respective lifecycle requirements.
+
+#### Reviewed behavioral policies and design boundaries
+
+These dispositions record the reviewed functional interpretations of SYS-FR-014–SYS-FR-029. The exact contracts, representations, transitions, transaction boundaries and operational limits remain assigned to downstream design. Examples clarify the approved behavior; they do not independently approve capabilities.
+
+| Concern | Reviewed policy and requirement relationship |
+|---|---|
+| Project organization | Projects have stable identity, name, optional description and optional instructions. Associated conversations may be listed; a project may be empty. Projects are not separate tenants. Nested, shared and collaborative projects are not V1 requirements (SYS-FR-014–SYS-FR-015). |
+| Project instructions | Changes affect subsequent conversational inference under the applicable project's context policy, not historical archive contents or previous responses. Instruction snapshot timing, precedence, trust and budgeting remain for Section 2.4 (SYS-FR-015). |
+| Conversation creation | Explicit conversation creation may be empty and may optionally associate an owned project; it MUST NOT itself invoke inference or enqueue ingestion. Ordinary branch creation follows the separate branch rules. Standalone inference does not create a persistent conversation (SYS-FR-016, SYS-FR-023, D01-18). |
+| Project association | A conversation belongs to zero or one own project. Assign, move and unassign are metadata changes, independent of branch lineage. Future requests use the applicable current association; earlier archive, existing memories and descendants are not rewritten. The project relevance hint is soft, not a memory partition (SYS-FR-017, D01-16). |
+| Project deletion | Reject nonempty project deletion, including projects with archived conversations. Require explicit reassignment, unassignment or deletion of associated conversations before deletion. No automatic detach or cascade; define the race with new association and in-progress deletion in the downstream design (SYS-FR-018). |
+| Conversation discovery | Support stable individual lookup, rename, project filtering, active/archived distinction, bounded listing and deterministic recent-activity ordering. The exact definition of activity, tie-breaking, pagination and consistency policy remain pending; no semantic history search or automatic title generation required (SYS-FR-019–SYS-FR-020). |
+| Archive versus working context | The backend returns the complete visible ordered history, including immutable inherited prefixes. Model context limits govern working-context selection, not access to the full archive. Clients MUST NOT be responsible for reconstructing branch lineage to retrieve canonical history (SYS-FR-020). |
+| Message persistence | Accepted conversational user content persists before associated inference starts and remains visible on execution failure. Successful final assistant content is authoritative; streamed provisional content and interrupted partial checkpoints are execution artifacts, not successful messages. Finalization/ingestion coordination is specified in Sections 2.5–2.6 (SYS-FR-021). |
+| Conversation archiving | Reversible, non-destructive archive state; hide archived conversations from default active discovery while allowing authorized history access, reassignment, restoration and deletion. Restore before new inference, historical editing, regeneration or branching. An existing generation must reach a terminal state before archiving; archive is not an implicit cancellation. Archiving a parent does not archive descendants. Exact metadata mutations, active-run conflict responses and races remain downstream (SYS-FR-022). |
+| Branch identity and content integrity | A branch is a distinct conversation with an immutable exact visible historical prefix; nested branches are supported. The new branch initially inherits the source project and is independent thereafter. Ordinary branch creation starts no inference and creates no inherited-only ingestion obligation. Physical snapshot representation and validity rules are not fixed by this functional requirement (SYS-FR-023). |
+| Historical editing | Direct historical assistant message modification is not a V1 capability. For an eligible user message, derive a new conversation with the history strictly preceding the selected message and its replacement; do not inherit the original selected message or later suffix. Any replacement response generation requires explicit authorization; the exact operation composition remains downstream (SYS-FR-024). |
+| Regeneration | Explicitly authorized new generation for a selected eligible completed assistant response, using its actual associated historical user input. Create an independent conversation with exact history preceding that response; do not mutate the original or infer the triggering input from adjacency alone. Regeneration is not hidden recovery or automatic paid fallback; current provider authorization, context and model selection remain governed by Sections 2.3–2.6 (SYS-FR-025). |
+| Concurrency | Retain optimistic concurrency control as the initial architectural direction, with a conversation version distinct from historical message version and conversation identity; detailed mechanisms require further design. At most one nonterminal generation per conversation; independent conversation concurrency is allowed within approved resource bounds (SYS-FR-026). |
+| Idempotence | Request retransmission within the supported operation recovery lifecycle must not create duplicate accepted resources or execution/chargeable replay. Exact operation coverage, keys, replay identities, request fingerprints and expiry rules belong in Section 2.6 and the backend SDD (SYS-FR-027). |
+| Conversation deletion | The selected conversation and dependent descendant subtree are the deletion scope, based on lineage rather than project. Parent, sibling and unrelated conversations remain. Acceptance prevents further access/new operations; eventual purge, cancellation, late completion prevention and restore safeguards are Section 2.8 obligations. Previously created managed memories remain unchanged (SYS-FR-028–SYS-FR-029). |
+| Memory boundaries | Archive and managed-memory lifecycle are distinct. New eligible committed turns may be ingested, including a new completed response on a branch with inherited input under Section 2.5 eligibility rules, but inherited-only history is not new ingestion. Existing memories remain unchanged by ordinary archive operations. Individual memory deletion and account purge retain the separate approved semantics (D01-17, D01-21, SYS-FR-012, SYS-FR-029). |
+
+##### Conceptual history and version model
+
+Distinguish conversation identity (an independent history), immutable message content identity (an exact historical message version) and conversation version (concurrent change control). A normal append does not create a new conversation; branching, historical user editing and regeneration do. A branch freezes inherited content at the selected point, including from a nested branch. These logical properties do not imply a particular number of database tables, revision numbering scheme, physical copying strategy or SQL transaction implementation.
+
+Example: C1 contains M1, M2, M3, M4. A branch C2 after M2 has the inherited prefix M1, M2 and can independently append M5, M6. Editing M3 produces an independent history with the prefix M1, M2, replacement user message M3-prime and, following authorized generation, a new assistant response. Regeneration preserves the original assistant answer and derives a new branch using the corresponding prior user input. Identifiers in these examples are illustrative, not prescribed IDs or ordinals.
+
+The historical immutable-revision/reference-snapshot model remains a candidate for information architecture and SDD review. Do not require its exact physical representation, introduce a mutable shared history, or silently weaken frozen content and lineage semantics to simplify implementation.
+
+#### Additional scope dispositions
+
+| Concern | Disposition |
+|---|---|
+| Project archiving | Deferred as a separate V1 capability; the historical status field is not sufficient justification for carrying forward an undefined project lifecycle. Conversation archiving is included. |
+| Message storage model | Revisit in Section 7 and the backend SDD; immutable historical content, exact inheritance and independent branches are normative, not a specific relational scheme. |
+| Message content limits | Original 1 MiB UTF-8 limit for user/final assistant content is a candidate for detailed contract review, not fixed by this functional baseline. |
+| Message-level permanent deletion | Not a V1 capability; conversation subtree deletion and distinct managed-memory deletion remain supported. |
+| Semantic conversation search | Excluded by D01-20; ordinary conversation discovery and full history retrieval are included. |
+| Automatic conversation titles | Deferred as an inference feature; simple defaults and user modification suffice. Exact defaults and constraints remain contract design decisions. |
+| Attachments and multimodal content | Outside the text-based V1 scope (D01-20); historical database attachment references do not authorize implementation. |
+| Branch merging | Not a V1 capability; independent branch histories. |
+| Client-side active conversation selection | Delegate client selection UX/state to future client SDDs, not a globally mutable backend selection shared among clients. |
+
+#### Deferred design decisions and downstream dependencies
+
+| Concern | Assigned design boundary |
+|---|---|
+| Provider/model choice and authorization on new or regenerated inference | Section 2.3; Sections 6, 8–9 and backend SDD. |
+| Project instruction precedence, current versus captured context, branch-aware history selection and model context budgeting | Section 2.4. |
+| Memory eligibility, provenance and exact behavior of a newly completed branch turn with inherited input, deletion/ingestion races and provider capability verification | Sections 2.5–2.6 and 2.8; backend SDD. |
+| Run lifecycle, one nonterminal run constraint, archive-vs-run races, accepted operation recovery/idempotence, durable finalization/checkpoints and explicit cancellation | Section 2.6; Sections 7, 11 and backend SDD. |
+| Discovery, active/default selection, history export and paging behavior, exact input/output metadata, supported edits and versions | Sections 2.7, 6–7; backend SDD and future client SDDs where applicable. |
+| Subtree deletion fence, concurrent reassignment/deletion, purge, cancellation of source jobs and restore safety | Section 2.8; Sections 7–8 and 11; backend SDD. |
+| Message/revision/branch storage layout, exact anchor eligibility and constraints, inherited ordinals, lineage validation, metadata and concurrency representation, transaction and locking strategies | Section 7 and backend SDD; historical schemas and task implementation are reconciliation inputs only. |
+| Owner-scope enforcement and error concealment, validation and exact API contracts, operation fingerprints and compatibility | Sections 6–8 and backend SDD. |
+
+Section 2.2 is complete at the functional-requirement level. Begin Section 2.3 with SYS-FR-030. No unresolved downstream design details are approved by omission; implementation and verification remain pending.
 
 ### 2.3 Model inference
 
