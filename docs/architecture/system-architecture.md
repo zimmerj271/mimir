@@ -1,0 +1,1178 @@
+# Mimir — System Architecture Document (SAD)
+
+| Attribute | Value |
+|---|---|
+| Intended repository location | `docs/architecture/system-architecture.md` |
+| Date | 2026-12-17 |
+| Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
+| Status | Section 1 product baseline finalized; Section 2.1 approved; system architecture in development |
+| Design phase | Phase 1 — Agent-oriented system architecture |
+
+> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Section 2.1 is approved (SYS-FR-001–SYS-FR-013, owner review 2026-12-17). Sections 2.2–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
+
+## Contents
+
+- **Part I — System foundations**
+  - [0. Document Governance](#0-document-governance)
+  - [1. Purpose, Vision and Scope](#1-purpose-vision-and-scope)
+  - [2. Functional Requirements](#2-functional-requirements)
+  - [3. Quality Attributes and Constraints](#3-quality-attributes-and-constraints)
+- **Part II — System architecture**
+  - [4. System Context and Boundaries](#4-system-context-and-boundaries)
+  - [5. System Decomposition and Architectural Strategy](#5-system-decomposition-and-architectural-strategy)
+  - [6. Integration and Communication Architecture](#6-integration-and-communication-architecture)
+  - [7. Data and Information Architecture](#7-data-and-information-architecture)
+  - [8. Security and Trust Architecture](#8-security-and-trust-architecture)
+- **Part III — Infrastructure and operations**
+  - [9. Technology Architecture](#9-technology-architecture)
+  - [10. Deployment Architecture](#10-deployment-architecture)
+  - [11. Operational Resilience and Lifecycle](#11-operational-resilience-and-lifecycle)
+- **Part IV — Evolution and architectural governance**
+  - [12. Extensibility and Architectural Evolution](#12-extensibility-and-architectural-evolution)
+  - [13. Architectural Conformance and Verification](#13-architectural-conformance-and-verification)
+
+## 0. Document Governance
+
+**Status:** Approved structural and governance direction; does not constitute approval of substantive system architecture.
+
+### 0.1 Purpose of the document
+
+The SAD defines Mimir's target system architecture and system-level requirements. It specifies what the system must accomplish, the boundaries and responsibilities of its constituent systems, and the constraints and decisions governing their interactions.
+
+The SAD has six objectives:
+
+1. Specify functional and non-functional requirements.
+2. Establish system decomposition, external dependencies and responsibility allocation.
+3. Establish architectural constraints for downstream software designs.
+4. Document technology decisions and their architectural rationale.
+5. Define integration, data ownership and trust boundaries at system level.
+6. Enable independent architectural conformance assessment and system verification.
+
+The existing Mimir implementation is not the target architecture baseline. Historical owner-approved decisions are inputs to be reconciled under the Phase 0 governance rules. Preserve established requirements unless they are explicitly revised; do not adopt existing code, task briefs or implementation workarounds as design authority.
+
+### 0.2 Intended audience
+
+The primary consumers are agents responsible for architecture, downstream software design, implementation and independent architectural review. The SAD also enables the human owner to evaluate and approve architectural decisions.
+
+The SAD MUST communicate system-level obligations explicitly enough for agents to identify what is required, prohibited, delegated or unresolved. It MUST NOT prescribe internal implementation decisions that are neither system-level concerns nor necessary to preserve an approved architectural constraint.
+
+One system architecture governs the backend and the future CLI/TUI and web software designs. The backend SDD will be developed first; the other SDDs are deferred. Describing context and shared interface boundaries for clients does not authorize their implementation.
+
+### 0.3 Specification authority
+
+The shared conventions in [SDD Section 0 — Document Governance](../design/backend/00-document-governance.md) apply to this document. That section governs normative interpretation, authority, changes, conflict handling, design autonomy, verification and the broader design-development roadmap.
+
+Authority is allocated by subject matter, not by a simplistic rule that one artifact overrides all others.
+
+| Concern | SAD authority | Downstream SDD / contract authority |
+|---|---|---|
+| Product scope and system requirements | Defines the supported product capabilities, exclusions and system-wide obligations. | Specifies how the allocated capabilities and obligations are realized. |
+| Architectural boundaries | Defines high-level subsystems, external systems, system responsibilities and dependency constraints. | Defines software architecture, internal components and permitted dependencies. |
+| Technology selection | Establishes approved technology roles, constraints and replacement boundaries. | Establishes concrete integration and usage patterns within those constraints. |
+| Information ownership | Defines system-level sources of truth, authority and data lifecycle requirements. | Defines software-level ownership, schemas, repositories, transactions and detailed data behavior. |
+| Interfaces | Establishes required system interfaces, communication strategy, ownership and compatibility constraints. | Specifies operation semantics; approved machine-readable contracts own exact schemas and wire formats. |
+| Security | Defines system-level security objectives, trust boundaries, isolation and protection obligations. | Specifies enforcement mechanisms and detailed security behavior. |
+| Deployment and operations | Defines deployment topology, system lifecycle and recovery outcomes. | Specifies physical configuration, operational procedures and realization mechanisms. |
+| Verification | Defines system conformance obligations and acceptance outcomes. | Defines software-level verification and fitness tests; verification artifacts supply evidence. |
+
+ADRs authorize and explain significant decisions and changes. They are not a competing specification of the approved architecture. A decision that changes the SAD MUST be reflected in the canonical section and affected downstream designs or contracts.
+
+Implementation tasks and source code do not have independent architectural authority. A conflict between approved artifacts requires escalation and explicit resolution according to Phase 0 governance, not arbitrary selection or silent modification.
+
+### 0.4 Normative conventions
+
+The SAD uses the approved common vocabulary: MUST, MUST NOT, SHOULD, SHOULD NOT and MAY. See [Phase 0 normative conventions](../design/backend/00-document-governance.md#07-normative-conventions).
+
+Distinguish normative requirements, invariants, rationale, implementation discretion, illustrative examples and open decisions. A diagram MUST NOT be the sole expression of an architecturally significant constraint. Use Markdown cross-references and textual diagrams (for example, Mermaid where adequate), with corresponding normative text.
+
+#### 0.4.1 System requirement identifiers
+
+Use stable, unique identifiers for independently verifiable requirements and significant invariants, consistent with Phase 0.
+
+| Pattern | Meaning |
+|---|---|
+| `SYS-FR-NNN` | Functional requirement |
+| `SYS-QA-NNN` | Quality attribute requirement |
+| `SYS-CON-NNN` | Mandatory system constraint |
+| `SYS-ARCH-NNN` | Architectural structural requirement |
+| `SYS-INV-NNN` | System-level invariant |
+
+These are identifier patterns, not assigned requirements. The numeric suffix distinguishes requirements within a category. A requirement is defined in its canonical section; ordinary explanatory cross-references use Markdown links. Do not independently define the same requirement in multiple documents. Preserve assigned requirement identities in accordance with Phase 0.
+
+#### 0.4.2 Significant system requirement template
+
+Use the following fields for significant system requirements. Routine normative prose need not repeat the entire template where the relevant information is already unambiguously established.
+
+| Field | Content |
+|---|---|
+| Requirement ID | Stable identifier from the appropriate category. |
+| Requirement | Explicit normative obligation, prohibition or permitted behavior. |
+| Applicability | Systems, environments, preconditions or circumstances within which the statement applies. |
+| Rationale | Architectural driver or design reason for the requirement. |
+| Allocation | Subsystems or downstream design responsibilities that must realize it. |
+| Verification | Observable result or evidence by which satisfaction will be demonstrated. |
+
+When allocation or verification depends on a later design section, track the unresolved matter explicitly; do not infer an owner or claim that verification is complete.
+
+**Authoring template (not a requirement):**
+
+```markdown
+#### SYS-<CATEGORY>-<NNN> — <Requirement title>
+
+- **Requirement:** <Normative statement>
+- **Applicability:** <Scope and conditions>
+- **Rationale:** <Reason>
+- **Allocation:** <Responsible subsystem or downstream design reference>
+- **Verification:** <Observable result, method and required evidence>
+```
+
+#### 0.4.3 Quality attribute scenarios
+
+Define quality attributes using measurable or otherwise objectively verifiable scenarios where appropriate.
+
+| Field | Content |
+|---|---|
+| Stimulus | Event or condition that exercises the quality attribute. |
+| Environment | Workload, operational state or other relevant conditions. |
+| Affected resource | System or information resource to which the scenario applies. |
+| Required response | Observable system behavior and applicable limits or thresholds. |
+| Verification | Method and evidence for assessing whether the response satisfies the requirement. |
+
+Scenarios elaborate canonical requirements. Do not invent performance targets, retention periods, resource limits or failure semantics before design approval. Where an exact threshold cannot yet be justified, identify the open decision or feasibility evidence needed to establish it.
+
+#### 0.4.4 Technology decision conventions
+
+For architecturally significant technology selections, document:
+
+| Field | Content |
+|---|---|
+| Selected technology | Approved technology and relevant version constraints. |
+| Architectural role | Responsibilities allocated to the technology. |
+| Selection rationale | Relationship to functional requirements, quality attributes and constraints. |
+| Constraints | Required compatibility, configuration or usage conditions. |
+| Alternatives | Significant alternatives and the rationale for their disposition, where relevant. |
+| Replacement boundary | Permitted coupling and necessary extension or substitution boundaries. |
+| Feasibility evidence | Validation needed for uncertain capabilities or compatibility. |
+
+Record the associated approved decision and identify unresolved feasibility questions. A technology mentioned in a heading or historical source is not an approved selection.
+
+#### 0.4.5 Traceability
+
+System requirements may be allocated to multiple downstream SDDs. A software requirement may realize multiple system requirements. Support many-to-many references without duplicating normative text.
+
+The canonical design documents establish the requirements. Derived mappings, verification specifications, implementation tasks and evidence registries reference them. Do not create independent requirement obligations in derived artifacts. The final system allocation and verification mapping will be established in Section 13.
+
+### 0.5 Document relationships
+
+The SAD is maintained initially as one Markdown document, physically separate from downstream SDDs. The intended logical organization is:
+
+```text
+docs/
+├── architecture/
+│   └── system-architecture.md
+├── design/
+│   ├── backend/
+│   │   └── 00-document-governance.md
+│   ├── cli/                      # Future
+│   └── web/                      # Future
+├── decisions/
+└── verification/
+```
+
+The diagram shows intended documentation locations, not an authorization to reorganize the current repository. The paths for future client SDDs are illustrative until those design deliverables are developed.
+
+The SAD is divided into four parts: system foundations (Sections 0–3), system architecture (Sections 4–8), infrastructure and operations (Sections 9–11), and evolution and architectural governance (Sections 12–13).
+
+### 0.6 Design status and change control
+
+#### 0.6.1 Approved Phase 1 structure decisions
+
+The owner approved the following decisions with no additional considerations.
+
+| Decision | Approved direction |
+|---|---|
+| D01-01 | One system architecture governs the backend and subsequent CLI/TUI and web SDDs. |
+| D01-02 | Initially maintain a single Markdown SAD with fourteen sections organized into four parts. |
+| D01-03 | Establish the approved ownership boundaries between SAD and downstream SDDs. |
+| D01-04 | Use objectively verifiable quality attribute scenarios where appropriate. |
+| D01-05 | Document technology roles, selection rationale, constraints, replacement boundaries and feasibility. |
+| D01-06 | Adopt system-level requirement identifiers and traceability into downstream SDDs. |
+| D01-07 | Use the six-field requirement specification template for significant system requirements. |
+| D01-08 | Develop requirements and architectural drivers before finalizing technology and deployment decisions; obtain architecture baseline approval before Phase 2. |
+
+#### 0.6.2 Design development sequence
+
+| Order | Focus | Sections |
+|---|---|---|
+| 1 | Product vision, scope and functional requirements | 1–2 |
+| 2 | Architectural drivers and quality attributes | 3 |
+| 3 | System context, boundaries and decomposition | 4–5 |
+| 4 | Integration, information architecture and trust | 6–8 |
+| 5 | Technology, deployment and operational resilience | 9–11 |
+| 6 | Extensibility and evolution | 12 |
+| 7 | Architectural conformance, completeness, feasibility and traceability | 13 |
+| 8 | Comprehensive Phase 1 review and owner approval of the system architecture baseline | All sections |
+
+Iteration between sections is permitted when discoveries require architectural refinement. Reconcile upstream and downstream decisions using approved change control. Changes to approved design MUST follow Phase 0 governance.
+
+The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
+
+**Current next action:** Develop Section 2.2 — Conversation management (including projects) from the finalized Section 1 baseline, using the original Mimir design as a reconciliation input. Section 2.1's SYS-FR-001–SYS-FR-013 are approved. Continue the system requirement sequence at SYS-FR-014; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
+
+
+## 1. Purpose, Vision and Scope
+
+**Status:** Finalized product-scope baseline (2026-12-17). Product vision, objectives, V1 capability and exclusion boundaries, provider composability and minimal infrastructure direction are approved through D01-09–D01-24. The problem statement, actors, usage scenarios, assumptions and terminology consolidate those decisions; they do not introduce new functionality. Detailed system requirements, architecture and implementation mechanisms remain pending in subsequent sections.
+
+This section establishes product intent, intended users, boundaries and release scope independently of detailed implementation. Section 2 derives functional requirements from this baseline; subsequent architecture sections determine how to satisfy them. References to historical technology choices are governed by the approvals and pending feasibility decisions stated below.
+
+### 1.1 Product vision
+
+**D01-09 — Product vision and V1 direction (owner-approved, 2026-12-17).**
+
+Mimir is an extensible personal AI assistant distinguished by its durable memory system, rather than a simple conversational chatbot. Memory is the foremost product capability and a foundational architectural driver.
+
+V1 establishes the extensible personal assistant with memory backed by Mem0. The vision prioritizes memory-enabled assistance; it does not require implementing a general-purpose agent platform in V1.
+
+Long-term product direction includes an agent harness supporting agentic skill extensions. This capability is deferred beyond V1. The architecture may accommodate future evolution through justified extension boundaries, but the vision does not authorize implementing the harness, a skill runtime or speculative extension infrastructure in V1.
+
+The specific memory-provider integration, deployment model, memory behavior, verification obligations, and extension boundaries will be established in the subsequent architecture and software design sections.
+
+### 1.2 Problem statement
+
+Mimir addresses the need for personal AI assistance that develops durable, usable knowledge of an individual over time without making the individual's conversation archive, managed memory or choice of model dependent on a particular inference service.
+
+Personal AI interactions often require users to re-establish relevant background, preferences and prior decisions. Durable conversation history alone does not provide the same capability as identifying and retrieving relevant, consolidated personal knowledge. The product therefore distinguishes authoritative conversation history from automatically managed memory and from the transient context assembled for any particular response.
+
+The intended product must balance the following concerns, as established by the approved vision and objectives:
+
+| Problem or user need | Approved product direction |
+|---|---|
+| Repeatedly explaining background, preferences and ongoing work | Memory-centric intelligence and contextual continuity (D01-09, D01-15, D01-17). |
+| Relevant knowledge distributed across conversations | User-scoped memory retrieval and context assembly across conversation boundaries, within the approved context policy (D01-16–D01-17). |
+| Limited visibility into automatically acquired information | Basic user control through browsing and individual deletion of managed-memory records; no stronger semantic forgetting guarantee is implied (D01-21). |
+| Dependence on a particular model host, account or billing arrangement | First-class local and remote inference, user-owned remote connections and explicit selection of separately billed alternatives (D01-10, D01-12–D01-14). |
+| Hardware constraints for local model execution | A practical self-hosted assistant with authorized remote inference today while preserving fully local operation on suitable hardware (D01-10, D01-14). |
+| Preserving ownership and privacy for multiple personal users | Private accounts, isolated information and provider authorizations; no shared user credentials or public service required in V1 (D01-11, D01-13, D01-22). |
+| Loss of work, ambiguous failures or duplicate billable requests | Dependable execution, durable history, cancellation and recovery capabilities, and idempotent acceptance (D01-15–D01-16, D01-18). |
+| Changing AI frameworks, hardware or future capabilities | Independently replaceable model and memory providers, one canonical backend, and justified extension boundaries without speculative V1 infrastructure (D01-19, D01-23–D01-24). |
+
+The resulting product is a memory-centric personal assistant, not merely a chat interface, a general-purpose agent runtime, a hosted inference reseller, or a distributed AI platform. The problem statement explains the approved scope; it does not define additional acceptance obligations.
+
+### 1.3 Product objectives
+
+**D01-15 — Product objectives (owner-approved, 2026-12-17).**
+
+| Objective | Approved direction |
+|---|---|
+| Memory-centric intelligence | Durable memory is the defining product capability. |
+| Contextual continuity | Preserve relevant knowledge across conversations, sessions and inference providers. |
+| Data sovereignty | Users retain ownership and control of their persistent information. |
+| Inference independence | Support local and remote models as first-class capabilities. |
+| Multi-user isolation | Maintain independent personal information, credentials and memories for each user. |
+| Extensibility | Accommodate new providers, clients and future agentic capabilities without fundamental architectural redesign. |
+| Dependable assistance | Provide reliable execution, durable history and predictable recovery behavior. |
+
+These objectives are architectural drivers. Specific independently verifiable requirements, capability boundaries, trade-offs and acceptance criteria are derived and approved in subsequent sections; an objective alone does not authorize implementation of additional features.
+
+### 1.4 Intended users and usage scenarios
+
+**D01-11 — Foundational multi-user support (owner-approved, 2026-12-17).**
+
+V1 MUST support multiple distinct user accounts on one Mimir deployment, even when initially operated by a single user. Each user's conversation history, projects, managed memories and other user-owned resources MUST be isolated from unauthorized access and modification by other users. Inference-provider identities, credentials, usage and authorization boundaries MUST preserve user isolation; one user's provider entitlement MUST NOT be implicitly shared with another user.
+
+Multi-user support is a foundational product and security requirement, not a future retrofit. This approval does not authorize public network exposure, cloud hosting, shared user resources, enterprise identity features or specific database authorization mechanisms. Detailed identity, administration, tenancy, data ownership and enforcement design will be established in the relevant SAD and SDD sections.
+
+#### 1.4.1 Intended users and actors
+
+| Actor | Intended relationship to Mimir |
+|---|---|
+| Personal user | Authenticated individual using their own projects, conversations, memories and approved inference options. |
+| Local-only user | Personal user who chooses local inference and does not need remote-provider credentials; uses the same core Mimir features on suitable hardware. |
+| Remote-inference user | Personal user who explicitly authorizes their own remote provider connection and is responsible for their own external usage and charges. The same person may also use local inference. |
+| Deployment administrator | Operator responsible for installation, configuration, locally hosted inference infrastructure, account provisioning and authorized maintenance. Administrative responsibilities do not imply ordinary access to users' private conversations, memories or remote entitlements. The administrator may also be a personal user. |
+| Future hosted-family user | Possible later deployment context for the same individually owned user model. LAN, public and cloud-hosted access are deferred; this is not a V1 access path. |
+
+These are conceptual actors and usage profiles, not a specification of additional account types, application roles, permission tables, billing mechanisms or network endpoints. A single user may adopt different inference profiles over time. Detailed access-control and administration design belongs in Sections 2, 8, 10 and 11 and the backend SDD.
+
+#### 1.4.2 Representative V1 usage scenarios
+
+The scenarios below illustrate the approved capability baseline. They are not independent functional requirements or test specifications. They do not prescribe model choices, timing guarantees, API endpoints or implementation sequences.
+
+| Scenario | Intended user outcome | Governing decisions |
+|---|---|---|
+| Sustained personal assistance | Return to Mimir across sessions and conversations; retrieve relevant personal knowledge without having to resupply all background. Eligible completed conversations contribute to managed memory asynchronously. | D01-09, D01-15–D01-17 |
+| Fully local operation | Run the self-hosted assistant on suitable hardware using local model operations; use conversation, context and managed-memory capabilities without a remote provider connection. | D01-10, D01-13–D01-14 |
+| Remote inference from a self-hosted deployment | Explicitly authorize a personal remote model connection for routine use; keep authoritative information managed by the local deployment while allowing the selected provider to process authorized model input. | D01-10, D01-12–D01-14 |
+| Explicit inference-provider change | When a personal usage allowance is exhausted or another model is preferred, the user selects an authorized alternative, including an individually billed provider. Retain their existing conversation and relevant memory without automatic billable fallback. | D01-12–D01-14, D01-20 |
+| Project-oriented work and branching | Organize conversations into projects, continue prior conversations, branch or regenerate while preserving inherited history, and use project instructions and relevance signals within the approved context policy. | D01-16 |
+| Standalone assistance | Ask a question without creating persistent conversation history or contributing to memory ingestion. Retrieve authorized context according to policy and recover temporary operational results within the established retention boundary. | D01-18 |
+| Personal memory control | Inspect and individually delete owned managed-memory records without deleting source conversations by implication or promising permanent semantic forgetting. | D01-21 |
+| Multiple private users | Distinct local accounts use the same deployment while maintaining separate conversations, memories and remote authorizations; no shared subscription or central remote billing is required. | D01-11, D01-13, D01-22 |
+| Interrupted generation | Recover an accepted operation or reconnect to its existing execution state, inspect its authoritative outcome and cancel explicitly where applicable, without silently issuing another generation request. | D01-16, D01-18 |
+| Deployment administration and data lifecycle | Provision accounts, configure local infrastructure, maintain the deployment, perform coordinated on-demand backup and restoration, and execute authorized deletion/purge operations while preserving isolation and deletion obligations. | D01-16, D01-20, D01-24 |
+
+Proposed future scenarios involving household access from separate devices or cloud hosting, agentic skill use, and alternative managed-memory frameworks are outside the V1 operational scope. They define architectural evolution considerations only (D01-09, D01-10, D01-22–D01-24).
+
+### 1.5 System scope
+
+**D01-10 — Local-first architecture and inference deployment direction (owner-approved, 2026-12-17).**
+
+Mimir is local-first, not restricted to local-only inference. V1 is a self-hosted application capable of using both locally hosted models and explicitly configured remote inference. The owner intends to use remote inference for practical daily assistance on current hardware, while retaining local inference for testing and eventual fully local self-hosting.
+
+The deployment of Mimir and its authoritative information stores is distinct from the placement of model inference. Local-first means the user controls the self-hosted Mimir deployment and its persistent conversation and memory information; it does not imply that data sent to a remote model remains local. Remote inference requires an explicitly configured provider and disclosure of its applicable data-handling boundary.
+
+V1 MUST support a fully local operating mode with suitable hardware, including the model operations necessary for its approved memory capabilities. V1 MUST support remote conversational inference using at least one approved external provider. Exact local and remote provider selections, their capabilities, operational constraints, configuration, and credential handling will be established in subsequent architecture sections.
+
+The owner prefers OpenAI subscription-backed usage for routine personal remote inference, if a supported integration is feasible. OpenAI and Anthropic are candidates for remote inference, not a commitment to implement both in V1. The preferred subscription-backed route requires feasibility verification. The subsequent D01-12 decision establishes support for separately billed remote inference.
+
+Longer-term product direction includes potential cloud hosting to serve family members. Cloud deployment and its additional security, tenancy, exposure, operational and provider-authorization requirements are deferred beyond V1; no cloud deployment is authorized by this direction.
+
+**Research note (non-normative; feasibility to be reviewed in Section 9):** OpenAI documents a [Sign in with ChatGPT integration](https://developers.openai.com/siwc/quickstart) for eligible plan-backed inference in open-source and locally hosted apps, including a [developer example](https://developers.openai.com/cookbook/articles/sign-in-with-chatgpt) and [preview limitations](https://developers.openai.com/siwc/token-sharing-open-source/preview-limitations). Standard API billing is [separate from ChatGPT subscriptions](https://help.openai.com/en/articles/9039756-managing-billing-for-chatgpt-and-the-api-platform). Confirm eligibility, supported models and operations, streaming, cancellation, usage limits, token lifecycle, and applicability to Mem0's background extraction/consolidation calls before selecting this integration. Do not assume this mechanism covers embeddings, all model operations, cloud hosting, or cost-free unlimited use.
+
+**D01-12 — Subscription-backed and pay-per-token remote inference (owner-approved, 2026-12-17).**
+
+V1 MUST support a configured, separately billed remote inference path as an alternative to subscription-backed remote inference. The owner intends to primarily use an eligible OpenAI subscription when feasible, with the ability to select a compatible pay-per-token provider when the subscription allowance is exhausted or an alternative model is desired.
+
+Provider-neutral inference boundaries MUST permit additional remote LLM providers to be integrated without redesigning the conversation archive, memory subsystem or core application behavior. This establishes an extensibility requirement and a paid remote inference capability; it is not a requirement to ship adapters for every remote provider in V1.
+
+A user MUST be able to continue using their own conversation and memory context when switching between supported inference providers, subject to applicable model capabilities and configured authorization. Support for billable inference does not by itself authorize automatic charges, use of another user's credentials, or undisclosed transfer of context to a different provider. Exact provider selections, credentials, capability negotiation, model-selection behavior, explicit fallback initiation and cost controls remain decisions for subsequent architecture and software design. Automatic billable provider switching is excluded in V1 (D01-20).
+
+**D01-13 — User-owned remote inference credentials (owner-approved, 2026-12-17).**
+
+Each user who chooses remote inference MUST independently configure or authorize their own remote provider connection. Subscription usage, per-token charges, provider quotas and remote credential ownership belong to that user. Mimir MUST NOT implicitly use a different user's subscription, API key, provider entitlement or billing account.
+
+V1 MUST NOT require a configured remote inference connection for a user who exclusively uses local inference. Deployments may manage locally hosted inference resources independently of remote user authorizations.
+
+The intended product is not a paid service through which the deployment operator resells, subsidizes or allocates remote inference usage to other users. Shared administrator-funded remote provider credentials, subscription sharing, usage resale, central billing and chargeback are outside V1 scope. Credential storage, authorization, valid connection selection, revocation and isolation mechanisms will be specified in subsequent architecture and design sections.
+
+**D01-14 — First-class local and remote inference (owner-approved, 2026-12-17).**
+
+Local model inference and remote model inference are both first-class supported capabilities of V1. Local inference is not merely a development/test substitute, a fallback when remote inference is unavailable, or a deferred feature. The owner's present preference for remote inference reflects hardware constraints, not a product-level preference for remote execution.
+
+V1 MUST provide an operational local inference path and an operational remote inference path, with provider-specific capabilities accounted for through the approved inference boundary. Both MUST integrate with the same canonical conversation and memory capabilities; the choice of inference location MUST NOT require a separate conversation archive or managed-memory system. Full local operation on suitable hardware remains a mandatory capability under D01-10, without requiring remote provider credentials or remote model calls for approved core functionality during such operation.
+
+Exact provider/model selection, model configuration and hardware requirements, capability differences, workload placement, and verification criteria are assigned to the relevant architecture and software design sections. First-class support does not imply identical performance or unsupported model-specific features across providers.
+
+**D01-23 — Composable and replaceable AI provider frameworks (owner-approved, 2026-12-17).**
+
+Mimir MUST preserve independent, provider-neutral boundaries for model inference and managed memory. Ollama, the original local inference runtime, and Mem0, the selected V1 memory provider, MUST be replaceable by alternative frameworks or future Mimir-owned implementations without fundamental redesign of the application, conversation archive, context management, or public client contracts.
+
+The model inference boundary owns the normalized interaction with local and remote model providers; the managed-memory boundary encapsulates provider-specific extraction, consolidation, indexing, retrieval, storage and lifecycle mechanisms. Neither boundary is required to share a generic provider interface. External provider SDK objects, storage representations and vendor-specific behaviors MUST remain encapsulated rather than become mandatory application or transport contracts.
+
+The V1 memory provider remains Mem0 (D01-09 and D01-17); Ollama remains the original initial local-runtime candidate to reaffirm in Section 9. A replaceable provider is not a requirement for V1 to ship several memory frameworks, a plugin marketplace, a custom memory engine, automatic/hot replacement, or a universal zero-loss data migration mechanism. Provider-compatibility evidence, controlled data portability and migration/validation strategies must be addressed in later technology and software design sections rather than assumed.
+
+**D01-24 — Minimal V1 infrastructure and technology evolution (owner-approved, 2026-12-17).**
+
+The V1 deployment MUST remain simple, self-contained and self-hostable, using only the infrastructure needed to satisfy approved capabilities and quality requirements on a single host. Kubernetes and distributed/multi-host deployment are outside V1. The earlier single-host containerized deployment is a candidate to review in Sections 9–10, not a new approval of a particular packaging or orchestration technology.
+
+Section 9 MUST explicitly distinguish the required V1 technology deliverables from potential later-version extensions for each significant technology selection. Future candidates (including cloud hosting or orchestration platforms if subsequently justified) are informational unless separately approved. The design MUST NOT impose implementation or operational complexity in V1 solely to support deferred deployment models.
+
+Sections 10 and 12 will elaborate the approved deployment and evolution boundaries, including circumstances that could justify additional infrastructure. They MUST NOT authorize deferred capabilities without owner approval.
+
+### 1.6 V1 capabilities
+
+**Approved core direction (D01-09):** An extensible personal AI assistant with Mem0-backed memory.
+
+**Approved deployment and inference direction (D01-10):** A self-hosted V1 with both fully local operation and remote conversational inference through an approved provider; see Section 1.5 for scope and feasibility constraints.
+
+**Approved multi-user direction (D01-11):** Distinct user accounts with isolated owner-scoped data and authorization boundaries; see Section 1.4.
+
+**Approved remote inference fallback (D01-12):** Subscription-backed inference preferred for personal use if feasible, with support for separately billed, configurable remote inference; see Section 1.5.
+
+**Approved provider ownership (D01-13):** Remote inference credentials, subscriptions and charges are user-owned; local-only users do not require remote credentials.
+
+**Approved inference parity (D01-14):** Local and remote inference are both first-class V1 capabilities, including a fully local operating mode; see Section 1.5.
+
+**D01-16 — Core functional capabilities (owner-approved, 2026-12-17).**
+
+The following capability baseline is approved for V1. Section 2 will formalize independently verifiable normative requirements and Section 3 will establish quality attributes. The table is product scope, not a declaration of specific package boundaries or implementation tasks.
+
+| Functional domain | Approved V1 capabilities |
+|---|---|
+| Identity and access | Multiple private user accounts; administrator-provisioned accounts; authentication; persistent, revocable sessions; logout, disablement and account deletion; isolated access to user-owned resources. |
+| Project management | Create, retrieve, modify and delete projects; optional conversation association and reassignment; project-specific instructions; project affinity as a soft memory relevance signal, not mandatory partitioning. |
+| Conversation management | Persist and retrieve conversation metadata, history, user and assistant messages; archive and delete conversations; preserve immutable history through message revisions; branch from selected history; support editing and regeneration through independent branches with inherited history preserved. |
+| Model inference | Provider-neutral model discovery, selection, capability validation, generation, streaming and cancellation; first-class local and remote inference; configurable usage-based alternative and preferred subscription-backed route subject to feasibility. See D01-10, D01-12 and D01-14. |
+| Provider connections | User-owned remote provider authorizations, credentials and configuration, independent of Mimir identity and data ownership. See D01-13. |
+| Working-context management | Assemble application and applicable project instructions, selected conversation history, relevant managed memories and current request within model constraints; preserve trust and owner boundaries and prevent silent loss of mandatory input. Detailed selection, budgeting and serialization semantics remain to be designed. |
+| Managed memory | Durable, user-scoped, Mem0-backed memory extraction, consolidation, persistence and semantic retrieval; asynchronous ingestion of eligible committed conversational turns; minimal user-facing browsing and individual deletion. See D01-17 and D01-21. |
+| Generation execution and recovery | Durable runs, streaming responses, partial checkpoints, authoritative terminal outcomes, explicit cancellation, status lookup, reconnection/recovery and idempotent accepted-operation recovery; avoid unintended duplicate generation or chargeable replay. |
+| Standalone inference | Authenticated one-shot inference outside the persistent conversation archive; temporary protected operational state for recovery; no standalone memory ingestion. See D01-18. |
+| Public interfaces | One canonical backend interface serving all future clients, including resource operations, model selection, streaming and recovery. REST/SSE is the original candidate integration strategy to refine and approve in Section 6; exact contracts and versioning are deferred to detailed design. |
+| Data lifecycle | Conversation and dependent-branch deletion; user/account data purge including managed memories and provider connections; coordinated backup and consistent restoration preserving deletion obligations. |
+| Operations | Repeatable self-hosted installation and upgrade; validated secure configuration; dependency health, structured redacted logs, operational metrics, correlation and controlled maintenance/cleanup; simple V1 infrastructure. See D01-24. |
+
+**D01-17 — Managed-memory architecture (owner-approved, 2026-12-17).**
+
+V1 MUST delegate memory extraction, consolidation, indexing, persistence and retrieval to the replaceable managed-memory provider, initially Mem0. Mimir owns its canonical conversation archive, authorization, ingestion coordination and working-context selection, and MUST NOT build a parallel custom memory engine in V1.
+
+Eligible committed conversational turns are ingested asynchronously; conversation completion does not depend on memory processing completion. Retrieval and ingestion are user-scoped. Standalone, provisional, failed or inherited-only turns do not create new ingestion obligations. Detailed ordering, eligibility, trust/provenance, reconciliation and failure constraints remain subject to Sections 2, 7–8 and the backend SDD.
+
+**D01-18 — Standalone inference (owner-approved, 2026-12-17).**
+
+V1 MUST support one-shot inference without creating a persistent conversation or canonical message history. It supports streaming, cancellation and recovery through protected, bounded-retention operational state, and may retrieve authorized managed memories according to the context policy. Standalone inference MUST NOT enqueue managed-memory ingestion. It is not a guarantee of zero retention, incognito operation or absence of operational artifacts.
+
+**D01-19 — Client boundaries (owner-approved, 2026-12-17).**
+
+The canonical backend is the first development target and MUST be independently implementable and verifiable. CLI/TUI is the first intended client, with its separate SDD and implementation plan after backend design and implementation assessment. Web interface engineering is deferred. No client owns the authoritative conversation archive, managed-memory lifecycle or backend inference orchestration.
+
+**D01-21 — Minimal user-facing managed-memory controls (owner-approved, 2026-12-17).**
+
+V1 MUST allow the authenticated user to browse their own managed memories and request deletion of an individually identified managed-memory record, with no unauthorized cross-user access. V1 retains full account-associated memory purge.
+
+This reverses the historical V1 restriction prohibiting public memory browsing and individual deletion. It does not authorize a custom memory management engine, manual create/edit, natural-language selective forgetting, source-aware semantic erasure or reconstruction. Deleting a managed-memory record does not itself delete its source conversations or guarantee the same fact can never be learned from later eligible input. The architecture must establish precise ownership, deletion outcome, concurrency, re-ingestion and provider capability validation before implementation; do not assume a specific Mem0 mechanism or guarantee.
+
+**D01-22 — Loopback-only inbound access in V1 (owner-approved, 2026-12-17).**
+
+V1 MUST restrict externally accessible client-facing ingress to the deployment host's loopback interface. Private internal infrastructure communication needed for the deployment is permitted subject to approved security and deployment constraints. Direct LAN, public internet and cloud-service ingress are deferred. This does not prohibit explicitly configured outbound remote model inference.
+
+The approved capabilities in this section supersede conflicting historical scope exclusions. Exact interface semantics, provider selections, physical data structures, retention windows, deployment configuration and verification criteria remain subject to the subsequent architecture and SDD review, not inferred from the historical implementation or the capability table.
+
+### 1.7 Explicit exclusions
+
+**Approved exclusion (D01-09):** The agent harness and agentic skill extensions are beyond V1. Future support for these capabilities does not authorize their implementation in the initial release.
+
+**Approved exclusion (D01-10):** Cloud-hosted Mimir as a family service is deferred beyond V1. Remote model inference from a self-hosted V1 is not excluded.
+
+**Approved exclusion (D01-13):** Shared administrator-funded remote inference credentials, shared subscriptions, paid-service resale, central billing and chargeback are outside V1.
+
+**D01-20 — Explicit V1 exclusions (owner-approved, 2026-12-17).**
+
+| Area | Excluded from V1 |
+|---|---|
+| Agentic functionality | Agent harness, skill execution, autonomous agents, tool-execution workflows and MCP client/server integrations. |
+| Expanded AI interaction | General-purpose document ingestion/RAG, voice/audio and multimodal interaction, collaborative conversations, truly ephemeral/zero-retention inference. |
+| Client scope | Web application implementation; CLI/TUI engineering is a separate subsequent design and implementation deliverable, not a backend acceptance dependency. |
+| Managed memory | Custom extraction, consolidation or indexing engine; manual memory creation/editing; natural-language selective forgetting; source-aware memory erasure/reconstruction; advanced memory revision/audit engine; conversation summarization engine; separate historical-conversation vector search; hybrid/sparse retrieval and custom reranking. Minimal owner-scoped browse and individual deletion are INCLUDED by D01-21. |
+| Inference and billing | Automatic billable provider switching; shared administrator-funded remote connections; subscription sharing; resale, central billing or chargeback; advanced GPU scheduling; additional hardware-specific inference engines (e.g., OpenVINO) unless separately approved. Fully local and remote inference remain INCLUDED. |
+| Deployment and operations | Multi-host or distributed deployments/coordination, Kubernetes, LAN/public ingress, cloud-hosted family service, automated backup scheduling/retention orchestration and point-in-time recovery. Coordinated on-demand backup/restore remains INCLUDED. |
+| Interface and identity | WebSocket transport, durable replay of every streamed token, public registration, enterprise identity federation for Mimir account authentication, cross-user resource sharing, and unapproved provider-specific public API extensions. User-authorized provider OAuth for inference is not enterprise Mimir authentication federation. |
+
+For D01-22, see Section 1.6. The exclusions are product-release boundaries. They are not a commitment to a specific future version or authorization to build preparatory infrastructure solely for deferred capabilities. Potential extensions are documented without granting implementation scope under D01-23–D01-24, Sections 9 and 12.
+
+### 1.8 Assumptions and terminology
+
+#### 1.8.1 Product and environmental assumptions
+
+The following consolidate the approved scope assumptions and identify dependencies to be examined in later sections. They do not establish new numerical limits, support claims, technology approvals or availability guarantees.
+
+| Assumption or boundary | Implication and follow-up |
+|---|---|
+| V1 is self-hosted on one machine. | A deployment can initially serve one or more private user accounts; externally accessible client ingress is loopback-only. Evaluate host platform support, packaging, topology and internal connectivity in Sections 9–10. |
+| Available local compute varies by host. | Support fully local inference and memory processing on suitable hardware; assess supported acceleration, model requirements, performance and resource bounds in Sections 3, 9 and 10. Current owner hardware is not a universal product baseline. |
+| Remote inference is optional and individually authorized. | Remote operation depends on appropriate connectivity, provider availability, account authorization and applicable usage allowances; no remote credentials are required for fully local operation. Assess user-managed credentials, billing boundaries, errors and authorization in Sections 2, 6, 8 and 9. |
+| Subscription-backed OpenAI usage is preferred, not yet validated for Mimir. | Verify eligibility, supported operations and integration limitations. Separately billed remote inference remains an approved V1 capability; no claim that a ChatGPT plan covers all memory or embedding operations. |
+| V1 is a text-based personal assistant. | The approved capabilities cover conversation, standalone inference and managed memory; multimodal interaction and agent harness functionality are excluded. Exact message content and interface formats are detailed later. |
+| Mem0 is the selected initial managed-memory provider. | Validate its compatibility with the required isolation, asynchronous ingestion, retrieval, user browsing, individual deletion and full purge, persistence and local operation requirements before implementation; do not infer that all required capabilities are already proven. |
+| Provider frameworks have different native capabilities and storage representations. | Preserve independent provider-neutral boundaries and account for capability differences and controlled replacement/migration. V1 does not require a universal migration engine or runtime hot swapping. |
+| User-owned persistent information is distinct from data transferred to a selected remote model. | Local-first does not guarantee that remote inference processes data only locally. Explicit provider authorization and trust/data-handling requirements apply. |
+| Deployment simplicity is an architectural driver. | Prefer only the infrastructure needed for approved V1 functionality and quality attributes. The historical Docker Compose, Ollama, PostgreSQL and Qdrant choices remain inputs to Section 9 review rather than technology approvals by implication. |
+| User-facing clients are independently designed. | The backend must support and be verifiable through its canonical interface without completed CLI/TUI or web clients. CLI/TUI is the first intended client; web implementation is deferred. |
+
+#### 1.8.2 Canonical terminology
+
+These definitions establish a common vocabulary for later requirements, not physical data schemas or software interface signatures. Use them consistently throughout the SAD and downstream SDDs; where a more detailed domain definition is required, refine it in the canonical design section without changing the approved scope.
+
+| Term | Meaning |
+|---|---|
+| Mimir system | The self-hostable personal AI assistant as a whole, including its owned software, user-facing integration boundary and necessary provider/infrastructure integrations. |
+| Backend service | The canonical Mimir-owned service responsible for authoritative application behavior, conversation management, access control, working-context management, inference orchestration and managed-memory integration. |
+| Mimir user account | Individual identity and resource-ownership boundary within Mimir, distinct from credentials or identities at external inference providers. |
+| Deployment administrator | Operator responsible for authorized deployment, account provisioning, configuration and maintenance; distinct from user-owned remote inference authorization. |
+| Deployment | An installed and configured operating instance of the Mimir system and its required infrastructure; V1 is single-host with loopback-only client ingress. |
+| Local-first | User-controlled, self-hostable Mimir with authoritative persistent information managed by the deployment and explicit choice of local or remote model processing. |
+| Fully local operating mode | Operation of approved core functionality using local model workloads and locally managed persistence, without requiring remote inference authorization or remote model calls during such operation. |
+| Local inference | Model execution on locally hosted compute. It is a first-class capability and is distinct from where a client connects to Mimir. |
+| Remote inference | Model execution by an explicitly configured and authorized external model provider; may involve subscription-backed or usage-based billing. |
+| Inbound client access | A client connection to Mimir's service interface. V1 restricts externally accessible client ingress to host loopback, independently of permitted outbound model requests. |
+| Inference provider/runtime | A system or service executing model operations, whether locally or remotely hosted; its native implementation is encapsulated behind the inference boundary. |
+| Provider connection | A configured and authorized relationship with an inference provider, including the relevant access and billing authorization when remote. It is not a Mimir account or an inference model. |
+| Model | An identifiable model used for a particular model workload; model-specific capabilities and limits may differ within or across providers. |
+| Model workload | A purpose for model execution, such as conversational generation, memory extraction/consolidation or embedding generation. These concerns are independently considered in the architecture, without assuming a common provider or billing route. |
+| Conversation archive | The authoritative persisted record of user-owned conversations and their message history, separate from derived managed memory. |
+| Project | An optional user-owned organizational grouping for conversations, with applicable instructions and a soft memory relevance signal; not an independent tenant. |
+| Conversation | A persisted, user-owned sequence of visible message history, possibly associated with a project and possibly derived from a branch. |
+| Message revision | An immutable version of message content in the conversation archive. The exact identity, ordering and storage model are defined later. |
+| Conversation branch | A distinct conversation derived from an approved point in another conversation's visible history, retaining its inherited history and allowing independent subsequent work. |
+| Conversational turn | An interaction involving a user request and an assistant outcome, with eligibility for memory ingestion established only by the approved committed-turn policy. |
+| Managed memory | Durable user-scoped knowledge extracted and consolidated from eligible interactions by the memory provider; not synonymous with a transcript or vector representation. |
+| Managed-memory provider | Replaceable implementation responsible for the memory lifecycle, including extraction, consolidation, persistence, indexing, retrieval and supported deletion operations; Mem0 is the initial V1 provider. |
+| Memory ingestion | Processing an eligible source interaction through the managed-memory boundary to allow the provider to extract or consolidate knowledge. |
+| Memory retrieval | Selection of relevant authorized managed-memory records for application use, especially working-context assembly. |
+| Embedding | A vector representation of information used for applicable semantic retrieval; not itself the authoritative conversation record or necessarily the entire managed-memory record. |
+| Working context | Transient, request-specific model input assembled from instructions, authorized selected history, relevant managed memory and the current user request, within applicable model constraints. |
+| Generation run | An identifiable execution of an accepted model request with durable operational state and an authoritative outcome, independent of whether a client remains connected. |
+| Standalone inference | A recoverable one-shot run outside persistent conversation history, with bounded protected operational retention and no managed-memory ingestion. It is not zero-retention or incognito inference. |
+| Individual memory deletion | Deletion of an identified owned managed-memory record; does not imply deletion of its source conversations or permanent prevention of subsequently relearning similar information. |
+| Provider replaceability | Ability to substitute an alternative provider implementation behind its own architectural boundary subject to capability, operational and data-migration validation, without fundamental redesign of the system's core responsibilities. |
+| Subsystem | Major logical system responsibility; not necessarily an independently deployed service. |
+| Deployable unit | A software artifact or process that can be deployed as a unit; not necessarily equivalent to a logical subsystem or software component. |
+| Software component | An internal engineering responsibility and boundary whose detailed design belongs in the applicable SDD. |
+
+#### 1.8.3 Section 1 closure
+
+The finalized scope integrates the approved D01-09–D01-24 decisions. The problem statement, intended-user description, scenarios and vocabulary consolidate that baseline without introducing additional capability approvals. No unresolved product-scope decision prevents beginning Section 2. Questions of exact functional semantics, measurable quality attributes, technology feasibility, architecture, security and implementation remain assigned to subsequent sections; they are not resolved by omission. If later exploration exposes a conflict or requires a scope revision, apply Section 0 change control.
+
+
+
+## 2. Functional Requirements
+
+**Status:** In development. Section 2.1 approved on 2026-12-17; Sections 2.2–2.9 pending design and owner review.
+
+This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
+
+### 2.1 Identity and accounts
+
+**Status:** Owner-approved, 2026-12-17. All thirteen requirements SYS-FR-001–SYS-FR-013 approved without modification or additional considerations.
+
+The requirements below are the canonical identity and account functional baseline. They reconcile the original Mimir V1 decision ledger and historical identity, authentication, session renewal and deletion designs (T04, T08, T09, T24 and T35) against Section 1; the historical artifacts are evidence of prior design intent, not independent authorization to implement their technical details.
+
+#### SYS-FR-001 — User resource isolation
+
+- **Requirement:** Mimir MUST prevent unauthorized access to resources owned by other users.
+- **Applicability:** All user-scoped operations, including conversations, projects, memories, execution state and provider connections.
+- **Rationale:** Foundational multi-user isolation established by D01-11 and D01-13.
+- **Allocation:** Backend service and integrated data providers; detailed enforcement and ownership allocation in Sections 7–8 and the backend SDD.
+- **Verification:** Attempt cross-user reads, mutations, streaming subscriptions, memory retrieval and provider credential usage. Verify denial and absence of unintended data disclosure.
+
+#### SYS-FR-002 — Persistent user identity
+
+- **Requirement:** Mimir MUST maintain a unique, persistent identity for each provisioned user account, independent of mutable profile information and external inference-provider identities.
+- **Applicability:** All user accounts and user-owned resources.
+- **Rationale:** Stable ownership must survive changes in preferences, credentials and provider connections (D01-11, D01-13, D01-16).
+- **Allocation:** Backend service; detailed identity representation and persistence in Sections 7–8 and the SDD.
+- **Verification:** Modify permitted user profile and provider configuration information; verify that ownership and resource associations remain unchanged.
+
+#### SYS-FR-003 — Administrative account provisioning
+
+- **Requirement:** Mimir MUST provide an authorized mechanism for initial account provisioning and creation of additional private user accounts. Unauthenticated public account registration MUST NOT be supported in V1.
+- **Applicability:** Initial deployment and subsequent account creation.
+- **Rationale:** Preserve the intentionally private and self-hosted product model (D01-16, D01-20, D01-22, D01-24).
+- **Allocation:** Backend service and deployment administration; operator interface and authorization mechanism to be established in Sections 2.9, 8, 10–11 and the SDD.
+- **Verification:** Provision initial and additional accounts; reject unauthorized provisioning and conflicting login identities.
+
+#### SYS-FR-004 — Independent Mimir authentication
+
+- **Requirement:** Mimir MUST authenticate users using their own Mimir account credentials before granting access to protected application capabilities. Authentication MUST NOT depend on authorization with an external inference provider.
+- **Applicability:** All protected client interactions.
+- **Rationale:** Preserve local operation and independence from external AI services (D01-10–D01-14, D01-16).
+- **Allocation:** Backend service; detailed security and interface mechanisms in Sections 6 and 8 and the SDD.
+- **Verification:** Authenticate using valid and invalid local credentials, including in an environment without remote provider connectivity.
+
+#### SYS-FR-005 — Personal account inspection and preferences
+
+- **Requirement:** Mimir MUST allow authenticated users to inspect their own account information and modify supported personal profile information. Profile modifications MUST NOT change resource ownership or grant additional privileges.
+- **Applicability:** Authenticated account owners.
+- **Rationale:** Support personal configuration and a consistent user identity across clients (D01-11, D01-16, D01-19).
+- **Allocation:** Backend service; exact profile fields and interface semantics in the downstream design; provider preferences and connection configuration addressed separately in Section 2.3.
+- **Verification:** Retrieve and modify permitted profile attributes; reject modifications to protected identity and authorization attributes.
+
+#### SYS-FR-006 — Persistent authenticated sessions
+
+- **Requirement:** Mimir MUST establish a persistent, server-authoritative authenticated session following successful authentication. A valid session MUST remain usable across supported client restarts and ordinary backend restarts.
+- **Applicability:** Successfully authenticated users and valid sessions.
+- **Rationale:** Provide continuity of access without requiring authentication for every invocation (D01-15–D01-16).
+- **Allocation:** Backend service; client-side credential persistence is assigned to future client SDDs.
+- **Verification:** Authenticate, restart the backend and client independently, and verify that a valid session remains usable.
+
+#### SYS-FR-007 — Session expiration and silent renewal
+
+- **Requirement:** Mimir MUST enforce both an inactivity expiration limit and an absolute session lifetime. Eligible authenticated activity MUST extend the inactivity lifetime without exceeding the absolute limit.
+- **Applicability:** Active authenticated sessions.
+- **Rationale:** Balance seamless access with bounded credential lifetime (D01-15–D01-16).
+- **Allocation:** Backend service; exact expiration policy, eligible activity, time boundaries and implementation constraints to be specified in Section 8 and the SDD.
+- **Verification:** Exercise activity, inactivity, expiration and concurrent requests across the applicable session lifetime boundaries.
+
+#### SYS-FR-008 — Session inspection and concurrent use
+
+- **Requirement:** Mimir MUST allow clients to inspect their authenticated session's validity and expiration information without disclosing secret credential material. Concurrent authorized clients MUST NOT invalidate each other merely through session inspection or eligible renewal.
+- **Applicability:** Authenticated client sessions.
+- **Rationale:** Support reliable concurrent CLI usage and predictable reauthentication (D01-15–D01-16, D01-19).
+- **Allocation:** Backend service; detailed session contract and concurrency mechanisms in Sections 6 and 8 and the SDD.
+- **Verification:** Inspect and renew sessions concurrently; verify consistent validity, ownership and expiration behavior without race-induced invalidation.
+
+#### SYS-FR-009 — Logout and session revocation
+
+- **Requirement:** Mimir MUST allow an authenticated session to be explicitly revoked. Revoked or expired sessions MUST NOT regain validity through subsequent use or renewal.
+- **Applicability:** Active, expired and revoked sessions.
+- **Rationale:** Provide explicit control over authenticated access (D01-11, D01-16).
+- **Allocation:** Backend service; client-side removal of its local credential belongs in the future client SDD; detailed revocation semantics in Sections 6 and 8.
+- **Verification:** Revoke a session and attempt subsequent authentication through the previous session credential; verify rejection. Confirm that unrelated independent sessions remain unaffected by ordinary logout.
+
+#### SYS-FR-010 — Account disablement and reactivation
+
+- **Requirement:** Mimir MUST support authorized account disablement and reactivation. Disablement MUST revoke active sessions and prevent new authenticated account activity. Reactivation MUST require fresh authentication and MUST NOT reactivate previously revoked sessions.
+- **Applicability:** Administratively managed user accounts.
+- **Rationale:** Allow an administrator to suspend an account without destroying its persistent information (D01-11, D01-16; reactivation clarified and approved in Section 2.1 review).
+- **Allocation:** Backend service and deployment administration; execution and memory-work lifecycle on disablement to be reconciled in Sections 2.6, 2.8 and 8.
+- **Verification:** Disable an account with active sessions; verify access denial and rejection of new login. Reactivate it and verify that only newly established sessions are accepted.
+
+#### SYS-FR-011 — Password management and recovery
+
+- **Requirement:** Mimir MUST support authenticated password changes and an authorized administrative password-reset mechanism. Replacing an account password MUST invalidate its previously established sessions.
+- **Applicability:** Local Mimir authentication credentials.
+- **Rationale:** Provide practical credential recovery and security maintenance without requiring external identity infrastructure (D01-16, D01-20, D01-24; explicitly expanded in Section 2.1 review).
+- **Allocation:** Backend service and deployment administration; precise verification of authority, credential policies and recovery mechanisms in Section 8 and the SDD.
+- **Verification:** Change and reset passwords; verify that previous credentials and established sessions are no longer accepted, while the new credential permits authentication.
+
+#### SYS-FR-012 — Account deletion initiation
+
+- **Requirement:** Mimir MUST support authorized initiation of permanent account deletion. An account accepted for deletion MUST be prevented from establishing or retaining authenticated access and MUST transition into the approved account purge lifecycle.
+- **Applicability:** Accounts for which an authorized deletion operation has been accepted.
+- **Rationale:** Preserve data sovereignty and ensure account deletion cannot leave an active authenticated identity (D01-15–D01-16).
+- **Allocation:** Backend service and authorized account administration; purge, deletion fence and restore obligations allocated through Section 2.8; safeguards in Section 8.
+- **Verification:** Initiate deletion; verify session revocation, rejection of new authentication and handoff to the authoritative deletion lifecycle.
+
+#### SYS-FR-013 — Separation of application and provider identities
+
+- **Requirement:** Mimir MUST maintain external inference-provider authorization independently of Mimir account authentication. A user's external provider connection MUST be associated with that Mimir user's authorized ownership boundary. Connecting, disconnecting or changing an inference provider MUST NOT change the user's Mimir identity or ownership of existing information.
+- **Applicability:** User-owned external inference-provider connections.
+- **Rationale:** Preserve inference independence, individual billing responsibility and the fully local operating mode (D01-10–D01-14, D01-23).
+- **Allocation:** Backend service and inference-provider integration boundary; provider connection lifecycle and credential behavior in Section 2.3; trust and protection in Section 8.
+- **Verification:** Connect, disconnect and replace a provider connection; verify unchanged Mimir account identity, preserved resource ownership, and denial of cross-user credential access.
+
+#### Reviewed identity and account policies
+
+These policy dispositions clarify the approved requirements from the Section 2.1 review. They retain the selected historical direction and the proposed lifecycle clarifications without approving exact interfaces or security mechanisms.
+
+| Policy | Disposition and requirement relationship |
+|---|---|
+| Identity | Stable internal owner identity, distinct from login name, profile attributes and external provider identity (SYS-FR-002, SYS-FR-013). Exact identity format and schema pending. |
+| Provisioning | Retain local administrative account provisioning through restricted maintenance operations; no public registration or requirement for an administrator-facing web console or public administrative HTTP API (SYS-FR-003). Exact operator authentication, authority and interface pending. |
+| Authentication | Retain local Mimir username/password authentication in V1, independently of external provider authorization (SYS-FR-004). Detailed credential policies and verification mechanisms pending. |
+| Session continuity | Retain server-controlled persistent sessions with implicit sliding idle renewal bounded by an absolute lifetime. Carry forward the original 30-day inactivity and 90-day absolute expiration as the initial policy for Section 8 review; exact configuration constraints, renewal eligibility, expiration boundaries and whether any permitted policy variations exist remain to be specified (SYS-FR-006–SYS-FR-008). Implicit renewal does not require continually rotating and redistributing client credentials. |
+| Logout | Ordinary logout revokes the associated session. Other independent sessions are unaffected; clients using the same revoked session are no longer authorized. Detailed reauthentication and transport behavior pending (SYS-FR-009). |
+| Disablement/reactivation | Suspend access without destroying persistent information; disablement invalidates existing sessions, and reactivation requires a new authenticated session (SYS-FR-010). Behavior of already accepted generation and memory work requires explicit reconciliation. |
+| Password administration | Include authenticated password change and restricted administrator-assisted reset; replacement invalidates prior sessions. Email/SMS recovery and third-party identity recovery workflows are outside this V1 policy (SYS-FR-011). |
+| Account deletion authorization | Include explicit owner-initiated deletion of the owner's own Mimir account and authorized administrator-initiated deletion through restricted maintenance operations. Define authorization and irreversible-operation safeguards in Section 8. Deletion of a Mimir account does not authorize deletion of an external OpenAI, Anthropic or other provider account (SYS-FR-012). |
+| Provider identity | Connecting to or disconnecting from a remote provider never replaces the canonical Mimir user identity. Remote entitlement and charges remain user-owned. A fully local user requires no remote provider credential (SYS-FR-013, D01-13–D01-14). |
+
+#### Deferred design decisions and downstream dependencies
+
+| Concern | Assigned design boundary |
+|---|---|
+| User-owned provider connections, supported authentication methods and connection lifecycle | Section 2.3; Sections 6 and 8; provider integration and security design in the backend SDD. |
+| Treatment of already accepted generation runs and background memory jobs following disablement, credential replacement or account deletion | Sections 2.6 and 2.8 and the backend runtime/data lifecycle design; no assumption that an in-flight external call can be undone. |
+| Account deletion and cross-store purge, verification, fences and restore safety | Section 2.8; Sections 7–8 and 11; backend SDD. |
+| Password hashing and policy, session credential representation, protection, expiration/renewal details, revocation mechanics, authentication throttling, database tenant enforcement, administrator authorization, account deletion safeguards | Section 8 and relevant backend SDD sections. Historical Argon2id, hashed opaque bearer sessions, and PostgreSQL RLS are review inputs, not selected by the functional requirements alone. |
+| Exact HTTP and streaming authentication contracts, typed error semantics and browser transport/CSRF requirements for the future web client | Sections 6 and 8, backend API/contract design, and the future client SDDs. |
+| Client credential storage | Future client SDDs; retain historical platform keyring and protected-file fallback as inputs to review, not backend implementation requirements. |
+
+The deployment administrator is a trusted infrastructure operator. Application-level authorization and isolation requirements do not imply that a compromised host or unrestricted host administrator cannot access underlying infrastructure. Establish the explicit trust model and administrative safeguards in Section 8.
+
+Section 2.1 is complete at the functional-requirement level. None of the deferred mechanisms is resolved by omission. Begin the next functional domain at SYS-FR-014. Implementation and verification remain pending.
+
+### 2.2 Conversation management
+
+*Pending:* Determine conversation organization, persistence, retrieval and branching capabilities.
+
+### 2.3 Model inference
+
+*Pending:* Determine the expected model-interaction capabilities.
+
+### 2.4 Context management
+
+*Pending:* Determine the required working-context and selection capabilities.
+
+### 2.5 Long-term memory
+
+*Pending:* Determine memory ingestion, retrieval and lifecycle capabilities.
+
+### 2.6 Execution management
+
+*Pending:* Determine execution, lifecycle, cancellation and control capabilities.
+
+### 2.7 Client interaction
+
+*Pending:* Determine required client-facing system capabilities without specifying client implementation.
+
+### 2.8 Data lifecycle
+
+*Pending:* Determine required retention, deletion, recovery and export capabilities.
+
+### 2.9 Administration
+
+*Pending:* Determine required installation, configuration and administration capabilities.
+
+## 3. Quality Attributes and Constraints
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
+
+### 3.1 Performance and responsiveness
+
+*Pending:* Establish expected latency and responsiveness in defined environments.
+
+### 3.2 Resource efficiency
+
+*Pending:* Establish relevant resource consumption constraints.
+
+### 3.3 Scalability and concurrency
+
+*Pending:* Establish supported scale and concurrency expectations.
+
+### 3.4 Availability and reliability
+
+*Pending:* Define expected behavior during normal operation and failures.
+
+### 3.5 Data integrity and durability
+
+*Pending:* Establish information preservation and correctness requirements.
+
+### 3.6 Security and privacy
+
+*Pending:* Establish system-level security and privacy quality requirements.
+
+### 3.7 Maintainability
+
+*Pending:* Define maintainability characteristics.
+
+### 3.8 Modifiability and extensibility
+
+*Pending:* Define the change characteristics the architecture must support.
+
+### 3.9 Testability
+
+*Pending:* Define the system's verification and isolation requirements.
+
+### 3.10 Observability
+
+*Pending:* Define required system visibility and diagnostic outcomes.
+
+### 3.11 Portability and deployability
+
+*Pending:* Define supported environment characteristics and installation expectations.
+
+### 3.12 Architectural constraints
+
+*Pending:* Identify mandatory system constraints and their drivers.
+
+### 3.13 Quality attribute prioritization and trade-offs
+
+*Pending:* Reconcile competing requirements and document approved prioritization.
+
+## 4. System Context and Boundaries
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Define Mimir in relation to users, external systems and its operating environment.
+
+### 4.1 System context diagram
+
+*Pending:* Provide a system context diagram accompanied by authoritative textual boundary statements.
+
+### 4.2 Human actors
+
+*Pending:* Identify actors and their system-level relationships.
+
+### 4.3 External systems
+
+*Pending:* Identify external systems and services in the operating context.
+
+### 4.4 System boundary
+
+*Pending:* Establish what the system owns and what belongs outside its boundary.
+
+### 4.5 External dependency responsibilities
+
+*Pending:* Specify responsibilities allocated to external dependencies.
+
+### 4.6 Environmental assumptions
+
+*Pending:* Identify relevant operating-environment assumptions.
+
+## 5. System Decomposition and Architectural Strategy
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Establish system-level organization and structural constraints without prematurely designing internal software components. Distinguish a logical subsystem from an independently deployable unit and from a software component.
+
+### 5.1 System architectural strategy
+
+*Pending:* Select and justify the overarching architectural approach.
+
+### 5.2 Logical subsystem inventory
+
+*Pending:* Identify logical system responsibilities and canonical subsystem names.
+
+### 5.3 Subsystem responsibilities
+
+*Pending:* Define each subsystem's purpose and owned obligations.
+
+### 5.4 Responsibility ownership and boundaries
+
+*Pending:* Identify non-responsibilities, responsibility allocation and authoritative boundaries.
+
+### 5.5 Inter-subsystem dependency relationships
+
+*Pending:* Define necessary, permitted and prohibited relationships.
+
+### 5.6 System-level architectural patterns
+
+*Pending:* Establish architecturally significant system-wide patterns and their scope.
+
+### 5.7 Architectural invariants
+
+*Pending:* Define structural properties that the system must preserve.
+
+## 6. Integration and Communication Architecture
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Specify system interface boundaries, integration strategy and communication requirements. Detailed operation contracts and schemas belong to their assigned downstream specifications.
+
+### 6.1 Integration principles
+
+*Pending:* Establish principles governing system integration.
+
+### 6.2 System interface inventory
+
+*Pending:* Catalog required system interfaces and endpoints of communication at system level.
+
+### 6.3 Communication protocols
+
+*Pending:* Establish approved communication and protocol strategies.
+
+### 6.4 Synchronous communication
+
+*Pending:* Define applicable synchronous interaction requirements.
+
+### 6.5 Asynchronous communication
+
+*Pending:* Define applicable asynchronous interaction requirements.
+
+### 6.6 Streaming communication
+
+*Pending:* Define applicable streaming communication requirements.
+
+### 6.7 Interface ownership
+
+*Pending:* Identify responsibility for each shared interface.
+
+### 6.8 Compatibility and versioning
+
+*Pending:* Define architectural compatibility and evolution constraints.
+
+### 6.9 Integration failure boundaries
+
+*Pending:* Establish failure containment, responsibility and expected outcomes across interfaces.
+
+## 7. Data and Information Architecture
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Define system-level information ownership, authority and lifecycle, distinct from database schemas and software-level persistence design.
+
+### 7.1 Information domains
+
+*Pending:* Establish the categories of persistent and transient information.
+
+### 7.2 Authoritative data ownership
+
+*Pending:* Allocate responsibility for information and its mutation.
+
+### 7.3 Sources of truth
+
+*Pending:* Establish authoritative records and distinguish them from representations and projections.
+
+### 7.4 Data persistence strategy
+
+*Pending:* Define persistence obligations and architectural storage strategy.
+
+### 7.5 Information flow
+
+*Pending:* Define movement and ownership transitions across systems.
+
+### 7.6 Derived and replicated data
+
+*Pending:* Define architectural constraints on derived, copied and indexed data.
+
+### 7.7 Consistency and integrity requirements
+
+*Pending:* Establish required consistency and integrity outcomes.
+
+### 7.8 Data lifecycle
+
+*Pending:* Define retention, deletion and lifecycle constraints.
+
+### 7.9 Data portability
+
+*Pending:* Establish required portability and transfer boundaries.
+
+## 8. Security and Trust Architecture
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Define security objectives, trust boundaries and protection obligations. Mechanisms are specified in the applicable SDDs.
+
+### 8.1 Security objectives
+
+*Pending:* Establish security properties and implications for system requirements.
+
+### 8.2 Trust boundaries
+
+*Pending:* Identify trust zones, principals and crossings.
+
+### 8.3 Threat model
+
+*Pending:* Identify assets, threats, assumptions and system-level mitigations.
+
+### 8.4 Identity and authentication strategy
+
+*Pending:* Establish system-level identity and authentication requirements.
+
+### 8.5 Authorization strategy
+
+*Pending:* Establish system-level access-control responsibilities.
+
+### 8.6 User and tenant isolation
+
+*Pending:* Establish isolation properties where applicable to approved scope.
+
+### 8.7 Data protection
+
+*Pending:* Establish required protections for system information.
+
+### 8.8 Secrets and credential management
+
+*Pending:* Establish system-level ownership and protection constraints.
+
+### 8.9 External dependency trust
+
+*Pending:* Establish trust assumptions and controls for external dependencies.
+
+### 8.10 AI-specific security concerns
+
+*Pending:* Establish trust and data-handling requirements for model-facing and retrieved content.
+
+## 9. Technology Architecture
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Establish approved technology selections and explain their fit to the requirements and architecture. Use the technology decision convention in Section 0.
+
+### 9.1 Technology selection principles
+
+Apply the approved provider-replacement and infrastructure-simplicity constraints in [Section 1.5](#15-system-scope) (D01-23–D01-24). Technology selections MUST distinguish V1 deliverables and later-version candidates, including required capabilities, feasibility evidence and acceptable replacement boundaries. No deferred technology becomes required in V1 solely because it is a possible future choice.
+
+*Pending:* Establish the complete decision criteria linked to architectural drivers.
+
+### 9.2 Programming languages and runtimes
+
+*Pending:* Evaluate and approve language and runtime roles.
+
+### 9.3 Application frameworks
+
+*Pending:* Evaluate and approve framework responsibilities and constraints.
+
+### 9.4 Relational persistence technologies
+
+*Pending:* Evaluate and approve relational persistence choices.
+
+### 9.5 Vector and retrieval technologies
+
+*Pending:* Evaluate and approve applicable retrieval and vector technologies.
+
+### 9.6 Managed-memory technologies
+
+*Pending:* Evaluate and approve applicable memory technology choices.
+
+### 9.7 Model inference technologies
+
+*Pending:* Evaluate and approve model execution technologies.
+
+### 9.8 Embedding technologies
+
+*Pending:* Evaluate and approve applicable embedding technologies.
+
+### 9.9 Container and deployment technologies
+
+*Pending:* Evaluate and approve deployment technologies.
+
+### 9.10 Dependency and version compatibility
+
+*Pending:* Establish version, dependency and interoperability constraints.
+
+### 9.11 Technology lifecycle and replacement
+
+D01-23 requires independently replaceable inference and managed-memory providers, including the possibility of a later Mimir-owned implementation. Establish the provider-neutral contracts, compatibility and controlled migration/portability obligations here and in Section 12; do not presume that every provider is interchangeable without validated data migration or capability adaptation.
+
+*Pending:* Establish technology substitution boundaries and lifecycle expectations.
+
+### 9.12 V1 technology deliverables and potential later-version extensions
+
+**Approved authoring requirement (D01-24):** For each significant technology concern, distinguish what must be delivered and validated in V1, the boundary that preserves later evolution, and potential extensions that are explicitly outside V1. Candidate future technologies are informational and do not authorize infrastructure, code or migration work.
+
+| Concern | V1 deliverable/selection | Evidence and constraints | Replacement/evolution boundary | Potential later extension (non-normative) |
+|---|---|---|---|---|
+| Model inference, memory, storage, deployment and other significant technology concerns | Pending selection | Pending verification design | See the approved constraints in Section 1.5; details pending | Evaluate only if justified by future requirements |
+
+*Pending:* Populate the technology delivery/evolution view after Sections 9.1–9.11 have been designed. This section is not an implementation roadmap; task-level deliverables follow the SDD and implementation planning phases.
+
+## 10. Deployment Architecture
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Define physical deployment topology, runtime resources and environment boundaries, separate from concrete deployment configuration.
+
+### 10.1 Supported deployment environments
+
+*Pending:* Establish supported operating and hosting environments.
+
+### 10.2 Deployment topology
+
+D01-24 requires a simple single-host V1 deployment; distributed orchestration and Kubernetes are excluded. D01-22 restricts client-facing inbound access to loopback. The exact topology and packaging remain pending; remote inference does not require public inbound exposure.
+
+*Pending:* Establish physical runtime topology and placement.
+
+### 10.3 Deployable unit inventory
+
+*Pending:* Identify units that can be deployed independently.
+
+### 10.4 Network topology
+
+*Pending:* Establish network connectivity and exposure boundaries.
+
+### 10.5 Persistent storage topology
+
+*Pending:* Establish placement and ownership of storage resources.
+
+### 10.6 Resource allocation
+
+*Pending:* Establish architectural resource requirements and boundaries.
+
+### 10.7 Hardware acceleration
+
+*Pending:* Establish approved hardware acceleration capabilities and constraints.
+
+### 10.8 Environment configuration
+
+*Pending:* Establish environment-level configuration ownership and requirements.
+
+### 10.9 Deployment isolation
+
+*Pending:* Establish required runtime and infrastructure isolation.
+
+### 10.10 Deployment lifecycle
+
+*Pending:* Establish installation, upgrade and removal boundaries at system level.
+
+## 11. Operational Resilience and Lifecycle
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Define operational outcomes and system-level failure behavior. Leave detailed recovery mechanisms and operating procedures to downstream designs.
+
+### 11.1 System startup and shutdown
+
+*Pending:* Define system lifecycle outcomes and readiness obligations.
+
+### 11.2 Dependency availability
+
+*Pending:* Establish required dependency readiness and availability expectations.
+
+### 11.3 Failure domains
+
+*Pending:* Identify failure boundaries and required containment.
+
+### 11.4 Degraded operation
+
+*Pending:* Determine required behavior when dependencies or capabilities are unavailable.
+
+### 11.5 Recovery objectives
+
+*Pending:* Establish measurable or objectively verifiable recovery and continuity objectives.
+
+### 11.6 Backup and restoration
+
+*Pending:* Establish required backup and restoration scope and integrity.
+
+### 11.7 System upgrade and migration
+
+*Pending:* Establish compatibility and migration obligations.
+
+### 11.8 Operational monitoring
+
+*Pending:* Establish system-level visibility and monitoring outcomes.
+
+### 11.9 Administrative responsibilities
+
+*Pending:* Allocate system-level operational responsibilities.
+
+## 12. Extensibility and Architectural Evolution
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Define deliberate extension and change boundaries without authorizing future functionality.
+
+### 12.1 Extensibility objectives
+
+*Pending:* Identify types of change the architecture should accommodate.
+
+### 12.2 Approved extension boundaries
+
+*Pending:* Establish the boundaries intended to permit extension.
+
+### 12.3 Provider replacement
+
+Apply the independent provider composability requirement (D01-23 in Section 1.5) and technology replacement boundaries in Section 9. Any replacement design must preserve user ownership, validated capability contracts and lifecycle obligations, and account for provider-specific persisted state and migration feasibility.
+
+*Pending:* Establish provider substitution and coupling constraints where applicable.
+
+### 12.4 Client extensibility
+
+*Pending:* Establish client evolution boundaries without specifying client implementations.
+
+### 12.5 Future deployment models
+
+D01-24 requires simple V1 infrastructure and a deliberate distinction between V1 deliverables and possible future deployment technologies. A cloud-hosted family service and Kubernetes or other distributed orchestration are potential later concerns, not committed capabilities or current installation prerequisites.
+
+*Pending:* Identify intended future deployment possibilities, architectural drivers and necessary constraints.
+
+### 12.6 Deferred capabilities
+
+*Pending:* Record deferred features and necessary architectural accommodation, if approved.
+
+### 12.7 Architectural evolution constraints
+
+*Pending:* Establish limits and approval conditions for future structural change.
+
+## 13. Architectural Conformance and Verification
+
+**Status:** Pending design and owner review.
+
+*Section responsibility (authoring guidance, not normative design):* Establish system-level conformance criteria, traceable requirement allocation and evidence obligations, complementary to the backend SDD's software-level architectural verification.
+
+### 13.1 System requirement traceability
+
+*Pending:* Define or reference the derived traceability mapping for approved system requirements.
+
+### 13.2 Requirement allocation
+
+*Pending:* Reconcile system requirements with responsible subsystems and downstream design obligations.
+
+### 13.3 Downstream design conformance
+
+*Pending:* Define how downstream SDDs will be assessed against system requirements and constraints.
+
+### 13.4 Architectural verification methods
+
+*Pending:* Identify appropriate independent reviews, automated fitness checks and other system-level verification methods.
+
+### 13.5 System-level acceptance criteria
+
+*Pending:* Establish acceptance outcomes and evidence derived from approved requirements.
+
+### 13.6 Architecture decision records
+
+*Pending:* Reference authorized decisions and reconcile them with canonical SAD sections.
+
+### 13.7 Open architectural decisions
+
+*Pending:* Track unresolved architectural decisions, affected sections and prerequisites for resolution.
+
+### 13.8 Architecture baseline approval
+
+*Pending:* Record completeness, feasibility, consistency, traceability and owner disposition of the approved baseline.
