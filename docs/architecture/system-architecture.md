@@ -3,12 +3,12 @@
 | Attribute | Value |
 |---|---|
 | Intended repository location | `docs/architecture/system-architecture.md` |
-| Date | 2026-12-18 |
+| Date | 2026-12-21 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Sections 2.1–2.4 approved; system architecture in development |
+| Status | Section 1 product baseline finalized; Sections 2.1–2.5 approved, reconciled with D01-25; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and its specification conventions (D01-01–D01-08), the product vision and associated V1 direction (D01-09 in Section 1.1), the local-first deployment and inference direction (D01-10 in Section 1.5), foundational multi-user support (D01-11 in Section 1.4), paid inference fallback (D01-12 in Section 1.5), user-owned remote provider credentials (D01-13 in Section 1.5), first-class local and remote inference (D01-14 in Section 1.5), the product objectives (D01-15 in Section 1.3), the V1 capability and exclusion baseline (D01-16–D01-22 in Sections 1.6–1.7), and the provider composability and simple infrastructure/technology evolution direction (D01-23–D01-24 in Section 1.5). Section 1 is finalized at the product-scope level, including the consolidated problem statement, actors, usage scenarios, assumptions and terminology. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios and definitions do not expand scope. Sections 2.1–2.4 are approved (SYS-FR-001–SYS-FR-062, owner reviews 2026-12-17–2026-12-18). Sections 2.5–13 remain under development, subject to approved constraints referenced within them. Do not infer additional capabilities, technology choices, subsystem boundaries or security behavior from a section heading, example or unfinished entry. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.5 are approved (owner reviews 2026-12-17–2026-12-21): SYS-FR-001–SYS-FR-081 are assigned, comprising 76 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.6–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,12 +217,12 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.5 — Long-term memory from the finalized Section 1 baseline and approved Sections 2.1–2.4, using the original Mimir design as a reconciliation input. SYS-FR-001–SYS-FR-062 are approved. Continue the system requirement sequence at SYS-FR-063; specify applicability, rationale, allocation and verification, and track unresolved downstream design decisions. Approval of an individual section does not constitute overall SAD baseline approval or authorization to implement.
+**Current next action:** Develop Section 2.6 — Execution management using the approved Section 1 and Sections 2.1–2.5 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-082; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
 
 
 ## 1. Purpose, Vision and Scope
 
-**Status:** Finalized product-scope baseline (2026-12-17). Product vision, objectives, V1 capability and exclusion boundaries, provider composability and minimal infrastructure direction are approved through D01-09–D01-24. The problem statement, actors, usage scenarios, assumptions and terminology consolidate those decisions; they do not introduce new functionality. Detailed system requirements, architecture and implementation mechanisms remain pending in subsequent sections.
+**Status:** Finalized product-scope baseline (2026-12-17), amended by D01-25 (2026-12-21). Product vision, objectives, V1 capability and exclusion boundaries, provider composability and minimal infrastructure direction are approved through D01-09–D01-25. The problem statement, actors, usage scenarios, assumptions and terminology consolidate those decisions; they do not introduce new functionality. Detailed system requirements, architecture and implementation mechanisms remain pending in subsequent sections.
 
 This section establishes product intent, intended users, boundaries and release scope independently of detailed implementation. Section 2 derives functional requirements from this baseline; subsequent architecture sections determine how to satisfy them. References to historical technology choices are governed by the approvals and pending feasibility decisions stated below.
 
@@ -250,7 +250,7 @@ The intended product must balance the following concerns, as established by the 
 |---|---|
 | Repeatedly explaining background, preferences and ongoing work | Memory-centric intelligence and contextual continuity (D01-09, D01-15, D01-17). |
 | Relevant knowledge distributed across conversations | User-scoped memory retrieval and context assembly across conversation boundaries, within the approved context policy (D01-16–D01-17). |
-| Limited visibility into automatically acquired information | Basic user control through browsing and individual deletion of managed-memory records; no stronger semantic forgetting guarantee is implied (D01-21). |
+| Limited visibility into automatically acquired information | Basic user visibility through read-only browsing of owned managed-memory records (D01-21, as amended by D01-25). |
 | Dependence on a particular model host, account or billing arrangement | First-class local and remote inference, user-owned remote connections and explicit selection of separately billed alternatives (D01-10, D01-12–D01-14). |
 | Hardware constraints for local model execution | A practical self-hosted assistant with authorized remote inference today while preserving fully local operation on suitable hardware (D01-10, D01-14). |
 | Preserving ownership and privacy for multiple personal users | Private accounts, isolated information and provider authorizations; no shared user credentials or public service required in V1 (D01-11, D01-13, D01-22). |
@@ -307,10 +307,10 @@ The scenarios below illustrate the approved capability baseline. They are not in
 | Explicit inference-provider change | When a personal usage allowance is exhausted or another model is preferred, the user selects an authorized alternative, including an individually billed provider. Retain their existing conversation and relevant memory without automatic billable fallback. | D01-12–D01-14, D01-20 |
 | Project-oriented work and branching | Organize conversations into projects, continue prior conversations, branch or regenerate while preserving inherited history, and use project instructions and relevance signals within the approved context policy. | D01-16 |
 | Standalone assistance | Ask a question without creating persistent conversation history or contributing to memory ingestion. Retrieve authorized context according to policy and recover temporary operational results within the established retention boundary. | D01-18 |
-| Personal memory control | Inspect and individually delete owned managed-memory records without deleting source conversations by implication or promising permanent semantic forgetting. | D01-21 |
+| Personal memory control | Inspect owned managed-memory records without exposing a permanent deletion or selective forgetting operation in V1. | D01-21, D01-25 |
 | Multiple private users | Distinct local accounts use the same deployment while maintaining separate conversations, memories and remote authorizations; no shared subscription or central remote billing is required. | D01-11, D01-13, D01-22 |
 | Interrupted generation | Recover an accepted operation or reconnect to its existing execution state, inspect its authoritative outcome and cancel explicitly where applicable, without silently issuing another generation request. | D01-16, D01-18 |
-| Deployment administration and data lifecycle | Provision accounts, configure local infrastructure, maintain the deployment, perform coordinated on-demand backup and restoration, and execute authorized deletion/purge operations while preserving isolation and deletion obligations. | D01-16, D01-20, D01-24 |
+| Deployment administration and data lifecycle | Provision accounts, configure local infrastructure, maintain the deployment, perform coordinated on-demand backup and restoration, and perform controlled operational maintenance while preserving durable user data and isolation. | D01-16, D01-20, D01-24–D01-25 |
 
 Proposed future scenarios involving household access from separate devices or cloud hosting, agentic skill use, and alternative managed-memory frameworks are outside the V1 operational scope. They define architectural evolution considerations only (D01-09, D01-10, D01-22–D01-24).
 
@@ -384,23 +384,23 @@ Sections 10 and 12 will elaborate the approved deployment and evolution boundari
 
 **Approved inference parity (D01-14):** Local and remote inference are both first-class V1 capabilities, including a fully local operating mode; see Section 1.5.
 
-**D01-16 — Core functional capabilities (owner-approved, 2026-12-17).**
+**D01-16 — Core functional capabilities (owner-approved, 2026-12-17; amended by D01-25, 2026-12-21).**
 
 The following capability baseline is approved for V1. Section 2 will formalize independently verifiable normative requirements and Section 3 will establish quality attributes. The table is product scope, not a declaration of specific package boundaries or implementation tasks.
 
 | Functional domain | Approved V1 capabilities |
 |---|---|
-| Identity and access | Multiple private user accounts; administrator-provisioned accounts; authentication; persistent, revocable sessions; logout, disablement and account deletion; isolated access to user-owned resources. |
-| Project management | Create, retrieve, modify and delete projects; optional conversation association and reassignment; project-specific instructions; project affinity as a soft memory relevance signal, not mandatory partitioning. |
-| Conversation management | Persist and retrieve conversation metadata, history, user and assistant messages; archive and delete conversations; preserve immutable history through message revisions; branch from selected history; support editing and regeneration through independent branches with inherited history preserved. |
+| Identity and access | Multiple private user accounts; administrator-provisioned accounts; authentication; persistent, revocable sessions; logout, disablement and reactivation; isolated access to user-owned resources. |
+| Project management | Create, retrieve and modify projects; delete only empty projects; optional conversation association and reassignment; project-specific instructions; project affinity as a soft memory relevance signal, not mandatory partitioning. |
+| Conversation management | Persist and retrieve conversation metadata, history, user and assistant messages; archive and restore conversations; preserve immutable history through message revisions; branch from selected history; support editing and regeneration through independent branches with inherited history preserved. |
 | Model inference | Provider-neutral model discovery, selection, capability validation, generation, streaming and cancellation; first-class local and remote inference; configurable usage-based alternative and preferred subscription-backed route subject to feasibility. See D01-10, D01-12 and D01-14. |
 | Provider connections | User-owned remote provider authorizations, credentials and configuration, independent of Mimir identity and data ownership. See D01-13. |
 | Working-context management | Assemble application and applicable project instructions, selected conversation history, relevant managed memories and current request within model constraints; preserve trust and owner boundaries and prevent silent loss of mandatory input. Detailed selection, budgeting and serialization semantics remain to be designed. |
-| Managed memory | Durable, user-scoped, Mem0-backed memory extraction, consolidation, persistence and semantic retrieval; asynchronous ingestion of eligible committed conversational turns; minimal user-facing browsing and individual deletion. See D01-17 and D01-21. |
+| Managed memory | Durable, user-scoped, Mem0-backed memory extraction, consolidation, persistence and semantic retrieval; asynchronous ingestion of eligible committed conversational turns; minimal read-only user-facing browsing. See D01-17, D01-21 and D01-25. |
 | Generation execution and recovery | Durable runs, streaming responses, partial checkpoints, authoritative terminal outcomes, explicit cancellation, status lookup, reconnection/recovery and idempotent accepted-operation recovery; avoid unintended duplicate generation or chargeable replay. |
 | Standalone inference | Authenticated one-shot inference outside the persistent conversation archive; temporary protected operational state for recovery; no standalone memory ingestion. See D01-18. |
 | Public interfaces | One canonical backend interface serving all future clients, including resource operations, model selection, streaming and recovery. REST/SSE is the original candidate integration strategy to refine and approve in Section 6; exact contracts and versioning are deferred to detailed design. |
-| Data lifecycle | Conversation and dependent-branch deletion; user/account data purge including managed memories and provider connections; coordinated backup and consistent restoration preserving deletion obligations. |
+| Data lifecycle | Non-destructive lifecycle for canonical conversation history, managed memories and persistent user accounts; coordinated backup and consistent restoration; authorized provider connection removal and bounded operational-state retention and cleanup. See D01-25. |
 | Operations | Repeatable self-hosted installation and upgrade; validated secure configuration; dependency health, structured redacted logs, operational metrics, correlation and controlled maintenance/cleanup; simple V1 infrastructure. See D01-24. |
 
 **D01-17 — Managed-memory architecture (owner-approved, 2026-12-17).**
@@ -417,15 +417,23 @@ V1 MUST support one-shot inference without creating a persistent conversation or
 
 The canonical backend is the first development target and MUST be independently implementable and verifiable. CLI/TUI is the first intended client, with its separate SDD and implementation plan after backend design and implementation assessment. Web interface engineering is deferred. No client owns the authoritative conversation archive, managed-memory lifecycle or backend inference orchestration.
 
-**D01-21 — Minimal user-facing managed-memory controls (owner-approved, 2026-12-17).**
+**D01-21 — Minimal user-facing managed-memory controls (owner-approved, 2026-12-17; amended by D01-25, 2026-12-21).**
 
-V1 MUST allow the authenticated user to browse their own managed memories and request deletion of an individually identified managed-memory record, with no unauthorized cross-user access. V1 retains full account-associated memory purge.
-
-This reverses the historical V1 restriction prohibiting public memory browsing and individual deletion. It does not authorize a custom memory management engine, manual create/edit, natural-language selective forgetting, source-aware semantic erasure or reconstruction. Deleting a managed-memory record does not itself delete its source conversations or guarantee the same fact can never be learned from later eligible input. The architecture must establish precise ownership, deletion outcome, concurrency, re-ingestion and provider capability validation before implementation; do not assume a specific Mem0 mechanism or guarantee.
+V1 MUST allow an authenticated user to browse their owned managed-memory records, with no unauthorized cross-user access. Browsing is read-only. The originally approved individual memory deletion and full account-associated memory purge capabilities are superseded by D01-25 and deferred beyond V1. No manual create/edit, custom memory engine, selective forgetting, source-aware erasure or reconstruction is authorized. Provider-managed extraction, correction and consolidation remain in scope.
 
 **D01-22 — Loopback-only inbound access in V1 (owner-approved, 2026-12-17).**
 
 V1 MUST restrict externally accessible client-facing ingress to the deployment host's loopback interface. Private internal infrastructure communication needed for the deployment is permitted subject to approved security and deployment constraints. Direct LAN, public internet and cloud-service ingress are deferred. This does not prohibit explicitly configured outbound remote model inference.
+
+**D01-25 — Non-destructive V1 user-data lifecycle (owner-approved, 2026-12-21).**
+
+Mimir V1 MUST NOT expose application-level operations for permanent deletion of canonical conversation history, individual managed memories or user accounts and their associated persistent data.
+
+Mimir MUST retain reversible conversation archiving, account disablement and provider-managed memory consolidation. Permanent user-data deletion and its associated cross-store consistency, purge and restoration mechanisms are deferred to a future version.
+
+This decision supersedes the conflicting portions of D01-16, D01-20 and D01-21 and the previously approved SYS-FR-012 and SYS-FR-028. SYS-FR-077–SYS-FR-079 retain their identifiers but are deferred. SYS-FR-029 remains active as amended. The application is not required to reconcile deletion across the conversation archive and memory provider or enforce deletion-specific fences. Provider-internal lifecycle changes arising from extraction, correction and consolidation remain provider-owned; current managed-memory records are not an immutable archive. Conversation archiving and account disablement preserve persistent information. Archived conversation history is still available to its authorized owner, and existing managed memories may remain relevant to future inference.
+
+The exclusion does not prohibit empty-project deletion (SYS-FR-018), explicit provider connection removal, session revocation, password management, execution-state expiration, bounded standalone-result retention, ordinary operational cleanup, or coordinated backup/restore. These operations cannot be used to implement an otherwise excluded user-data deletion or account purge. This scope choice assumes a private V1 deployment; any future change in deployment, audience or applicable obligations requires explicit review of the deletion and data-governance policy. No legal exemption is asserted by this architecture.
 
 The approved capabilities in this section supersede conflicting historical scope exclusions. Exact interface semantics, provider selections, physical data structures, retention windows, deployment configuration and verification criteria remain subject to the subsequent architecture and SDD review, not inferred from the historical implementation or the capability table.
 
@@ -437,14 +445,15 @@ The approved capabilities in this section supersede conflicting historical scope
 
 **Approved exclusion (D01-13):** Shared administrator-funded remote inference credentials, shared subscriptions, paid-service resale, central billing and chargeback are outside V1.
 
-**D01-20 — Explicit V1 exclusions (owner-approved, 2026-12-17).**
+**D01-20 — Explicit V1 exclusions (owner-approved, 2026-12-17; amended by D01-25, 2026-12-21).**
 
 | Area | Excluded from V1 |
 |---|---|
 | Agentic functionality | Agent harness, skill execution, autonomous agents, tool-execution workflows and MCP client/server integrations. |
 | Expanded AI interaction | General-purpose document ingestion/RAG, voice/audio and multimodal interaction, collaborative conversations, truly ephemeral/zero-retention inference. |
 | Client scope | Web application implementation; CLI/TUI engineering is a separate subsequent design and implementation deliverable, not a backend acceptance dependency. |
-| Managed memory | Custom extraction, consolidation or indexing engine; manual memory creation/editing; natural-language selective forgetting; source-aware memory erasure/reconstruction; advanced memory revision/audit engine; conversation summarization engine; separate historical-conversation vector search; hybrid/sparse retrieval and custom reranking. Minimal owner-scoped browse and individual deletion are INCLUDED by D01-21. |
+| Managed memory | Custom extraction, consolidation or indexing engine; manual memory creation/editing; natural-language selective forgetting; source-aware memory erasure/reconstruction; advanced memory revision/audit engine; conversation summarization engine; separate historical-conversation vector search; hybrid/sparse retrieval and custom reranking. Minimal read-only owner-scoped browsing is INCLUDED by D01-21 as amended by D01-25. |
+| Permanent user-data deletion | Application-level permanent deletion of canonical conversation history (including individual messages and dependent branch subtrees), individual managed-memory records, full user memory purge, and permanent account deletion or associated cross-store purge, deletion fences and deletion-specific restore mechanisms are excluded by D01-25. Reversible archiving, account disablement, provider-managed consolidation, empty-project deletion and ordinary operational cleanup remain INCLUDED. |
 | Inference and billing | Automatic billable provider switching; shared administrator-funded remote connections; subscription sharing; resale, central billing or chargeback; advanced GPU scheduling; additional hardware-specific inference engines (e.g., OpenVINO) unless separately approved. Fully local and remote inference remain INCLUDED. |
 | Deployment and operations | Multi-host or distributed deployments/coordination, Kubernetes, LAN/public ingress, cloud-hosted family service, automated backup scheduling/retention orchestration and point-in-time recovery. Coordinated on-demand backup/restore remains INCLUDED. |
 | Interface and identity | WebSocket transport, durable replay of every streamed token, public registration, enterprise identity federation for Mimir account authentication, cross-user resource sharing, and unapproved provider-specific public API extensions. User-authorized provider OAuth for inference is not enterprise Mimir authentication federation. |
@@ -464,7 +473,7 @@ The following consolidate the approved scope assumptions and identify dependenci
 | Remote inference is optional and individually authorized. | Remote operation depends on appropriate connectivity, provider availability, account authorization and applicable usage allowances; no remote credentials are required for fully local operation. Assess user-managed credentials, billing boundaries, errors and authorization in Sections 2, 6, 8 and 9. |
 | Subscription-backed OpenAI usage is preferred, not yet validated for Mimir. | Verify eligibility, supported operations and integration limitations. Separately billed remote inference remains an approved V1 capability; no claim that a ChatGPT plan covers all memory or embedding operations. |
 | V1 is a text-based personal assistant. | The approved capabilities cover conversation, standalone inference and managed memory; multimodal interaction and agent harness functionality are excluded. Exact message content and interface formats are detailed later. |
-| Mem0 is the selected initial managed-memory provider. | Validate its compatibility with the required isolation, asynchronous ingestion, retrieval, user browsing, individual deletion and full purge, persistence and local operation requirements before implementation; do not infer that all required capabilities are already proven. |
+| Mem0 is the selected initial managed-memory provider. | Validate its compatibility with the required isolation, asynchronous ingestion, retrieval, read-only user browsing, persistence, recoverability and local operation requirements before implementation; do not infer that all required capabilities are already proven. |
 | Provider frameworks have different native capabilities and storage representations. | Preserve independent provider-neutral boundaries and account for capability differences and controlled replacement/migration. V1 does not require a universal migration engine or runtime hot swapping. |
 | User-owned persistent information is distinct from data transferred to a selected remote model. | Local-first does not guarantee that remote inference processes data only locally. Explicit provider authorization and trust/data-handling requirements apply. |
 | Deployment simplicity is an architectural driver. | Prefer only the infrastructure needed for approved V1 functionality and quality attributes. The historical Docker Compose, Ollama, PostgreSQL and Qdrant choices remain inputs to Section 9 review rather than technology approvals by implication. |
@@ -497,14 +506,14 @@ These definitions establish a common vocabulary for later requirements, not phys
 | Conversation branch | A distinct conversation derived from an approved point in another conversation's visible history, retaining its inherited history and allowing independent subsequent work. |
 | Conversational turn | An interaction involving a user request and an assistant outcome, with eligibility for memory ingestion established only by the approved committed-turn policy. |
 | Managed memory | Durable user-scoped knowledge extracted and consolidated from eligible interactions by the memory provider; not synonymous with a transcript or vector representation. |
-| Managed-memory provider | Replaceable implementation responsible for the memory lifecycle, including extraction, consolidation, persistence, indexing, retrieval and supported deletion operations; Mem0 is the initial V1 provider. |
+| Managed-memory provider | Replaceable implementation responsible for the memory lifecycle, including extraction, consolidation, correction, persistence, indexing and retrieval; Mem0 is the initial V1 provider. |
 | Memory ingestion | Processing an eligible source interaction through the managed-memory boundary to allow the provider to extract or consolidate knowledge. |
 | Memory retrieval | Selection of relevant authorized managed-memory records for application use, especially working-context assembly. |
 | Embedding | A vector representation of information used for applicable semantic retrieval; not itself the authoritative conversation record or necessarily the entire managed-memory record. |
 | Working context | Transient, request-specific model input assembled from instructions, authorized selected history, relevant managed memory and the current user request, within applicable model constraints. |
 | Generation run | An identifiable execution of an accepted model request with durable operational state and an authoritative outcome, independent of whether a client remains connected. |
 | Standalone inference | A recoverable one-shot run outside persistent conversation history, with bounded protected operational retention and no managed-memory ingestion. It is not zero-retention or incognito inference. |
-| Individual memory deletion | Deletion of an identified owned managed-memory record; does not imply deletion of its source conversations or permanent prevention of subsequently relearning similar information. |
+| Non-destructive V1 user-data lifecycle | Persistent user accounts and canonical conversation history are retained; managed memory remains provider-maintained and user-browsable without application-level deletion. Reversible archiving and account disablement are distinct from permanent deletion (D01-25). |
 | Provider replaceability | Ability to substitute an alternative provider implementation behind its own architectural boundary subject to capability, operational and data-migration validation, without fundamental redesign of the system's core responsibilities. |
 | Subsystem | Major logical system responsibility; not necessarily an independently deployed service. |
 | Deployable unit | A software artifact or process that can be deployed as a unit; not necessarily equivalent to a logical subsystem or software component. |
@@ -512,19 +521,19 @@ These definitions establish a common vocabulary for later requirements, not phys
 
 #### 1.8.3 Section 1 closure
 
-The finalized scope integrates the approved D01-09–D01-24 decisions. The problem statement, intended-user description, scenarios and vocabulary consolidate that baseline without introducing additional capability approvals. No unresolved product-scope decision prevents beginning Section 2. Questions of exact functional semantics, measurable quality attributes, technology feasibility, architecture, security and implementation remain assigned to subsequent sections; they are not resolved by omission. If later exploration exposes a conflict or requires a scope revision, apply Section 0 change control.
+The finalized scope integrates the approved D01-09–D01-25 decisions. The problem statement, intended-user description, scenarios and vocabulary consolidate that baseline without introducing additional capability approvals. No unresolved product-scope decision prevents beginning Section 2. Questions of exact functional semantics, measurable quality attributes, technology feasibility, architecture, security and implementation remain assigned to subsequent sections; they are not resolved by omission. If later exploration exposes a conflict or requires a scope revision, apply Section 0 change control.
 
 
 
 ## 2. Functional Requirements
 
-**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Sections 2.5–2.9 pending design and owner review.
+**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Sections 2.6–2.9 pending design and owner review.
 
-This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
+This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Explicitly deferred identifiers remain reserved for traceability and carry no active V1 implementation or acceptance obligation; they MUST NOT be reused or interpreted as authorization to implement the deferred capability. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
 ### 2.1 Identity and accounts
 
-**Status:** Owner-approved, 2026-12-17. All thirteen requirements SYS-FR-001–SYS-FR-013 approved without modification or additional considerations.
+**Status:** Owner-approved, 2026-12-17; amended by D01-25, 2026-12-21. SYS-FR-001–SYS-FR-013 were originally approved; SYS-FR-012 is now deferred, leaving twelve active V1 requirements.
 
 The requirements below are the canonical identity and account functional baseline. They reconcile the original Mimir V1 decision ledger and historical identity, authentication, session renewal and deletion designs (T04, T08, T09, T24 and T35) against Section 1; the historical artifacts are evidence of prior design intent, not independent authorization to implement their technical details.
 
@@ -618,11 +627,12 @@ The requirements below are the canonical identity and account functional baselin
 
 #### SYS-FR-012 — Account deletion initiation
 
-- **Requirement:** Mimir MUST support authorized initiation of permanent account deletion. An account accepted for deletion MUST be prevented from establishing or retaining authenticated access and MUST transition into the approved account purge lifecycle.
-- **Applicability:** Accounts for which an authorized deletion operation has been accepted.
-- **Rationale:** Preserve data sovereignty and ensure account deletion cannot leave an active authenticated identity (D01-15–D01-16).
-- **Allocation:** Backend service and authorized account administration; purge, deletion fence and restore obligations allocated through Section 2.8; safeguards in Section 8.
-- **Verification:** Initiate deletion; verify session revocation, rejection of new authentication and handoff to the authoritative deletion lifecycle.
+- **Requirement:** Deferred by D01-25 (2026-12-21); no active V1 implementation obligation.
+- **Applicability:** Future-version design only; the originally approved intent was authorized initiation of permanent account deletion with access revocation and an account purge lifecycle.
+- **Rationale:** Account disablement and reactivation (SYS-FR-010) preserve access control without requiring irreversible user-data removal. D01-25 excludes the destructive capability from V1.
+- **Allocation:** Deferred; no V1 component, endpoint, purge workflow or deletion-specific infrastructure is assigned.
+- **Verification:** No positive V1 acceptance obligation for this identifier; verify exclusion through D01-25. Retain the identifier for future review.
+
 
 #### SYS-FR-013 — Separation of application and provider identities
 
@@ -645,7 +655,7 @@ These policy dispositions clarify the approved requirements from the Section 2.1
 | Logout | Ordinary logout revokes the associated session. Other independent sessions are unaffected; clients using the same revoked session are no longer authorized. Detailed reauthentication and transport behavior pending (SYS-FR-009). |
 | Disablement/reactivation | Suspend access without destroying persistent information; disablement invalidates existing sessions, and reactivation requires a new authenticated session (SYS-FR-010). Behavior of already accepted generation and memory work requires explicit reconciliation. |
 | Password administration | Include authenticated password change and restricted administrator-assisted reset; replacement invalidates prior sessions. Email/SMS recovery and third-party identity recovery workflows are outside this V1 policy (SYS-FR-011). |
-| Account deletion authorization | Include explicit owner-initiated deletion of the owner's own Mimir account and authorized administrator-initiated deletion through restricted maintenance operations. Define authorization and irreversible-operation safeguards in Section 8. Deletion of a Mimir account does not authorize deletion of an external OpenAI, Anthropic or other provider account (SYS-FR-012). |
+| Account deletion | Deferred by D01-25 (SYS-FR-012). V1 supports account disablement/reactivation and session revocation, not permanent account deletion or an administrative account purge. |
 | Provider identity | Connecting to or disconnecting from a remote provider never replaces the canonical Mimir user identity. Remote entitlement and charges remain user-owned. A fully local user requires no remote provider credential (SYS-FR-013, D01-13–D01-14). |
 
 #### Deferred design decisions and downstream dependencies
@@ -653,9 +663,9 @@ These policy dispositions clarify the approved requirements from the Section 2.1
 | Concern | Assigned design boundary |
 |---|---|
 | User-owned provider connections, supported authentication methods and connection lifecycle | Section 2.3; Sections 6 and 8; provider integration and security design in the backend SDD. |
-| Treatment of already accepted generation runs and background memory jobs following disablement, credential replacement or account deletion | Sections 2.6 and 2.8 and the backend runtime/data lifecycle design; no assumption that an in-flight external call can be undone. |
-| Account deletion and cross-store purge, verification, fences and restore safety | Section 2.8; Sections 7–8 and 11; backend SDD. |
-| Password hashing and policy, session credential representation, protection, expiration/renewal details, revocation mechanics, authentication throttling, database tenant enforcement, administrator authorization, account deletion safeguards | Section 8 and relevant backend SDD sections. Historical Argon2id, hashed opaque bearer sessions, and PostgreSQL RLS are review inputs, not selected by the functional requirements alone. |
+| Treatment of already accepted generation runs and background memory jobs following disablement or credential replacement | Sections 2.6 and 2.8 and the backend runtime/data lifecycle design; no assumption that an in-flight external call can be undone. |
+| Account deletion and cross-store purge, deletion-specific fences and restore safety | Deferred beyond V1 by D01-25; no downstream V1 design or implementation obligation. Coordinated non-destructive backup/restore remains in Sections 2.8 and 7–8, 11. |
+| Password hashing and policy, session credential representation, protection, expiration/renewal details, revocation mechanics, authentication throttling, database tenant enforcement, administrator authorization and account disablement safeguards | Section 8 and relevant backend SDD sections. Historical Argon2id, hashed opaque bearer sessions, and PostgreSQL RLS are review inputs, not selected by the functional requirements alone. |
 | Exact HTTP and streaming authentication contracts, typed error semantics and browser transport/CSRF requirements for the future web client | Sections 6 and 8, backend API/contract design, and the future client SDDs. |
 | Client credential storage | Future client SDDs; retain historical platform keyring and protected-file fallback as inputs to review, not backend implementation requirements. |
 
@@ -665,7 +675,7 @@ Section 2.1 is complete at the functional-requirement level. None of the deferre
 
 ### 2.2 Conversation management
 
-**Status:** Owner-approved, 2026-12-17. All sixteen requirements SYS-FR-014–SYS-FR-029 approved without modification or additional considerations.
+**Status:** Owner-approved, 2026-12-17; amended by D01-25, 2026-12-21. SYS-FR-014–SYS-FR-029 were originally approved; SYS-FR-028 is now deferred and SYS-FR-029 revised, leaving fifteen active V1 requirements.
 
 The following requirements govern user-owned projects, persistent conversations, immutable visible history, independent conversation branching, concurrency and archive lifecycle. They reconcile the two historical Mimir design archives, especially the reconciled `docs/decisions/FINAL_V1.md`, backend architecture and database design, public contracts, and T05, T06, T10, T11, T25, T26 and T36 briefs. Historical mechanisms and public schemas are design review inputs, not authorization to implement them unchanged. The current Section 1 and Section 2.1 baseline governs in case of historical conflict.
 
@@ -739,7 +749,7 @@ The following requirements govern user-owned projects, persistent conversations,
 - **Applicability:** User-owned persistent conversations.
 - **Rationale:** Provide reversible organization distinct from permanent deletion (D01-16); preserve independent branches and memory lifecycle.
 - **Allocation:** Conversation management and execution management; detailed transition, filtering and conflict semantics in Sections 2.6, 2.7, 6–7 and the backend SDD.
-- **Verification:** Archive and restore conversations; verify they are excluded from default active discovery, history remains accessible, applicable metadata/reassignment/deletion is supported, new inference and branching require restoration, active runs reach terminal state first, and descendants remain unchanged.
+- **Verification:** Archive and restore conversations; verify they are excluded from default active discovery, history remains accessible, applicable metadata/reassignment is supported, new inference and branching require restoration, active runs reach terminal state first, and descendants remain unchanged.
 
 #### SYS-FR-023 — Independent conversation branching
 
@@ -783,19 +793,20 @@ The following requirements govern user-owned projects, persistent conversations,
 
 #### SYS-FR-028 — Conversation and dependent-branch deletion
 
-- **Requirement:** Mimir MUST allow an authenticated user to initiate permanent deletion of an owned conversation and its dependent descendant branches. Once deletion is accepted, affected conversations MUST become inaccessible and MUST NOT accept new operations.
-- **Applicability:** Permanent deletion of persistent conversations, including branches whose descendants belong to other own projects.
-- **Rationale:** Preserve the integrity of branch lineage and user control of archived information; ensure deletion is not undermined by a descendant project reassignment (D01-16, SYS-FR-001, SYS-FR-017).
-- **Allocation:** Conversation management and Section 2.8 — Data lifecycle; accepted-operation fences, execution control, purge/recovery and restore safety in Sections 2.6, 7–8, 11 and the backend SDD.
-- **Verification:** Delete an ordinary conversation and a nested branch subtree spanning project associations; verify immediate inaccessibility on acceptance, no new affected operations and preservation of parent/sibling/unrelated conversations; verify the eventual purge and source-work handling according to Section 2.8.
+- **Requirement:** Deferred by D01-25 (2026-12-21); no active V1 implementation obligation.
+- **Applicability:** Future-version design only; the originally approved intent was permanent deletion of an owned conversation and its dependent descendant branches, with inaccessibility on acceptance and eventual purge.
+- **Rationale:** Reversible conversation archiving (SYS-FR-022) preserves history and independent branches without introducing cross-store deletion consistency obligations. D01-25 excludes the destructive capability from V1.
+- **Allocation:** Deferred; no V1 component, endpoint, purge workflow or deletion-specific infrastructure is assigned.
+- **Verification:** No positive V1 acceptance obligation for this identifier; verify exclusion through D01-25. Retain the identifier for future review.
+
 
 #### SYS-FR-029 — Independence of conversation and managed-memory lifecycles
 
-- **Requirement:** Mimir MUST maintain the conversation archive independently of managed memory. Archiving, branching, reassigning or deleting conversations MUST NOT implicitly modify or delete previously created managed memories. Inherited conversation history MUST NOT, by itself, create additional memory ingestion obligations.
+- **Requirement:** Mimir MUST maintain the conversation archive independently of managed memory. Archiving, branching or reassigning conversations MUST NOT implicitly modify or delete previously created managed memories. Inherited conversation history MUST NOT, by itself, create additional memory ingestion obligations.
 - **Applicability:** All conversation lifecycle operations and associated memory processing.
-- **Rationale:** Preserve durable personal memory as a distinct managed information lifecycle, avoiding duplicate ingestion of inherited content (D01-16, D01-17, D01-21).
-- **Allocation:** Conversation management, Section 2.5 — Long-term memory and Section 2.8 — Data lifecycle; precise eligibility, coordination, deletion/ingestion races and provider capabilities in the backend SDD.
-- **Verification:** Exercise archive/restore, branch creation, reassignment and subtree deletion; independently verify unchanged existing managed memories and absence of inherited-only ingestion. Verify individual memory deletion leaves the archive unchanged and account purge encompasses both stores under their respective lifecycle requirements.
+- **Rationale:** Preserve durable personal memory as a distinct managed information lifecycle, avoiding duplicate ingestion of inherited content (D01-16, D01-17, D01-21, D01-25).
+- **Allocation:** Conversation management, Section 2.5 — Long-term memory and Section 2.8 — Data lifecycle; precise eligibility, coordination and provider capabilities in the backend SDD.
+- **Verification:** Exercise archive/restore, branch creation and reassignment; verify unchanged existing managed memories and absence of inherited-only ingestion obligations. Verify archiving preserves accessible authorized history and does not suppress retrieval of otherwise relevant existing memories.
 
 #### Reviewed behavioral policies and design boundaries
 
@@ -807,18 +818,18 @@ These dispositions record the reviewed functional interpretations of SYS-FR-014�
 | Project instructions | Changes affect subsequent conversational inference under the applicable project's context policy, not historical archive contents or previous responses. Instruction snapshot timing, precedence, trust and budgeting remain for Section 2.4 (SYS-FR-015). |
 | Conversation creation | Explicit conversation creation may be empty and may optionally associate an owned project; it MUST NOT itself invoke inference or enqueue ingestion. Ordinary branch creation follows the separate branch rules. Standalone inference does not create a persistent conversation (SYS-FR-016, SYS-FR-023, D01-18). |
 | Project association | A conversation belongs to zero or one own project. Assign, move and unassign are metadata changes, independent of branch lineage. Future requests use the applicable current association; earlier archive, existing memories and descendants are not rewritten. The project relevance hint is soft, not a memory partition (SYS-FR-017, D01-16). |
-| Project deletion | Reject nonempty project deletion, including projects with archived conversations. Require explicit reassignment, unassignment or deletion of associated conversations before deletion. No automatic detach or cascade; define the race with new association and in-progress deletion in the downstream design (SYS-FR-018). |
+| Project deletion | Reject nonempty project deletion, including projects with archived conversations. Require explicit reassignment or unassignment of associated conversations before project deletion. No automatic detach or cascade; define the race with new association and in-progress deletion in the downstream design (SYS-FR-018). |
 | Conversation discovery | Support stable individual lookup, rename, project filtering, active/archived distinction, bounded listing and deterministic recent-activity ordering. The exact definition of activity, tie-breaking, pagination and consistency policy remain pending; no semantic history search or automatic title generation required (SYS-FR-019–SYS-FR-020). |
 | Archive versus working context | The backend returns the complete visible ordered history, including immutable inherited prefixes. Model context limits govern working-context selection, not access to the full archive. Clients MUST NOT be responsible for reconstructing branch lineage to retrieve canonical history (SYS-FR-020). |
 | Message persistence | Accepted conversational user content persists before associated inference starts and remains visible on execution failure. Successful final assistant content is authoritative; streamed provisional content and interrupted partial checkpoints are execution artifacts, not successful messages. Finalization/ingestion coordination is specified in Sections 2.5–2.6 (SYS-FR-021). |
-| Conversation archiving | Reversible, non-destructive archive state; hide archived conversations from default active discovery while allowing authorized history access, reassignment, restoration and deletion. Restore before new inference, historical editing, regeneration or branching. An existing generation must reach a terminal state before archiving; archive is not an implicit cancellation. Archiving a parent does not archive descendants. Exact metadata mutations, active-run conflict responses and races remain downstream (SYS-FR-022). |
+| Conversation archiving | Reversible, non-destructive archive state; hide archived conversations from default active discovery while allowing authorized history access, reassignment and restoration. Restore before new inference, historical editing, regeneration or branching. An existing generation must reach a terminal state before archiving; archive is not an implicit cancellation. Archiving a parent does not archive descendants. Exact metadata mutations, active-run conflict responses and races remain downstream (SYS-FR-022). |
 | Branch identity and content integrity | A branch is a distinct conversation with an immutable exact visible historical prefix; nested branches are supported. The new branch initially inherits the source project and is independent thereafter. Ordinary branch creation starts no inference and creates no inherited-only ingestion obligation. Physical snapshot representation and validity rules are not fixed by this functional requirement (SYS-FR-023). |
 | Historical editing | Direct historical assistant message modification is not a V1 capability. For an eligible user message, derive a new conversation with the history strictly preceding the selected message and its replacement; do not inherit the original selected message or later suffix. Any replacement response generation requires explicit authorization; the exact operation composition remains downstream (SYS-FR-024). |
 | Regeneration | Explicitly authorized new generation for a selected eligible completed assistant response, using its actual associated historical user input. Create an independent conversation with exact history preceding that response; do not mutate the original or infer the triggering input from adjacency alone. Regeneration is not hidden recovery or automatic paid fallback; current provider authorization, context and model selection remain governed by Sections 2.3–2.6 (SYS-FR-025). |
 | Concurrency | Retain optimistic concurrency control as the initial architectural direction, with a conversation version distinct from historical message version and conversation identity; detailed mechanisms require further design. At most one nonterminal generation per conversation; independent conversation concurrency is allowed within approved resource bounds (SYS-FR-026). |
 | Idempotence | Request retransmission within the supported operation recovery lifecycle must not create duplicate accepted resources or execution/chargeable replay. Exact operation coverage, keys, replay identities, request fingerprints and expiry rules belong in Section 2.6 and the backend SDD (SYS-FR-027). |
-| Conversation deletion | The selected conversation and dependent descendant subtree are the deletion scope, based on lineage rather than project. Parent, sibling and unrelated conversations remain. Acceptance prevents further access/new operations; eventual purge, cancellation, late completion prevention and restore safeguards are Section 2.8 obligations. Previously created managed memories remain unchanged (SYS-FR-028–SYS-FR-029). |
-| Memory boundaries | Archive and managed-memory lifecycle are distinct. New eligible committed turns may be ingested, including a new completed response on a branch with inherited input under Section 2.5 eligibility rules, but inherited-only history is not new ingestion. Existing memories remain unchanged by ordinary archive operations. Individual memory deletion and account purge retain the separate approved semantics (D01-17, D01-21, SYS-FR-012, SYS-FR-029). |
+| Permanent conversation deletion | Deferred by D01-25 (SYS-FR-028); neither a conversation nor its branch subtree can be permanently deleted through a V1 application operation. Reversible archiving remains available (SYS-FR-022). |
+| Memory boundaries | Archive and managed-memory lifecycle are distinct. New eligible committed turns may be ingested, including a new completed response on a branch with inherited input under Section 2.5 eligibility rules, but inherited-only history is not new ingestion. Existing memories remain unchanged by ordinary archive operations. User-initiated memory deletion and account purge are deferred by D01-25; provider-managed consolidation remains in scope (D01-17, D01-21, SYS-FR-029). |
 
 ##### Conceptual history and version model
 
@@ -835,7 +846,7 @@ The historical immutable-revision/reference-snapshot model remains a candidate f
 | Project archiving | Deferred as a separate V1 capability; the historical status field is not sufficient justification for carrying forward an undefined project lifecycle. Conversation archiving is included. |
 | Message storage model | Revisit in Section 7 and the backend SDD; immutable historical content, exact inheritance and independent branches are normative, not a specific relational scheme. |
 | Message content limits | Original 1 MiB UTF-8 limit for user/final assistant content is a candidate for detailed contract review, not fixed by this functional baseline. |
-| Message-level permanent deletion | Not a V1 capability; conversation subtree deletion and distinct managed-memory deletion remain supported. |
+| Message-level permanent deletion | Not a V1 capability; conversation subtree deletion and individual managed-memory deletion are also excluded by D01-25. |
 | Semantic conversation search | Excluded by D01-20; ordinary conversation discovery and full history retrieval are included. |
 | Automatic conversation titles | Deferred as an inference feature; simple defaults and user modification suffice. Exact defaults and constraints remain contract design decisions. |
 | Attachments and multimodal content | Outside the text-based V1 scope (D01-20); historical database attachment references do not authorize implementation. |
@@ -848,10 +859,10 @@ The historical immutable-revision/reference-snapshot model remains a candidate f
 |---|---|
 | Provider/model choice and authorization on new or regenerated inference | Section 2.3; Sections 6, 8–9 and backend SDD. |
 | Project instruction precedence, current versus captured context, branch-aware history selection and model context budgeting | Section 2.4. |
-| Memory eligibility, provenance and exact behavior of a newly completed branch turn with inherited input, deletion/ingestion races and provider capability verification | Sections 2.5–2.6 and 2.8; backend SDD. |
+| Memory eligibility, provenance and exact behavior of a newly completed branch turn with inherited input, ingestion ordering and provider capability verification | Sections 2.5–2.6 and 2.8; backend SDD. |
 | Run lifecycle, one nonterminal run constraint, archive-vs-run races, accepted operation recovery/idempotence, durable finalization/checkpoints and explicit cancellation | Section 2.6; Sections 7, 11 and backend SDD. |
 | Discovery, active/default selection, history export and paging behavior, exact input/output metadata, supported edits and versions | Sections 2.7, 6–7; backend SDD and future client SDDs where applicable. |
-| Subtree deletion fence, concurrent reassignment/deletion, purge, cancellation of source jobs and restore safety | Section 2.8; Sections 7–8 and 11; backend SDD. |
+| Archiving, concurrent reassignment and recovery of the canonical archive | Sections 2.6, 2.8; Sections 7–8 and 11; backend SDD. Subtree deletion fences and purge workflows are deferred by D01-25. |
 | Message/revision/branch storage layout, exact anchor eligibility and constraints, inherited ordinals, lineage validation, metadata and concurrency representation, transaction and locking strategies | Section 7 and backend SDD; historical schemas and task implementation are reconciliation inputs only. |
 | Owner-scope enforcement and error concealment, validation and exact API contracts, operation fingerprints and compatibility | Sections 6–8 and backend SDD. |
 
@@ -1029,7 +1040,7 @@ Mimir owns canonical conversation, context and execution behavior. Mem0 remains 
 | Local path | Support local interactive and standalone inference through replaceable runtime integration; local inference remains operational without remote authorization on suitable hardware. An authorized deployment-provisioned local runtime may be shared across users without sharing user data. Ollama remains a candidate (SYS-FR-030–SYS-FR-031). |
 | Local-only mode | Enforce local-only operation per user and support a deployment-wide restriction. Local-only covers interactive and background memory/embedding model workloads, not just conversational selection. No remote credentials or external model calls are required. Define policy changes, queued work handling, administrator controls and egress safeguards downstream (SYS-FR-032). |
 | Remote path | At least one supported, independently usable usage-based remote integration is required. Subscription-backed inference is preferred and conditional on successful feasibility assessment, not guaranteed by possession of a subscription (SYS-FR-033–SYS-FR-035). |
-| Multiple connections | Support multiple owner-authorized remote connections, including distinct routes to one vendor. Users may inspect nonsecret configuration/authorization status, establish, renew/replace, disable and remove their own connections. Neither provider authorization nor its removal changes the Mimir identity. Define in-flight and queued work treatment, revocation, credential retention and account purge downstream (SYS-FR-036–SYS-FR-037). |
+| Multiple connections | Support multiple owner-authorized remote connections, including distinct routes to one vendor. Users may inspect nonsecret configuration/authorization status, establish, renew/replace, disable and remove their own connections. Neither provider authorization nor its removal changes the Mimir identity. Define in-flight and queued work treatment, revocation, credential retention and operational cleanup downstream (SYS-FR-036–SYS-FR-037). |
 | Credential selection | Every model operation against a remote provider MUST use the selected owner's valid authorization. No implicit deployment-wide paid credential, shared subscription, or other user's entitlement. Apply this rule equally to delayed background workloads; revoke or fail affected operations without another user's credential substitution (SYS-FR-037). |
 | Model discovery | Provide owner-aware discovery for enabled, authorized connections. Identify provider/model, local/remote location, subscription/usage-based route, availability, supported input, context capacity and applicable generation/streaming/cancellation controls and limitations. Validated configuration may supplement provider catalogs; unknown support must not be represented as verified. Exact freshness and unavailable-state semantics remain downstream (SYS-FR-038–SYS-FR-040). |
 | Selection precedence | Explicit request selection takes precedence over the user's configured personal default; a permitted deployment-local default is eligible only when no personal default is configured. If no applicable selection exists, require a valid choice. An explicit or personal selection that is invalid, disabled, unavailable or unauthorized is rejected/reported, not silently replaced by a lower-precedence choice. Persistent project/conversation-level defaults are deferred (SYS-FR-039, SYS-FR-041). |
@@ -1099,7 +1110,7 @@ Section 9 must review these candidates and record validation evidence before app
 | Memory-generation and embedding configuration, local/remote Mem0 capability, user-scope enforcement, embedding compatibility and retrieval/ingestion semantics | Section 2.5; Sections 7–9; backend SDD. |
 | Provider authorization validity at execution, queued work capture versus current policies, no duplicate billable execution, cancellation races, checkpoint/finalization, retry and recovery | Section 2.6; Sections 7–8 and 11; backend SDD. |
 | Model registry discovery, availability and refresh semantics, canonical model/profile/connection metadata, user preferences and client contract | Sections 2.7, 6–7 and backend SDD; future client SDDs for user interaction. |
-| Connection removal, credential and execution provenance lifecycle, account deletion and retention | Section 2.8; Sections 7–8 and 11; backend SDD. |
+| Connection removal, credential and execution provenance lifecycle and bounded retention | Section 2.8; Sections 7–8 and 11; backend SDD. |
 | Deployment-local defaults, permitted providers, local-only deployment policies, model/runtime configuration and health | Section 2.9; Sections 8–11 and backend SDD. |
 | Secret storage, subscription OAuth/credential lifecycle, user ownership, trust boundary enforcement and remote provider endpoints | Section 8 and backend SDD; no separate data-transfer consent workflow for V1. |
 | Adapters, exact API transports, provider-specific capabilities and limitations, subscription route and remote memory-generation feasibility | Sections 5–6, 8–9 and backend SDD; explicit owner review on infeasibility. |
@@ -1266,7 +1277,7 @@ Maintain source distinctions and intended roles during normalized assembly and p
 | Branch history | Use the target conversation's exact visible history and inherited prefix in chronological order. Excluded parent suffixes, sibling histories and future ancestor messages are not conversation context merely by lineage. Relevant independently retrieved owned memories may originate from other branches or projects. Represent the current user input exactly once, including edit and regeneration operations (SYS-FR-020, SYS-FR-023–SYS-FR-025, SYS-FR-051). |
 | Managed-memory retrieval | Ordinary conversational and standalone inference retrieves relevant user-scoped memory subject to approved policy and capacity. Use the current request as the primary retrieval query; bounded relevant recent context may assist ambiguous follow-ups. Preserve provider relevance order and use project affinity as a soft relevance signal, not a mandatory partition or owner substitute. Do not implement a separate semantic retrieval engine, custom semantic reranker or LLM query-expansion pipeline. Exact query, limits, score semantics and project-affinity feasibility are reviewed in Section 2.5 (SYS-FR-052). |
 | Standalone | No conversation identity or canonical message history required. Include application instructions and current input, relevant owned memory, and project instructions/hint only when an owned project context is explicitly supplied. Do not infer history from a recent or sticky conversation. Do not create a persistent conversation or ingest a standalone turn. Client-side project selection and request resolution may create a normal persistent conversation as separately designed in Section 2.7 (D01-18, SYS-FR-053). |
-| Accepted context consistency | Bind accepted inference to applicable coherent conversation state, model/connection configuration and project instructions; subsequent ordinary edits/preferences do not silently substitute newer versions for accepted work. Retrieve memory during context gathering, recognizing its eventual consistency. Revalidate applicable ownership, deletion fences, local-only policy and provider authorization before execution. No automatic new generation to reconstruct lost context. Define identity/snapshot representation, concurrent acceptance, queued work, revocation and safe retry rules in Sections 2.6–2.8 and 7–8 (SYS-FR-054). |
+| Accepted context consistency | Bind accepted inference to applicable coherent conversation state, model/connection configuration and project instructions; subsequent ordinary edits/preferences do not silently substitute newer versions for accepted work. Retrieve memory during context gathering, recognizing its eventual consistency. Revalidate applicable ownership, account status, local-only policy and provider authorization before execution. No automatic new generation to reconstruct lost context. Define identity/snapshot representation, concurrent acceptance, queued work, revocation and safe retry rules in Sections 2.6–2.8 and 7–8 (SYS-FR-054). |
 
 ##### Mandatory input, budgeting and optional allocation
 
@@ -1328,20 +1339,218 @@ Do not retain an additional full serialized or raw assembled prompt for diagnost
 
 | Concern | Assigned design boundary |
 |---|---|
-| Memory retrieval query, bounded follow-up grounding, provider-returned relevance, project affinity, memory identity/provenance and result limitations, memory-provider timeout and stale/deleted records | Section 2.5; Sections 7–9 and backend SDD. |
+| Memory retrieval query, bounded follow-up grounding, provider-returned relevance, project affinity, memory identity/provenance and result limitations, memory-provider timeout and stale or provider-consolidated records | Section 2.5; Sections 7–9 and backend SDD. |
 | Accepted context binding, queued state and revalidation, atomic acceptance, cancellation, safe replay/retry and terminal execution outcomes | Section 2.6; Sections 7–8 and backend SDD. |
 | Standalone/project/conversation request selection and client-visible degraded/failed/normal states | Section 2.7; Section 6 and future client SDDs. |
-| Context and operational metadata retention, deletion, and restoring prior snapshots | Section 2.8; Sections 7–8 and 11 and backend SDD. |
+| Context and operational metadata retention, expiration/cleanup, and restoring prior snapshots | Section 2.8; Sections 7–8 and 11 and backend SDD. |
 | Normalized context representations, provider role/serialization mappings, effective context capacities and supported output controls, exact tokenization or conservative estimation | Sections 6, 8–9 and backend SDD. |
 | Coherent history units, candidate ordering/tie-breaking, recent-history soft targets, memory caps, oversized unit policy, exact duplicate equivalence and deterministic reconciliation | Backend SDD; information constraints in Section 7 and measurable verification in Sections 3 and 13. |
 | Ownership checks, instruction trust boundaries, context access, diagnostic redaction and provider authorization | Section 8 and backend SDD. |
 | Model/resource configuration, observability and feasibility of selected provider capabilities | Sections 3, 9–11 and backend SDD. |
 
-Section 2.4 is complete at the functional-requirement level. Begin Section 2.5 with SYS-FR-063. Exact context algorithms, numerical policy defaults, operational state and compatibility mechanisms remain subject to downstream design approval; implementation and verification remain pending.
+Section 2.4 is complete at the functional-requirement level. Exact context algorithms, numerical policy defaults, operational state and compatibility mechanisms remain subject to downstream design approval; implementation and verification remain pending.
 
 ### 2.5 Long-term memory
 
-*Pending:* Determine memory ingestion, retrieval and lifecycle capabilities.
+**Status:** Owner-approved, 2026-12-21. The owner approved SYS-FR-063–SYS-FR-076 and SYS-FR-080–SYS-FR-081. SYS-FR-077–SYS-FR-079 were raised for discussion and are deferred by the subsequent owner approval of D01-25. Sixteen active V1 requirements remain in this section; three identifiers are reserved as deferred.
+
+The following requirements reconcile the original Mimir managed-memory design, including the approved historical simplification to fully encapsulated Mem0-backed memory, committed-turn ingestion and semantic retrieval, with D01-09, D01-10, D01-13–D01-14, D01-17, D01-21, D01-23 and D01-25 and Sections 2.1–2.4. Historical memory deletion, account purge and related restoration/fence mechanisms are superseded by D01-25. Historical provider-specific implementation mechanisms are review inputs, not independently authorized designs.
+
+#### SYS-FR-063 — Provider-neutral memory integration
+
+- **Requirement:** Mimir MUST expose a provider-neutral managed-memory capability that supports the integration and replacement of compatible memory providers without requiring fundamental changes to the canonical conversation archive, inference architecture, working-context management or public client contracts.
+- **Applicability:** Ingestion, retrieval, owner-scoped browsing and supported maintenance enumeration/export of managed memories; initially Mem0.
+- **Rationale:** Make durable memory the defining assistant capability while retaining the composability approved in D01-17 and D01-23.
+- **Allocation:** Managed-memory integration boundary; provider adapters and capability contracts in Sections 5–6, 9 and the backend SDD.
+- **Verification:** Exercise equivalent supported operations through the provider-neutral boundary and a substitute test provider; demonstrate that provider-specific request and representation details do not leak into canonical conversation, context or client contracts. Validate the selected production provider against the reviewed capability baseline.
+
+#### SYS-FR-064 — Provider-managed extraction and consolidation
+
+- **Requirement:** Mimir MUST delegate memory extraction, consolidation, correction, indexing and maintenance of canonical managed-memory records to the selected memory provider. Mimir MUST NOT implement a parallel custom semantic memory engine.
+- **Applicability:** Processing eligible conversational turns and maintaining provider-owned memory.
+- **Rationale:** Preserve one authoritative managed-memory lifecycle and avoid reproducing the provider's semantic behavior in the application (D01-17, D01-23, D01-25). Provider-managed consolidation may change or remove existing records; non-destructive V1 scope does not make the provider's memory records immutable.
+- **Allocation:** Managed-memory provider; the backend coordinates authorized ingestion and retrieval without owning extraction, deduplication or consolidation algorithms.
+- **Verification:** Demonstrate extraction and consolidation of representative repeated facts and corrected preferences using the selected provider; verify no independent application-owned extraction, consolidation or semantic index is required.
+
+#### SYS-FR-065 — Durable managed-memory persistence
+
+- **Requirement:** Mimir MUST support durable, self-hosted persistence of managed memories independently of conversational model execution, active application sessions and ordinary service restarts.
+- **Applicability:** Persistent managed-memory state and associated provider-owned storage.
+- **Rationale:** Retain personalized knowledge across sessions, model switches and deployment restarts (D01-09–D01-10, D01-17).
+- **Allocation:** Managed-memory provider and deployment persistence; Sections 7, 9–11 and backend SDD.
+- **Verification:** Ingest representative information, restart application and required provider dependencies, authenticate again and change the conversational inference configuration; verify authorized current memory remains retrievable without replaying the archive.
+
+#### SYS-FR-066 — Managed-memory ownership and isolation
+
+- **Requirement:** Mimir MUST enforce user-scoped ownership for all managed-memory ingestion, retrieval, browsing and supported maintenance operations. Managed-memory operations MUST NOT expose or modify another user's information without authorization.
+- **Applicability:** Provider requests, records, queries, maintenance access and memory-processing obligations, including concurrent users.
+- **Rationale:** Preserve foundational user isolation across the encapsulated provider boundary (D01-11, D01-13, SYS-FR-001–SYS-FR-002).
+- **Allocation:** Application authorization, managed-memory integration and provider isolation mechanisms; Sections 7–8 and backend SDD.
+- **Verification:** Use multiple users with overlapping content, identifiers and concurrent processing; verify only the authenticated owner's records are accessible or affected. Exercise missing, inconsistent and malicious ownership inputs, maintenance access and dependency failure.
+
+#### SYS-FR-067 — Eligible committed-turn ingestion
+
+- **Requirement:** Mimir MUST submit only eligible, successfully completed and durably committed conversational turns to the managed-memory ingestion process. Mimir MUST NOT create new ingestion obligations from standalone inference, provisional output, unsuccessful generation or inherited conversation history alone.
+- **Applicability:** Newly completed canonical conversational turns, including successful responses on branches and regenerated responses.
+- **Rationale:** Derive memory from authoritative completed interactions without treating provisional execution artifacts or inherited history as new facts (D01-17–D01-18, SYS-FR-021, SYS-FR-023–SYS-FR-025, SYS-FR-029).
+- **Allocation:** Conversation finalization, execution coordination and memory ingestion eligibility; Sections 2.6, 7 and backend SDD.
+- **Verification:** Exercise ordinary success, failed/cancelled generation, standalone inference, inherited-only branching, historical edit and regeneration followed by new successful completion, archiving and project reassignment. Verify eligibility attaches to the exact committed user/assistant turn, not to inherited prefixes or organizational changes. A provider may legitimately make no memory change.
+
+#### SYS-FR-068 — Durable asynchronous memory ingestion
+
+- **Requirement:** Mimir MUST establish a durable memory-ingestion obligation when an eligible conversational turn is successfully committed and MUST process that obligation asynchronously, independently of the completion of the conversational inference request.
+- **Applicability:** Successful eligible turn finalization, durable handoff and subsequent background processing.
+- **Rationale:** Preserve eligible work across interruptions without putting semantic extraction and consolidation on the response critical path (D01-17, SYS-FR-021).
+- **Allocation:** Transactional conversation finalization and durable ingestion coordination; Sections 2.6, 7, 9–11 and backend SDD.
+- **Verification:** Interrupt execution before and after durable finalization and before ingestion processing; verify no lost eligible obligation, no obligation for an uncommitted turn and conversational completion independent of memory-provider response time or availability. Finalization and obligation establishment must be atomic; a transactional outbox is a candidate, not a requirement for separate broker infrastructure.
+
+#### SYS-FR-069 — Ordered memory mutation processing
+
+- **Requirement:** Mimir MUST preserve consistent ordering and avoid conflicting concurrent managed-memory mutations within the same user's memory ownership boundary while permitting bounded concurrent processing for different users.
+- **Applicability:** Mimir-coordinated ingestion and resulting provider-managed extraction and consolidation; no user-data deletion coordination in V1.
+- **Rationale:** Avoid nondeterministic results from concurrent updates to one user's evolving managed knowledge while preserving independent user progress (D01-11, D01-17, D01-25).
+- **Allocation:** Durable ingestion coordination and provider integration; Sections 2.6, 7 and backend SDD.
+- **Verification:** Submit concurrent eligible turns from one user and independent turns from other users; demonstrate stable per-owner processing order and no overlapping conflicting mutations. Interrupt a mutation with ambiguous outcome; verify subsequent conflicting work is held until safe resolution without requiring global serialization.
+
+#### SYS-FR-070 — Reliable ingestion delivery and reconciliation
+
+- **Requirement:** Mimir MUST durably track the processing outcome of eligible memory-ingestion obligations, recover unfinished work after service interruption and prevent unsafe automatic replay of memory operations with ambiguous external outcomes.
+- **Applicability:** Ingestion delivery attempts, retries, reconciliation and terminal processing outcomes.
+- **Rationale:** Achieve reliable durable delivery without assuming exactly-once external execution or inventing provider success (D01-17, SYS-FR-068–SYS-FR-069).
+- **Allocation:** Ingestion ledger and execution coordination; Sections 2.6, 7, 10–11 and backend SDD.
+- **Verification:** Exercise duplicate delivery attempts, failure before provider invocation, known retryable rejection, restart during a mutation and response loss after a potential provider-side commit. Verify durable deduplication of obligations for the same exact source turn, bounded safe retry, recovery and explicit unresolved/ambiguous outcome rather than unsafe automatic replay or fabricated success.
+
+#### SYS-FR-071 — Independent memory workload execution
+
+- **Requirement:** Mimir MUST execute managed-memory model workloads using their independently configured and authorized generation and embedding configurations, without implicitly inheriting the conversational model's provider selection, credentials or billing arrangement.
+- **Applicability:** Model-assisted extraction/consolidation and embeddings used by ingestion and retrieval.
+- **Rationale:** Preserve fully local operation, explicit remote-model choices and user-owned credentials while maintaining stable embedding compatibility (D01-10, D01-13–D01-14, SYS-FR-032, SYS-FR-037, SYS-FR-042–SYS-FR-043).
+- **Allocation:** Managed-memory provider and model workload configuration; Sections 7–9 and backend SDD.
+- **Verification:** Change conversational model/provider without changing memory generation or embedding configuration; exercise local-only operation with no remote credentials and no remote model requests. Verify independently authorized remote generation where supported, correct owner credentials, local embeddings and absence of implicit fallback to another provider or environment credential.
+
+#### SYS-FR-072 — Semantic memory retrieval
+
+- **Requirement:** Mimir MUST support bounded semantic retrieval of relevant managed memories for an authenticated user through the provider-neutral memory boundary.
+- **Applicability:** Context assembly for conversational and standalone inference and authorized retrieval by the backend.
+- **Rationale:** Provide relevant durable knowledge beyond the immediate conversation without implementing separate application-owned vector search (D01-17, SYS-FR-052, SYS-FR-057).
+- **Allocation:** Managed-memory provider and context gathering; Sections 5–7, 9 and backend SDD.
+- **Verification:** Query representative facts and preferences; verify bounded owner-scoped results in provider relevance order with identity, content and available metadata. Distinguish empty results from retrieval failure. Do not assume comparable scores across providers.
+
+#### SYS-FR-073 — Cross-project memory relevance
+
+- **Requirement:** Mimir MUST support retrieval of relevant managed memories across an owning user's conversations and projects. Project association MUST operate as a soft relevance signal rather than a mandatory memory partition.
+- **Applicability:** Retrieval for project-associated and unassociated conversation or standalone contexts.
+- **Rationale:** Preserve personal knowledge across organizational groupings without creating new tenant boundaries or silently excluding relevant unassociated memory (D01-16–D01-17, SYS-FR-017, SYS-FR-052).
+- **Allocation:** Managed-memory integration and context gathering; provider capability validation in Section 9 and backend SDD.
+- **Verification:** Ingest representative knowledge in different projects and outside a project; demonstrate cross-project relevance and soft affinity where supported without exposing another user's records. Confirm the selected provider can meet the approved relevance policy; unresolved capability gaps require review, not a custom reranking engine.
+
+#### SYS-FR-074 — Memory identity and provenance
+
+- **Requirement:** Mimir MUST maintain sufficient provider-neutral memory identity and ownership information to support authorized retrieval and inspection. Mimir MUST preserve available and reliable source provenance without requiring every managed memory to remain linked to an existing canonical conversation or message.
+- **Applicability:** Current provider-visible managed-memory records and available provenance from ingestion and subsequent consolidation.
+- **Rationale:** Preserve interpretable, user-owned managed knowledge without imposing a second canonical memory registry or fabricating complete lineage after provider consolidation (D01-17, D01-21, D01-25, SYS-FR-029, SYS-FR-062).
+- **Allocation:** Managed-memory provider adaptation, ownership enforcement and context provenance; Sections 7–8 and backend SDD.
+- **Verification:** Retrieve and browse current records before and after consolidation; verify correct owner and current identity, preserve reliably available provenance and distinguish unavailable source references from verified provenance. Reject conflicting or uncertain ownership; do not require a complete source-to-memory graph.
+
+#### SYS-FR-075 — Consistent embedding configuration
+
+- **Requirement:** Mimir MUST maintain compatible embedding generation and retrieval configurations for managed-memory indexes and MUST prevent the unintended mixing of incompatible embedding representations.
+- **Applicability:** Model, vector representation, dimensions and other relevant index/embedding compatibility characteristics; configuration changes, recovery and migration.
+- **Rationale:** Preserve semantic retrieval integrity independently of conversational model and memory extraction model choice (SYS-FR-042, SYS-FR-071).
+- **Allocation:** Managed-memory and embedding provider configuration; Sections 7, 9 and 11; backend SDD.
+- **Verification:** Exercise compatible and incompatible configurations, conversational model switches and a controlled embedding migration of current memories; verify incompatible representations are rejected rather than mixed, including incompatible configurations with equal vector dimensions. Qdrant and Qwen3-Embedding-4B are historical candidates for validation, not independently finalized technology selections.
+
+#### SYS-FR-076 — User-owned memory browsing
+
+- **Requirement:** Mimir MUST allow an authenticated user to browse their own current managed-memory records through a bounded, provider-neutral interface.
+- **Applicability:** Read-only access to current managed-memory identity, content and available metadata through the canonical backend.
+- **Rationale:** Provide minimal user-visible oversight of acquired knowledge without authorizing manual mutation, audit history or deletion (D01-21 as amended by D01-25).
+- **Allocation:** Managed-memory integration and canonical client-facing interface; Sections 2.7, 6, 8 and backend SDD; client presentation in future client SDDs.
+- **Verification:** Browse multiple pages or equivalently bounded result sets of owned current memories, including empty state and incomplete optional metadata; reject unauthorized access and distinguish provider unavailability from an empty result. No user mutation operation is exposed.
+
+#### SYS-FR-077 — Individual managed-memory deletion
+
+- **Requirement:** Deferred by D01-25 (2026-12-21); no active V1 implementation obligation.
+- **Applicability:** Future-version design only; the reviewed proposal concerned owner-authorized permanent deletion of an individually identified managed-memory record.
+- **Rationale:** Defer irreversible application-level deletion and its semantic consistency obligations while retaining read-only browsing and provider-managed consolidation.
+- **Allocation:** Deferred; no V1 deletion endpoint or user-facing mutation capability is assigned.
+- **Verification:** No positive V1 acceptance obligation for this identifier; verify exclusion through D01-25. Retain the identifier for future review.
+
+#### SYS-FR-078 — Memory deletion and ingestion consistency
+
+- **Requirement:** Deferred by D01-25 (2026-12-21); no active V1 implementation obligation.
+- **Applicability:** Future-version design only; the reviewed proposal concerned coordinating permanent memory deletion with queued, in-flight and subsequent ingestion.
+- **Rationale:** Avoid deletion-specific coordination across independently authoritative conversation and memory stores. Ordinary ingestion ordering, recovery and reconciliation remain active in SYS-FR-068–SYS-FR-070.
+- **Allocation:** Deferred; no V1 deletion fences, tombstones, semantic erasure or deletion-specific reconciliation mechanisms are assigned.
+- **Verification:** No positive V1 acceptance obligation for this identifier; verify exclusion through D01-25. Retain the identifier for future review.
+
+#### SYS-FR-079 — Full user memory purge
+
+- **Requirement:** Deferred by D01-25 (2026-12-21); no active V1 implementation obligation.
+- **Applicability:** Future-version design only; the reviewed proposal concerned full owner-scoped managed-memory purge in conjunction with permanent account deletion.
+- **Rationale:** Defer cross-store account purge and deletion-specific restoration safety; retain ownership, account disablement and coordinated recoverability.
+- **Allocation:** Deferred; no V1 purge workflow, purge interface or deletion-specific restore mechanism is assigned.
+- **Verification:** No positive V1 acceptance obligation for this identifier; verify exclusion through D01-25. Retain the identifier for future review.
+
+#### SYS-FR-080 — Memory availability and processing observability
+
+- **Requirement:** Mimir MUST treat managed-memory ingestion as eventually consistent and MUST provide meaningful visibility into memory availability, ingestion failures and degraded memory operation without representing incomplete or unsuccessful processing as successful memory persistence.
+- **Applicability:** Pending, processing, successful (including no memory change), failed or ambiguous ingestion; retrieval availability and optional-context degradation.
+- **Rationale:** Retain usable inference during optional memory outages and truthful visibility distinct from conversational completion (SYS-FR-061–SYS-FR-062, SYS-FR-068–SYS-FR-070).
+- **Allocation:** Backend execution, managed-memory status and operational observability; Sections 2.6–2.7, 8, 10–11 and backend SDD.
+- **Verification:** Exercise slow, failed and ambiguous ingestion, unavailable memory and successful empty retrieval. Verify conversation completion remains independent, owner-visible status is truthful, authorized operational diagnostics distinguish outcomes and sensitive content or credentials are not exposed. Ownership failures remain fail-closed; no standalone job-management UI is implied.
+
+#### SYS-FR-081 — Managed-memory portability and recoverability
+
+- **Requirement:** Mimir MUST support coordinated backup and restoration of the persistent state required by its selected managed-memory provider and MUST establish a controlled means of enumerating current provider-visible managed memories for supported migration and maintenance operations.
+- **Applicability:** Deployment-authorized backup, restoration and controlled provider or embedding migration/maintenance.
+- **Rationale:** Preserve user knowledge and provider replaceability without promising universal portable provider internals or replaying historic interactions as a migration strategy (D01-10, D01-23–D01-25, SYS-FR-065, SYS-FR-075).
+- **Allocation:** Provider integration, deployment maintenance and data lifecycle; Sections 2.8, 7–9, 11 and backend SDD.
+- **Verification:** Back up and restore all required provider-owned persistent state with coordinated application archive and ingestion state, verify owner isolation and recoverability of current records, and demonstrate complete controlled enumeration or explicit failure. Validate migration for the supported source/target combination; deletion-specific replay/fences and guarantees of universal provider migration are outside V1.
+
+#### Reviewed behavioral policies and design boundaries
+
+| Policy | Disposition and requirement relationship |
+|---|---|
+| Authority | Mimir owns canonical conversation and execution records, authorization, durable ingestion obligations and assembly of working context. Mem0 initially owns the semantic managed-memory lifecycle and persistent memory representation. There is no second canonical memory store or parallel semantic index maintained by Mimir (SYS-FR-063–SYS-FR-065). |
+| Ingestion source | Process exact newly committed eligible user/assistant turns, not full conversation transcripts or inherited history alone. Branch/regeneration success can create a new eligible turn; failed, cancelled, provisional or standalone work cannot. Archiving and reassignment create no new ingestion obligation (SYS-FR-067, SYS-FR-029). |
+| Durable handoff | Establish the obligation atomically with successful source-turn finalization. External provider calls occur outside the finalization transaction. At-least-once delivery attempts, application-level deduplication and safe retry/reconciliation are distinct from exactly-once provider mutation. No separate broker or distributed infrastructure is required by this policy (SYS-FR-068–SYS-FR-070, D01-24). |
+| Processing order | Maintain a stable per-owner ingestion order with serialized conflicting mutations; allow bounded independent-user concurrency. An unresolved ambiguous mutation holds later conflicting work until safely reconciled. Exact ordering keys, leases, retries and accepted-work treatment during account disablement or credential changes remain downstream (SYS-FR-069–SYS-FR-070). |
+| Model workloads | Fully local memory generation and retrieval are required; independently authorized remote memory generation is feasibility-dependent. Retain local embedding direction; neither chat-provider switch nor billing-route change implicitly changes memory workload credentials or embedding representation. Explicit authorized workload configuration governs remote data transfer (SYS-FR-032, SYS-FR-042–SYS-FR-043, SYS-FR-071, SYS-FR-075). |
+| Retrieval | Bounded semantic retrieval within the owner's memory; project affinity remains soft, not a mandatory partition. Preserve provider relevance order and available provenance; no bespoke reranking, hybrid search or fallback custom vector search (SYS-FR-052, SYS-FR-072–SYS-FR-074). |
+| User-facing memory | Minimal read-only browsing of current owned records. No manual create/edit, individual deletion, natural-language forgetting, source-aware erasure, or full user memory purge. Provider-managed correction/consolidation is expressly retained (D01-21, D01-25, SYS-FR-064, SYS-FR-076). |
+| Conversation and account lifecycle | Canonical conversation history persists; archive/restore and account disablement/reactivation remain reversible. Archiving does not implicitly modify existing managed memories or prevent retrieval of otherwise relevant memory. No application-level destructive user-data operations, cross-store purge or deletion-specific restoration/fence design in V1 (D01-25, SYS-FR-010, SYS-FR-022, SYS-FR-029). |
+| Observability and recovery | Distinguish completed inference from memory availability and eventual ingestion outcome. Preserve coordinated recoverability of application and provider state and user isolation; do not replay historical conversations merely to reconstruct memory (SYS-FR-080–SYS-FR-081). |
+
+#### Managed-memory provider feasibility and technology review inputs
+
+Mem0 is selected as the initial provider by D01-17, subject to validation of the approved capability baseline before implementation. Historical Qdrant and Qwen3-Embedding-4B configurations are inputs to Section 9. Public provider documentation and historical artifacts are informative only; a supported pinned configuration must be established and tested rather than assuming that current defaults or provider capabilities fulfill this architecture. In particular, fully local operation requires explicit local workload configuration and verification that no remote requests occur.
+
+| Feasibility concern | Required validation |
+|---|---|
+| Self-hosted state and local execution | Demonstrate persistence and restart recovery, local generation with no remote credentials or model requests, local compatible embeddings, and controlled configuration. |
+| Independently authorized remote generation | Establish supported configuration paths and owner-specific credential isolation for any offered remote memory-generation route; validate no implicit provider, credential or billing fallback. If unsupported, obtain an explicit design disposition rather than bypassing ownership or local-mode constraints. |
+| Ownership and isolation | Demonstrate isolation for ingestion, retrieval, read-only browsing and supported maintenance, including concurrent users and failure cases; inability to meet this is a release blocker. |
+| Extraction and consolidation behavior | Verify representative fact extraction, correction and consolidation, including legitimate no-change outcomes. Do not assume precisely deterministic semantic outputs or implement an alternative extraction engine. |
+| Retrieval and browse | Validate bounded owner-scoped semantic results and read-only browsing, soft project affinity and cross-project access, stable usable identity and available provenance. Escalate unsupported requirements. |
+| Mutation delivery and recovery | Demonstrate per-owner ordering, safe delivery and failure/ambiguity handling under provider interruptions; establish supported reconciliation capabilities without assuming external exactly-once execution. |
+| Backup, restore and portability | Identify all required provider-owned persistent state; verify coordinated recovery, completeness of enumeration, owner isolation and a controlled supported migration approach. |
+
+Informative provider references (subject to pinned-version review): [Mem0 open-source configuration](https://github.com/mem0ai/mem0/blob/main/docs/open-source/configuration.mdx), [Mem0 open-source Python quickstart](https://github.com/mem0ai/mem0/blob/main/docs/open-source/python-quickstart.mdx). These references do not establish that feasibility testing has already occurred.
+
+#### Deferred design decisions and downstream dependencies
+
+| Concern | Assigned design boundary |
+|---|---|
+| Exact eligibility, source-turn identity, atomic finalization and ingestion obligation | Sections 2.6, 7 and backend SDD. |
+| Durable processing order, claim/lease and retry/reconciliation policy, account disablement, credential changes and worker recovery | Sections 2.6, 7–8, 10–11 and backend SDD. |
+| Exact provider-neutral operation contracts, browse pagination, memory identity, provenance representation and capability validation | Sections 2.7, 5–9 and backend SDD. |
+| Exact embedding compatibility constraints, model/provider configuration and controlled migration | Sections 7, 9 and 11 and backend SDD. |
+| Memory degradation, bounded processing, operational status, redaction and quality evidence | Sections 2.7, 3, 8, 10–11, 13 and backend SDD. |
+| Coordinated persistent-state retention, ordinary bounded operational cleanup, backup, restore and supported export | Sections 2.8, 7, 9–11 and backend SDD. |
+| Application-level deletion, account purge, deletion-specific fences, semantic erasure and restore reconciliation | Deferred beyond V1 under D01-25; not downstream V1 design obligations. Consider only in a future approved scope revision. |
+
+Section 2.5 is complete at the functional-requirement level, subject to the approved non-destructive lifecycle. Begin Section 2.6 — Execution management at SYS-FR-082. Detailed architecture, provider feasibility, implementation and verification remain pending.
 
 ### 2.6 Execution management
 
@@ -1353,7 +1562,7 @@ Section 2.4 is complete at the functional-requirement level. Begin Section 2.5 w
 
 ### 2.8 Data lifecycle
 
-*Pending:* Determine required retention, deletion, recovery and export capabilities.
+*Pending:* Determine required persistent-state retention, bounded operational cleanup, backup, recovery and supported export capabilities within D01-25. Permanent user-data deletion and purge are excluded from V1.
 
 ### 2.9 Administration
 
@@ -1559,7 +1768,7 @@ Section 2.4 is complete at the functional-requirement level. Begin Section 2.5 w
 
 ### 7.8 Data lifecycle
 
-*Pending:* Define retention, deletion and lifecycle constraints.
+*Pending:* Define retention, operational cleanup and lifecycle constraints consistent with D01-25; permanent user-data deletion and purge are deferred.
 
 ### 7.9 Data portability
 
