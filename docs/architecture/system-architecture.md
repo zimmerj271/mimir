@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-22 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Sections 2.1–2.6 approved, reconciled with D01-25; system architecture in development |
+| Status | Section 1 product baseline finalized; Sections 2.1–2.7 approved, reconciled with D01-25; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.6 are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-103 are assigned, comprising 98 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.7–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.7 are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-121 are assigned, comprising 116 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.8–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.7 — Client interaction using the approved Section 1 and Sections 2.1–2.6 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-104; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
+**Current next action:** Develop Section 2.8 — Data lifecycle using the approved Section 1 and Sections 2.1–2.7 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-122; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
 
 
 ## 1. Purpose, Vision and Scope
@@ -527,7 +527,7 @@ The finalized scope integrates the approved D01-09–D01-25 decisions. The probl
 
 ## 2. Functional Requirements
 
-**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Section 2.6 approved on 2026-12-22. Sections 2.7–2.9 pending design and owner review.
+**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Sections 2.6–2.7 approved on 2026-12-22. Sections 2.8–2.9 pending design and owner review.
 
 This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Explicitly deferred identifiers remain reserved for traceability and carry no active V1 implementation or acceptance obligation; they MUST NOT be reused or interpreted as authorization to implement the deferred capability. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
@@ -1781,11 +1781,226 @@ Distributed execution coordination, dedicated message-broker infrastructure, adv
 | Bounded temporary run state, operation evidence retention, cleanup and coordinated backup/recovery | Section 2.8, Sections 7–8, 11 and backend SDD. |
 | Controlled shutdown, startup recovery, diagnostics and actual provider/worker failure-mode validation | Sections 3, 9–11, 13 and backend SDD. |
 
-Section 2.6 is complete at the functional-requirement level. Begin Section 2.7 — Client interaction at SYS-FR-104. Detailed architecture, lifecycle transitions, provider and persistence mechanisms, operational thresholds, implementation and verification remain pending.
+Section 2.6 is complete at the functional-requirement level. Detailed architecture, lifecycle transitions, provider and persistence mechanisms, operational thresholds, implementation and verification remain pending.
 
 ### 2.7 Client interaction
 
-*Pending:* Determine required client-facing system capabilities without specifying client implementation.
+**Status:** Owner-approved, 2026-12-22. All eighteen requirements SYS-FR-104–SYS-FR-121 and their reviewed behavioral interpretations were approved without modification or additional considerations.
+
+This section specifies system-facing capabilities and interface guarantees necessary for independently developed Mimir clients. It reconciles the original CLI/TUI architecture, shared API contracts, `docs/decisions/FINAL_V1.md` and historical CLI-03–CLI-08, CLI-10, CLI-11, CLI-14 and CLI-15 briefs with the approved Sections 1 and 2.1–2.6. Historical wire contracts, deletion operations, local-only inference assumptions and implementation details do not override the revised baseline. The backend remains the single authority for identity, conversation history, inference, working-context assembly, managed-memory coordination and execution state. Client presentation, navigation, selection state and local credential handling belong to the future respective client SDDs. Backend implementation and verification do not require a completed CLI, TUI or web application (D01-19).
+
+#### SYS-FR-104 — Canonical client interface
+
+- **Requirement:** Mimir MUST expose its approved client-facing capabilities through a canonical, provider-neutral backend interface. Clients MUST NOT require direct access to internal databases, managed-memory providers or inference runtimes to perform approved system operations.
+- **Applicability:** All supported and future Mimir clients.
+- **Rationale:** Preserve one authoritative backend and independently replaceable client implementations (D01-19, D01-23).
+- **Allocation:** Backend integration boundary.
+- **Verification:** Exercise approved client-facing workflows exclusively through the canonical interface without direct database, Mem0, Qdrant or inference-runtime access. Where supported, an approved provider-specific authorization handoff may interact with the external provider's authentication service, but this does not authorize client-side inference execution bypassing Mimir.
+
+#### SYS-FR-105 — Interface version and compatibility discovery
+
+- **Requirement:** Mimir MUST expose sufficient non-sensitive interface metadata for a client to determine whether it supports the backend's public contract. Interface compatibility MUST be independently identifiable from the backend application's release version.
+- **Applicability:** Client initialization, connection establishment and compatibility validation.
+- **Rationale:** Allow the backend and clients to evolve independently without silently accepting incompatible interfaces (D01-19, D01-23).
+- **Allocation:** Canonical interface and contract governance.
+- **Verification:** Connect compatible and incompatible test clients and verify that supported compatibility can be determined explicitly. Confirm discovery does not expose sensitive operational information. A lightweight unauthenticated metadata endpoint is the retained design candidate, subject to Section 6.
+
+#### SYS-FR-106 — Authenticated client interaction
+
+- **Requirement:** Mimir MUST support authenticated client interaction using backend-managed sessions, and MUST enforce applicable ownership and authorization independently for every protected operation, including ongoing streaming observation.
+- **Applicability:** Resource retrieval, resource modification, inference, memory browsing, execution observation and recovery.
+- **Rationale:** Ensure independent clients cannot bypass identity and isolation requirements (SYS-FR-001, SYS-FR-004–SYS-FR-013).
+- **Allocation:** Identity and account management, canonical interfaces and security enforcement.
+- **Verification:** Exercise session establishment, renewal, expiration, revocation and concurrent clients, including attempted cross-user resource access and revoked stream access. Exact timing and enforcement of ongoing observation revocation are assigned to Section 8; local client credential storage belongs to client SDDs.
+
+#### SYS-FR-107 — Canonical resource interaction coverage
+
+- **Requirement:** Mimir MUST expose the client-facing operations necessary to interact with approved user-owned resources and capabilities without requiring clients to reproduce backend business logic.
+- **Applicability:** Personal account preferences, projects, conversations, message history, provider connections, models, managed-memory browsing and inference runs.
+- **Rationale:** Ensure approved backend functionality is usable through independently developed clients (D01-16–D01-19, D01-21, D01-25).
+- **Allocation:** Canonical client interfaces and applicable backend subsystems.
+- **Verification:** Establish interface coverage and traceability for each approved client-facing requirement. Verify excluded destructive operations have no corresponding V1 application interface; coverage does not imply generic CRUD or public administrative operations.
+
+#### SYS-FR-108 — Bounded and deterministic resource discovery
+
+- **Requirement:** Mimir MUST support bounded, deterministically ordered retrieval of applicable user-owned resource collections. Supported filtering and pagination MUST preserve ownership boundaries and provide sufficient continuation information to retrieve subsequent results.
+- **Applicability:** Projects, conversations, message history and managed-memory browsing, as applicable.
+- **Rationale:** Support efficient discovery and large histories without unbounded resource responses (SYS-FR-014, SYS-FR-019–SYS-FR-020, SYS-FR-076).
+- **Allocation:** Resource management and canonical client interfaces.
+- **Verification:** Retrieve collections across multiple pages, apply supported filters, exercise invalid continuation information and verify isolation between users. Validate documented consistency guarantees per resource type; immutable history and mutable provider-managed memory need not have identical traversal semantics.
+
+#### SYS-FR-109 — Canonical conversation resumption and execution discovery
+
+- **Requirement:** Mimir MUST provide sufficient authoritative conversation discovery and execution information to allow a client to resume an existing conversation, including discovery of any associated nonterminal inference run.
+- **Applicability:** Opening or resuming persistent conversations.
+- **Rationale:** Allow independently developed clients to resume work without maintaining their own authoritative conversation or execution history (SYS-FR-019–SYS-FR-020, SYS-FR-087, SYS-FR-090, SYS-FR-093–SYS-FR-094).
+- **Allocation:** Conversation management, execution management and canonical interfaces.
+- **Verification:** Open an existing conversation from a newly initialized client, discover its current canonical history and identify and reattach to its active inference run when one exists. Verify deterministic recent-activity discovery of accessible active conversations, with archived conversations excluded from default active discovery.
+
+#### SYS-FR-110 — Complete canonical history retrieval
+
+- **Requirement:** Mimir MUST allow authorized clients to retrieve the complete visible canonical history of a conversation, including its inherited branch history, independently of inference-context limits and client presentation limits.
+- **Applicability:** Persistent conversations, including archived and nested branched conversations.
+- **Rationale:** Enable complete history inspection and export without requiring clients to reconstruct branch ancestry (SYS-FR-020, SYS-FR-022–SYS-FR-025, SYS-FR-051).
+- **Allocation:** Conversation management and canonical interfaces.
+- **Verification:** Retrieve a complete nested branch history across multiple pages and verify that inherited and newly appended content is returned in authoritative order. A client can render or export results independently; no separate backend document-generation or file-export service is required.
+
+#### SYS-FR-111 — Explicit inference target selection
+
+- **Requirement:** Mimir MUST allow clients to explicitly identify the intended inference execution type and applicable conversation or project context. Mimir MUST validate the selected resources and MUST NOT silently redirect inference to another conversation or alter project associations.
+- **Applicability:** Conversational and standalone inference submissions.
+- **Rationale:** Preserve user intent, ownership boundaries and canonical conversation integrity (SYS-FR-016–SYS-FR-017, SYS-FR-049, SYS-FR-053–SYS-FR-054, SYS-FR-082–SYS-FR-083).
+- **Allocation:** Client interfaces, conversation management and execution acceptance.
+- **Verification:** Submit valid and conflicting conversation/project selections, inaccessible resources and explicit standalone requests; verify deterministic validation and execution behavior. If a supplied project does not match the selected conversation's canonical association, reject the conflicting request rather than implicitly reassigning the conversation.
+
+#### SYS-FR-112 — Project-associated inference initiation
+
+- **Requirement:** Mimir MUST support a recoverable client workflow for creating a persistent conversation within an explicitly selected project and initiating conversational inference within that conversation. Standalone inference MUST remain independently selectable and MUST NOT implicitly create a persistent conversation.
+- **Applicability:** New conversational inference and standalone inference.
+- **Rationale:** Preserve the original project-oriented one-shot interaction model while distinguishing organizational actions from execution (SYS-FR-016–SYS-FR-017, SYS-FR-027, SYS-FR-053, SYS-FR-083–SYS-FR-085).
+- **Allocation:** Conversation management, execution acceptance and canonical client interfaces.
+- **Verification:** Initiate inference within a selected project's new conversation; interrupt acceptance and verify recovery without duplicate conversations or generation. Verify an explicit standalone request may use authorized project context without creating a conversation or ingestion obligation. Exact composition into one or multiple recoverable operations remains a contract decision.
+
+#### SYS-FR-113 — Independent client selection state
+
+- **Requirement:** Mimir MUST support multiple authenticated clients independently selecting and interacting with owned conversations and projects without maintaining a globally mutable active-conversation or active-project selection in the backend.
+- **Applicability:** Concurrent CLI, TUI and future web clients.
+- **Rationale:** Prevent one client's navigation from unintentionally redirecting another client's subsequent requests (SYS-FR-008, SYS-FR-019, SYS-FR-026, SYS-FR-111).
+- **Allocation:** Client selection-state management and backend resource validation.
+- **Verification:** Select different conversations from two authenticated clients and verify that each continues interacting with its explicitly selected target. Verify clearing a client's selection does not archive, unassign or delete a canonical resource.
+
+#### SYS-FR-114 — Text input and output integrity
+
+- **Requirement:** Mimir MUST support text-based inference requests and responses while preserving their intended content and applicable trust boundaries. Invalid or oversized input MUST produce an explicit validation outcome rather than silent truncation or unintended reinterpretation.
+- **Applicability:** Conversational and standalone text inference.
+- **Rationale:** Preserve user intent and support interactive and programmatic client use (SYS-FR-021, SYS-FR-040, SYS-FR-050, SYS-FR-055–SYS-FR-056).
+- **Allocation:** Canonical interface validation, context management and inference integration.
+- **Verification:** Exercise ordinary text, multiline text, Unicode content, empty input, oversized input and user-provided reference text. Confirm user-supplied reference text remains user-level information and does not acquire privileged instruction authority through the client input mechanism.
+
+#### SYS-FR-115 — Client-visible model and provider selection
+
+- **Requirement:** Mimir MUST expose sufficient authorized model, provider-connection and capability information to allow a client to present available inference options and submit an explicit model and provider selection.
+- **Applicability:** Local inference, subscription-backed remote inference and usage-based remote inference.
+- **Rationale:** Support informed model selection without exposing credentials or coupling clients to provider-native interfaces (SYS-FR-030–SYS-FR-043, SYS-FR-047).
+- **Allocation:** Model registry, provider connection management and canonical interfaces.
+- **Verification:** Discover supported models using different authorized provider connections, select a model and verify correct execution, capability validation and billing-route attribution. Verify invocation-specific selection does not implicitly change the user's persistent default preference. Demonstrate subscription-backed route behavior subject to its approved feasibility disposition.
+
+#### SYS-FR-116 — Client-visible managed-memory browsing
+
+- **Requirement:** Mimir MUST expose a bounded, provider-neutral, read-only interface for authenticated users to inspect their current managed memories. Clients MUST NOT require knowledge of the selected managed-memory provider's internal data representation.
+- **Applicability:** User-owned managed-memory browsing.
+- **Rationale:** Provide transparency into Mimir's defining functionality while preserving provider abstraction (D01-21, D01-25, SYS-FR-063, SYS-FR-066, SYS-FR-074, SYS-FR-076).
+- **Allocation:** Managed-memory integration and canonical client interfaces.
+- **Verification:** Browse owned memories using the canonical interface, including empty results, unavailable optional metadata and provider unavailability; verify owner isolation and absence of mutation capabilities.
+
+#### SYS-FR-117 — Client-visible concurrency conflicts
+
+- **Requirement:** Mimir MUST expose sufficient authoritative state and conflict information to allow clients to detect and recover from stale or conflicting resource operations without silently overwriting newer accepted changes.
+- **Applicability:** Concurrent conversation updates, project reassignment, branching and inference submissions.
+- **Rationale:** Support consistent interaction from multiple clients (SYS-FR-026–SYS-FR-027, SYS-FR-084, SYS-FR-087).
+- **Allocation:** Conversation management, execution management and canonical interfaces.
+- **Verification:** Submit competing operations using outdated resource state and verify that conflicts are distinguishable from validation failures and previously accepted idempotent replays. Verify a conflicting generation submission is not automatically resubmitted against newer conversation state after refreshing.
+
+#### SYS-FR-118 — Client-accessible operation recovery
+
+- **Requirement:** Mimir MUST expose the operation identities, acceptance information and recovery interfaces necessary for clients to recover previously submitted operations following ambiguous acknowledgement, disconnection or client termination.
+- **Applicability:** Recoverable creation and inference operations.
+- **Rationale:** Prevent duplicate resources, duplicate generation and unintended remote-provider charges (SYS-FR-027, SYS-FR-084–SYS-FR-085, SYS-FR-096–SYS-FR-097).
+- **Allocation:** Execution management and canonical client interfaces.
+- **Verification:** Interrupt client acknowledgement after successful backend acceptance and recover the original operation identity without retransmitting unavailable request content. Distinguish known acceptance, known expiry where evidence exists and unknown outcomes; unknown does not authorize automatic reexecution. Metadata-only client journal implementation is assigned to the future CLI SDD.
+
+#### SYS-FR-119 — Client-accessible execution observation and control
+
+- **Requirement:** Mimir MUST expose consistent execution observation and explicit cancellation capabilities for conversational and standalone inference. Client attachment, reattachment and inspection MUST NOT initiate a new generation operation.
+- **Applicability:** Active and retained inference runs.
+- **Rationale:** Support interactive streaming and recoverable one-shot inference through the same canonical execution architecture (SYS-FR-044–SYS-FR-045, SYS-FR-090–SYS-FR-096).
+- **Allocation:** Execution management and communication interfaces.
+- **Verification:** Observe a run from multiple authorized clients, disconnect and reconnect, retrieve its current result and request cancellation without creating duplicate generation. Verify observation and disconnection do not implicitly cancel execution.
+
+#### SYS-FR-120 — Authoritative client-visible execution outcomes
+
+- **Requirement:** Mimir MUST expose sufficient information for clients to distinguish authoritative execution completion, provisional output, cancellation requests, terminal failures, interrupted execution, unavailable information and degraded operation.
+- **Applicability:** Inference execution, working-context degradation and managed-memory processing status.
+- **Rationale:** Prevent clients from misrepresenting incomplete execution, unavailable memory or uncertain external outcomes as successful operation (SYS-FR-047, SYS-FR-061–SYS-FR-062, SYS-FR-080, SYS-FR-086, SYS-FR-091–SYS-FR-096).
+- **Allocation:** Execution management, context management, managed-memory integration and canonical interfaces.
+- **Verification:** Exercise successful, failed, cancelled, interrupted, ambiguous and degraded scenarios and verify that their externally observable outcomes are distinguishable. Verify usage not reported by a provider remains unknown rather than zero and quota exhaustion does not automatically switch billing routes.
+
+#### SYS-FR-121 — Structured and actionable interface errors
+
+- **Requirement:** Mimir MUST expose consistent, machine-interpretable errors with sufficient non-sensitive information for clients to distinguish relevant failure categories and determine whether recovery, reauthentication, correction or explicit resubmission is appropriate.
+- **Applicability:** All canonical client-facing operations.
+- **Rationale:** Enable interoperable and reliable clients without requiring interpretation of provider-specific error messages (SYS-FR-001, SYS-FR-040, SYS-FR-046, SYS-FR-061, SYS-FR-085, SYS-FR-088, SYS-FR-097).
+- **Allocation:** Canonical interface, security enforcement and subsystem error normalization.
+- **Verification:** Exercise authentication failures, inaccessible resources, invalid requests, concurrency conflicts, expired recovery evidence, unavailable dependencies, capacity limits and ambiguous provider outcomes. Verify errors do not disclose other users' resources, secret credentials, private memory contents or unnecessary provider-native diagnostics.
+
+#### Reviewed behavioral policies and design boundaries
+
+| Client-facing capability | Approved interpretation |
+|---|---|
+| Canonical interface | One backend-owned, provider-neutral contract for CLI, TUI and future web clients, independently versioned and verifiable. Only approved provider authorization interactions may use an external provider authentication service; no direct provider inference, memory internals or database access to bypass the backend. Loopback-only V1 ingress remains authoritative (D01-19, D01-22, SYS-FR-104–SYS-FR-106). |
+| Authenticated account interaction | Inspect personal account and preferences, authenticate, renew/inspect/revoke sessions and manage passwords according to approved Section 2.1. Owner-scoped access and applicable session authorization must be enforced for protected resources and ongoing observation. Restricted administrative provisioning and disablement remain separate authorized maintenance concerns (SYS-FR-004–SYS-FR-013, SYS-FR-106–SYS-FR-107). |
+| Projects | Create, inspect, modify, list and delete only empty owned projects. Project deletion cannot implicitly detach or delete conversations or memories (SYS-FR-014–SYS-FR-018, SYS-FR-107). |
+| Conversations and canonical messages | Create, inspect, list, reassign, archive, restore and branch; retrieve complete visible history, submit user messages, support historical user-message editing through independent branching and explicit response regeneration. Preserve authoritative association, immutable history, ordering and concurrency semantics. No permanent conversation, message or dependent-branch deletion (SYS-FR-016–SYS-FR-029, SYS-FR-107–SYS-FR-110, D01-25). |
+| Resource discovery and resumption | Bounded ordered resource retrieval, supported filters and continuation information. Provide deterministic recent-activity discovery of active accessible conversations and access to archived history when selected; expose any associated nonterminal run. The backend materializes exact visible branch history independent of context selection. Distinguish the mutable memory-browse consistency model from immutable message history. Exact ordering keys, continuation policy and resource limits remain downstream (SYS-FR-108–SYS-FR-110). |
+| Request targeting | Clients explicitly resolve intended run type, conversation and applicable project context. Backend validates ownership, association, archive status and other acceptance constraints. Conflicting explicit conversation/project selection fails without reassignment. Project-associated persistent inference can use a composite or multiple coordinated recoverable operations; an explicitly selected standalone request may supply authorized project context but creates no conversation or memory ingestion obligation (SYS-FR-053, SYS-FR-111–SYS-FR-112). |
+| Selection independence | Client navigation/selection does not create globally shared active resource state. No automatic server-side redirection to a different conversation based on another client's navigation, a recent conversation or a stale cached selection. Clearing selection does not delete, unassign or archive a resource. Client-specific sticky resolution and synchronization are deferred to the CLI SDD (SYS-FR-113). |
+| Text input/output | Preserve intended text and instruction trust boundaries; return explicit validation failures for invalid/oversized input and do not silently truncate. Positional prompt, stdin-only prompt and prompt plus piped reference text are retained historical CLI interaction inputs; reference text remains user-level content. Exact representation, limits and CLI input/output conventions remain downstream (SYS-FR-114). |
+| Model and provider connections | Expose approved owner-scoped establish, inspect, renew, replace, disable and remove connection operations; discover, inspect and explicitly select available authorized models, connection/billing categories and capabilities. Never expose secret credentials via metadata. Retain first-class local and explicitly authorized remote inference, with subscription-backed integration subject to approved feasibility. Invocation-specific selection does not silently change persistent defaults or trigger automatic provider fallback (SYS-FR-036–SYS-FR-043, SYS-FR-115). |
+| Managed memory | Read-only owner-scoped browse of current records with bounded results and available metadata. Distinguish an empty result from unavailability. No client-managed extraction or ingestion controls, memory mutation, per-record deletion or account purge. Provider storage representation remains encapsulated (SYS-FR-076, SYS-FR-116, D01-25). |
+| Conflicts and recovery | Expose authoritative concurrency state and distinguish conflicts from validation and accepted replay. No automatic resubmission against newer conversation state. Support metadata-only recovery of previously accepted operations with known/expired/unknown outcomes; never assume unknown proves nonacceptance. No recovery of lost prompt bodies through operation lookup or automatic new execution after ambiguous submission (SYS-FR-117–SYS-FR-118). |
+| Observation and cancellation | Shared run inspection, attachment/reattachment, coherent snapshot/live updates and explicit cancellation for conversational and standalone inference. No durable replay of every token or new generation on attach. Observe independently of the initiating client (SYS-FR-090–SYS-FR-096, SYS-FR-119). |
+| Outcomes | Distinguish transport disconnection from authoritative run outcome; cancellation requested from terminal cancellation; provisional checkpoints from completed canonical results; memory unavailability from successful empty retrieval; pending ingestion from completed inference; unknown provider-reported usage from zero; quota exhaustion from successful execution. Optional memory unavailability may permit explicit degradation under SYS-FR-061, but isolation failures remain fail-closed. No automatic billable fallback (SYS-FR-120). |
+| Errors | Structured, stable, machine-interpretable error categories with non-sensitive actionable information and owner-isolation safeguards. Exact schemas, transport statuses and correlation/error catalog remain downstream (SYS-FR-121). |
+
+#### Client design inputs and allocation boundaries
+
+The historical CLI selection precedence remains a review input for the separate CLI SDD: explicit conversation; explicit project (create a conversation); sticky conversation; sticky project (create a conversation); otherwise standalone. An explicit standalone operation is independently supported by the backend, and this CLI policy is not a backend algorithm. A client must resolve a request and validate canonical associations rather than relying on a shared backend active selection. The original distinction between TUI browsing/navigation and shell sticky state, local-state scoping and atomic updates, metadata-only operation recovery journal (no prompt bodies or full responses), and confirmed final-result-only stdout for one-shot inference/attachment remain client-design inputs. Incremental provisional TUI display remains supported. Exact commands, flags, output streams, exit codes, key bindings, terminal UI, local persistence and recovery policies are not backend functional requirements.
+
+| Concern | Authoritative design boundary |
+|---|---|
+| Required client-facing system capabilities | SAD Sections 1–2 |
+| Communication architecture and compatibility strategy | SAD Section 6 |
+| Exact operation semantics and backend implementation | Backend SDD |
+| Exact request, response, error and event schemas | Canonical approved interface contracts |
+| CLI command names/flags, sticky selection persistence and recovery journal | CLI SDD |
+| Local credential storage | Client SDDs, subject to Section 8 security constraints |
+| TUI navigation, rendering and themes | CLI/TUI SDD |
+| Web interaction and presentation | Future web SDD |
+
+Verify the backend independently through contract-conformant test clients or integration harnesses. Joint end-to-end client validation follows separate client implementation and does not gate completion of the backend SDD.
+
+#### Historical technology and policy review inputs
+
+The original shared contract is a reconciliation input, not authority to retain incompatible local-only or destructive-resource assumptions. The following technologies, limits and representation choices remain candidates for the assigned review, not newly finalized system requirements.
+
+| Concern | Original candidate | Assigned review |
+|---|---|---|
+| Public interface protocol | REST and SSE | Section 6 |
+| Machine-readable contract | OpenAPI 3.1 and SSE JSON schema | Section 6 |
+| Independent interface version discovery | Lightweight non-sensitive metadata endpoint | Section 6 |
+| Project/conversation pagination | Opaque cursor; 50 default, 200 maximum | Sections 6–7 and backend SDD |
+| Message pagination | Opaque cursor; 100 default, 500 maximum | Sections 6–7 and backend SDD |
+| Text content limit | 1 MiB UTF-8 | Section 6 and backend SDD |
+| Session credential handling | Opaque bearer session | Section 8 |
+| Client credential storage | OS keyring with protected-file fallback | CLI SDD |
+| Client implementation | Go, Cobra and Bubble Tea | CLI SDD |
+| Web client implementation | TypeScript, React and assistant-ui | Future web SDD |
+
+#### V1 exclusions and downstream dependencies
+
+Direct access to provider internals or databases by clients, LAN or public/externally hosted client ingress, web application implementation, collaborative/shared conversations, client-controlled memory ingestion or extraction, manual memory creation/editing/deletion, permanent conversation/account deletion, durable replay of every streaming event, automatic provider failover, client-owned authoritative conversation archives and agent harness/skill-management interfaces remain excluded from V1 (D01-19–D01-25). Provider-neutral extension boundaries do not authorize speculative client-specific server infrastructure.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Canonical versioned interface, discovery and compatibility, operation coverage and traceability, request/response and event schemas, typed errors | Section 6, backend SDD and approved contracts. |
+| Owner authorization, ongoing stream access/revocation, provider authorization handoff, credential/secret handling and non-sensitive metadata | Section 8, backend SDD and relevant client SDDs. |
+| Ordering, filtering, cursor/continuation semantics, exact canonical visible history retrieval, active-run discovery and concurrency state | Sections 6–7 and backend SDD. |
+| Explicit run kind and target validation, project-associated creation/submission composition, text representations and limits, model/connection discovery and per-run selection | Sections 6–7, 9 and backend SDD. |
+| Memory browsing, outcome/usage/degradation representation, external error normalization, execution recovery and coherent streaming/control contracts | Sections 6–9, 11 and backend SDD. |
+| Operation/run recovery and temporary-state retention, supported full history export, cleanup and expiry | Section 2.8 and backend SDD; client export formatting and local recovery metadata retention in client SDDs. |
+| CLI/TUI interaction policies, navigation/selection, local credentials/recovery journal, terminal rendering and future web client implementation | Separate future client SDDs; not part of backend implementation. |
+
+Section 2.7 is complete at the functional-requirement level. Begin Section 2.8 — Data lifecycle at SYS-FR-122. Detailed communication architecture, contract replacement/reconciliation, security mechanisms, client implementation, backend implementation and verification remain pending.
 
 ### 2.8 Data lifecycle
 
