@@ -3,12 +3,12 @@
 | Attribute | Value |
 |---|---|
 | Intended repository location | `docs/architecture/system-architecture.md` |
-| Date | 2026-12-21 |
+| Date | 2026-12-22 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Sections 2.1–2.5 approved, reconciled with D01-25; system architecture in development |
+| Status | Section 1 product baseline finalized; Sections 2.1–2.6 approved, reconciled with D01-25; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.5 are approved (owner reviews 2026-12-17–2026-12-21): SYS-FR-001–SYS-FR-081 are assigned, comprising 76 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.6–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.6 are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-103 are assigned, comprising 98 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.7–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.6 — Execution management using the approved Section 1 and Sections 2.1–2.5 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-082; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
+**Current next action:** Develop Section 2.7 — Client interaction using the approved Section 1 and Sections 2.1–2.6 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-104; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
 
 
 ## 1. Purpose, Vision and Scope
@@ -527,7 +527,7 @@ The finalized scope integrates the approved D01-09–D01-25 decisions. The probl
 
 ## 2. Functional Requirements
 
-**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Sections 2.6–2.9 pending design and owner review.
+**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Section 2.6 approved on 2026-12-22. Sections 2.7–2.9 pending design and owner review.
 
 This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Explicitly deferred identifiers remain reserved for traceability and carry no active V1 implementation or acceptance obligation; they MUST NOT be reused or interpreted as authorization to implement the deferred capability. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
@@ -1550,11 +1550,238 @@ Informative provider references (subject to pinned-version review): [Mem0 open-s
 | Coordinated persistent-state retention, ordinary bounded operational cleanup, backup, restore and supported export | Sections 2.8, 7, 9–11 and backend SDD. |
 | Application-level deletion, account purge, deletion-specific fences, semantic erasure and restore reconciliation | Deferred beyond V1 under D01-25; not downstream V1 design obligations. Consider only in a future approved scope revision. |
 
-Section 2.5 is complete at the functional-requirement level, subject to the approved non-destructive lifecycle. Begin Section 2.6 — Execution management at SYS-FR-082. Detailed architecture, provider feasibility, implementation and verification remain pending.
+Section 2.5 is complete at the functional-requirement level, subject to the approved non-destructive lifecycle. Detailed architecture, provider feasibility, implementation and verification remain pending.
 
 ### 2.6 Execution management
 
-*Pending:* Determine execution, lifecycle, cancellation and control capabilities.
+**Status:** Owner-approved, 2026-12-22. All twenty-two requirements SYS-FR-082–SYS-FR-103 and their reviewed behavioral interpretations were approved without modification or additional considerations.
+
+The execution baseline reconciles the original Mimir design (especially `STATE_MACHINES.md`, `docs/decisions/FINAL_V1.md`, backend architecture, runtime/database and API designs, and briefs T07, T12, T16–T19, T21–T23, T27 and T32–T33) with Sections 1 and 2.1–2.5. Historical implementation mechanisms and numerical policies are design inputs, not independently approved technical specifications. Retain the logical distinction between interactive inference execution and durable asynchronous background-work coordination. Both rely on authoritative durable execution state; this does not require separate processes, deployments, a message broker or distributed coordination. D01-25 excludes permanent user-data deletion, account purge and deletion-specific fences, but does not remove ordinary execution authority, lease fencing, revocation, or operational cleanup requirements.
+
+#### SYS-FR-082 — Unified durable inference execution
+
+- **Requirement:** Mimir MUST represent every accepted conversational or standalone inference operation as an independently identifiable, durable execution run. Both execution types MUST use a common inference execution lifecycle.
+- **Applicability:** Conversational and standalone inference across all supported model providers.
+- **Rationale:** Avoid separate execution architectures for persistent conversations and one-shot requests (D01-18, SYS-FR-030, SYS-FR-044).
+- **Allocation:** Execution management and inference integration.
+- **Verification:** Execute both run types and verify equivalent lifecycle, cancellation, status and recovery behavior without creating conversation records for standalone inference.
+
+#### SYS-FR-083 — Atomic execution acceptance
+
+- **Requirement:** Mimir MUST atomically establish the durable state necessary to execute an accepted inference operation. Conversational acceptance MUST include the applicable canonical user message, execution run and operation identity before inference begins.
+- **Applicability:** All inference submissions, including generation associated with branching, editing and regeneration.
+- **Rationale:** Prevent accepted work from becoming disconnected from its persistent source information (SYS-FR-021, SYS-FR-023–SYS-FR-027).
+- **Allocation:** Conversation management, execution management and persistent-state coordination.
+- **Verification:** Simulate failures during acceptance and verify that an operation is either durably accepted in its entirety or is not accepted. For standalone inference verify that its run, protected execution input and operation identity are established atomically without canonical conversation history.
+
+#### SYS-FR-084 — Idempotent execution acceptance
+
+- **Requirement:** Mimir MUST prevent unintended duplicate execution when an already accepted operation is retransmitted within its supported recovery lifecycle. Reuse of an operation identity with materially different request content MUST be rejected.
+- **Applicability:** Conversational and standalone submissions and operations that create resources and initiate inference.
+- **Rationale:** Prevent duplicate messages, generation runs and potentially billable provider requests (SYS-FR-027, SYS-FR-041, SYS-FR-046).
+- **Allocation:** Execution acceptance and operation identity management.
+- **Verification:** Submit identical and conflicting requests using the same operation identity; verify that identical accepted requests resolve to the original execution and conflicting requests are rejected. Confirm that accepted replay is resolved before evaluating changed conversation version or model configuration.
+
+#### SYS-FR-085 — Accepted-operation recovery
+
+- **Requirement:** Mimir MUST allow an authenticated user to recover the identity and acceptance status of their previously submitted operations without requiring retransmission of the original request content.
+- **Applicability:** Recoverable creation and inference operations.
+- **Rationale:** Allow recovery after loss of acknowledgement or unexpected client termination (SYS-FR-027, SYS-FR-084).
+- **Allocation:** Execution management and canonical backend interfaces.
+- **Verification:** Interrupt a client immediately after backend acceptance and recover the original operation using its identity alone. Verify owner isolation, known acceptance, known expiry and unknown outcomes where distinguishable; unknown does not prove a request was never accepted.
+
+#### SYS-FR-086 — Authoritative execution lifecycle
+
+- **Requirement:** Mimir MUST maintain an authoritative execution lifecycle for every accepted inference run. Each run MUST reach at most one authoritative terminal outcome, and its terminal outcome MUST NOT subsequently be overwritten.
+- **Applicability:** Conversational and standalone inference.
+- **Rationale:** Provide consistent execution semantics independently of provider behavior and client connectivity (SYS-FR-044–SYS-FR-046).
+- **Allocation:** Execution management.
+- **Verification:** Exercise valid and invalid lifecycle transitions, including competing completion, failure, cancellation and interruption events. Confirm that pending execution can terminate without entering running and terminal outcomes remain immutable.
+
+#### SYS-FR-087 — Conversation execution exclusivity
+
+- **Requirement:** Mimir MUST prevent more than one nonterminal generation run from existing simultaneously within the same conversation. Independently owned or branched conversations MAY execute concurrently, subject to applicable resource and ownership constraints.
+- **Applicability:** Persistent conversations.
+- **Rationale:** Prevent ambiguous message ordering and conflicting assistant responses (SYS-FR-026).
+- **Allocation:** Conversation management and execution coordination.
+- **Verification:** Submit competing generation requests against the same conversation and against independent conversations; verify the same-conversation constraint and permitted independent bounded concurrency.
+
+#### SYS-FR-088 — Bounded execution concurrency and admission
+
+- **Requirement:** Mimir MUST enforce bounded execution concurrency and pending-work capacity according to available deployment resources and applicable model-provider constraints. Mimir MUST provide an explicit outcome when new work cannot be accepted.
+- **Applicability:** Interactive inference and background execution workloads.
+- **Rationale:** Prevent resource exhaustion, unbounded queues and uncontrolled contention between users and workloads (D01-11, D01-14, D01-24, SYS-FR-069).
+- **Allocation:** Execution coordination and deployment resource management.
+- **Verification:** Submit workloads beyond configured concurrency and queue limits and verify controlled acceptance, rejection and continued system responsiveness.
+
+#### SYS-FR-089 — Accepted execution configuration integrity
+
+- **Requirement:** Mimir MUST preserve the applicable accepted model selection, provider connection, workload configuration and context-selection intent throughout an inference run. Subsequent configuration changes MUST NOT silently substitute a different model, provider or billing route.
+- **Applicability:** Accepted and queued inference runs.
+- **Rationale:** Preserve user intent and prevent unauthorized or unexpected provider consumption (SYS-FR-039–SYS-FR-043, SYS-FR-054).
+- **Allocation:** Execution management, inference configuration and context management.
+- **Verification:** Change model preferences, provider selection and project instructions after acceptance and verify that execution preserves its applicable accepted configuration. Verify that current authorization restrictions can prevent dispatch.
+
+#### SYS-FR-090 — Client-independent execution
+
+- **Requirement:** Mimir MUST execute accepted inference runs independently of the continued availability of the initiating client or its network connection. Client disconnection MUST NOT implicitly cancel an accepted run.
+- **Applicability:** All accepted conversational and standalone inference.
+- **Rationale:** Support reliable CLI and future web-client operation without binding backend execution to a transport connection (D01-19, SYS-FR-044–SYS-FR-045).
+- **Allocation:** Execution management and client integration.
+- **Verification:** Disconnect and terminate initiating clients during execution and verify that authorized backend execution continues independently.
+
+#### SYS-FR-091 — Durable provisional output checkpoints
+
+- **Requirement:** Mimir MUST periodically preserve provisional generation output and associated execution progress in durable execution state. Provisional output MUST remain distinguishable from authoritative completed results.
+- **Applicability:** Streaming conversational and standalone inference.
+- **Rationale:** Allow meaningful recovery after service interruption without persisting each generated token as a canonical message revision (SYS-FR-021, SYS-FR-044).
+- **Allocation:** Execution management and operational persistence.
+- **Verification:** Interrupt generation after partial output has been checkpointed and verify recovery of the last durable checkpoint without representing it as a completed result. Durable persistence of every streamed token is not required.
+
+#### SYS-FR-092 — Atomic successful execution finalization
+
+- **Requirement:** Mimir MUST atomically commit the authoritative result and successful terminal state of an inference run. Successful eligible conversational finalization MUST also establish its durable managed-memory ingestion obligation.
+- **Applicability:** Successfully completed conversational and standalone inference.
+- **Rationale:** Prevent inconsistencies between execution status, canonical conversation history and managed-memory ingestion (SYS-FR-021, SYS-FR-067–SYS-FR-068).
+- **Allocation:** Execution management, conversation persistence and memory-ingestion coordination.
+- **Verification:** Inject failures at finalization boundaries and verify that no successful run exists without its authoritative result or applicable ingestion obligation. Verify standalone success creates neither a canonical assistant revision nor an ingestion obligation; its authoritative result is protected temporary execution state.
+
+#### SYS-FR-093 — Authoritative execution inspection
+
+- **Requirement:** Mimir MUST allow authenticated users to inspect their owned inference runs and retrieve their authoritative execution status, available provisional output, completed results and relevant failure information.
+- **Applicability:** Active, completed, failed, cancelled and interrupted runs within their supported recovery lifecycle.
+- **Rationale:** Establish the backend as the authoritative source of execution state (SYS-FR-001, SYS-FR-086, SYS-FR-091).
+- **Allocation:** Execution management and canonical backend interfaces.
+- **Verification:** Inspect owned executions throughout their lifecycle, including after application restart; verify that unauthorized access is rejected and authoritative outcomes can be established without receipt of every streaming event.
+
+#### SYS-FR-094 — Recoverable streaming observation
+
+- **Requirement:** Mimir MUST support attachment and reattachment to an owned inference run through a coherent execution snapshot followed by ordered live updates. Mimir MUST prevent silent loss or duplication of output during the snapshot-to-live transition.
+- **Applicability:** Streaming observation of conversational and standalone inference.
+- **Rationale:** Allow clients to recover their presentation state without restarting inference (SYS-FR-044, SYS-FR-090–SYS-FR-093).
+- **Allocation:** Execution observation and communication architecture.
+- **Verification:** Attach and reconnect clients while generation is active, including during concurrent output production and terminal completion. Verify coherent replacement snapshots, ordered subsequent updates, explicit recovery from stream loss and no durable historical token replay assumption. After backend interruption, disclose any loss of uncheckpointed provisional output.
+
+#### SYS-FR-095 — Explicit and idempotent execution cancellation
+
+- **Requirement:** Mimir MUST support explicit, owner-authorized and idempotent cancellation requests for nonterminal inference runs. Cancellation and competing terminal outcomes MUST be resolved consistently without overwriting an already committed terminal result.
+- **Applicability:** Pending and running conversational and standalone inference.
+- **Rationale:** Provide reliable execution control across local and remote providers (SYS-FR-045, SYS-FR-086).
+- **Allocation:** Execution management and inference-provider integration.
+- **Verification:** Exercise repeated cancellation, cancellation before execution, cancellation during execution and concurrent cancellation and completion. Distinguish cancellation request from confirmed terminal outcome and propagate cancellation through the provider's supported mechanism.
+
+#### SYS-FR-096 — Interrupted execution recovery
+
+- **Requirement:** Mimir MUST recover durable execution state following application or host interruption and reconcile nonterminal runs without silently repeating potentially executed inference operations.
+- **Applicability:** Pending and running inference runs affected by service interruption.
+- **Rationale:** Preserve execution evidence and prevent unintended duplicate generation or provider charges (SYS-FR-046, SYS-FR-086, SYS-FR-091).
+- **Allocation:** Execution management and operational recovery.
+- **Verification:** Interrupt Mimir before provider invocation, during generation and during finalization; verify accurate recovery of run state and absence of unsafe replay, including ambiguous invocation and committed completion cases.
+
+#### SYS-FR-097 — Bounded and safe inference retry
+
+- **Requirement:** Mimir MUST restrict automatic inference retries to bounded circumstances in which repeating the operation is demonstrably safe. Mimir MUST NOT automatically retry an operation that may have generated output, incurred duplicate charges or produced an ambiguous externally executed outcome.
+- **Applicability:** Provider failures during conversational and standalone inference.
+- **Rationale:** Protect execution integrity and user-owned provider allowances and billing arrangements (SYS-FR-041, SYS-FR-046).
+- **Allocation:** Execution management and inference failure normalization.
+- **Verification:** Exercise known pre-dispatch failures, permanent failures, rate-limit responses and ambiguous provider interruptions. Verify absence of unsafe replay or automatic provider switching, including a possibly executed remote request that produced no observed output.
+
+#### SYS-FR-098 — Durable background-work coordination
+
+- **Requirement:** Mimir MUST maintain durable execution obligations for accepted asynchronous background work independently of the availability of an executing worker. Accepted work MUST remain recoverable until its outcome is resolved according to the applicable lifecycle policy.
+- **Applicability:** Managed-memory ingestion and applicable authorized background maintenance.
+- **Rationale:** Prevent loss of background work during service interruptions (SYS-FR-068–SYS-FR-070).
+- **Allocation:** Background execution coordination.
+- **Verification:** Interrupt the application between job establishment, worker claim and completion and verify recovery of accepted obligations.
+
+#### SYS-FR-099 — Exclusive execution claims and stale-worker protection
+
+- **Requirement:** Mimir MUST prevent conflicting workers from independently committing outcomes for the same execution obligation. A worker whose execution authority has expired or been superseded MUST NOT commit stale checkpoints, execution outcomes or conflicting state changes.
+- **Applicability:** Concurrent execution workers and recovery of interrupted work.
+- **Rationale:** Prevent duplicate or contradictory state changes when workers fail or lose execution authority (SYS-FR-069–SYS-FR-070, SYS-FR-086).
+- **Allocation:** Execution coordination and durable-state enforcement.
+- **Verification:** Simulate competing claims, expired execution authority and stale completion attempts. Execution fencing is distinct from deletion fencing excluded by D01-25; rejecting a stale local commit does not undo an external provider side effect.
+
+#### SYS-FR-100 — Background retry and reconciliation
+
+- **Requirement:** Mimir MUST distinguish successfully resolved background work from retryable failures, permanent failures and ambiguous external outcomes. Automatic background retries MUST be bounded and MUST NOT repeat potentially completed external mutations without safe reconciliation.
+- **Applicability:** Background execution, particularly managed-memory ingestion.
+- **Rationale:** Preserve processing reliability without assuming exactly-once external provider execution (SYS-FR-069–SYS-FR-070).
+- **Allocation:** Background execution coordination and managed-memory integration.
+- **Verification:** Simulate transient failures, permanent failures, lost worker authority and a provider mutation whose acknowledgement is lost. Verify that unresolved ambiguous mutation blocks subsequent conflicting owner work until safe resolution and independent users may continue.
+
+#### SYS-FR-101 — Account lifecycle execution control
+
+- **Requirement:** Mimir MUST prevent new execution dispatch for a disabled account and MUST reconcile already accepted or executing work affected by account disablement without destroying persistent user information.
+- **Applicability:** Conversational inference, standalone inference and background work associated with disabled accounts.
+- **Rationale:** Enforce account disablement while respecting the non-destructive lifecycle established by D01-25 (SYS-FR-010).
+- **Allocation:** Account management, execution coordination and security enforcement.
+- **Verification:** Disable an account with pending inference, active inference and pending or active memory ingestion; verify access restrictions, prevention of new dispatch, preservation of persistent information and durable ingestion obligations, accurate reconciliation and revalidation before resumption of held background work on reactivation. Verify terminated inference is not silently regenerated.
+
+#### SYS-FR-102 — Provider connection lifecycle execution control
+
+- **Requirement:** Mimir MUST revalidate the applicable provider authorization before initiating provider execution. Removal, disablement or invalidation of a provider connection MUST NOT result in unauthorized execution, silent credential substitution or automatic switching to an alternative billing route.
+- **Applicability:** Pending, active and retrying inference and memory-processing workloads requiring external provider authorization.
+- **Rationale:** Enforce user-owned provider credentials and explicit inference selection (SYS-FR-036–SYS-FR-037, SYS-FR-041–SYS-FR-043, SYS-FR-071).
+- **Allocation:** Provider connection management, inference integration and execution coordination.
+- **Verification:** Disable, remove or replace a provider connection while associated work is pending or running and verify correct authorization and recovery behavior, including truthful reconciliation of already dispatched external requests.
+
+#### SYS-FR-103 — Controlled execution shutdown
+
+- **Requirement:** Mimir MUST support controlled service shutdown that stops accepting or dispatching new work, preserves durable execution state and establishes recoverable outcomes for unfinished execution obligations.
+- **Applicability:** Planned shutdown, application upgrade and operational maintenance.
+- **Rationale:** Protect execution and memory-ingestion integrity during routine deployment operations (D01-24, SYS-FR-096, SYS-FR-098–SYS-FR-100).
+- **Allocation:** Execution coordination and deployment lifecycle management.
+- **Verification:** Initiate shutdown while inference and memory ingestion are pending or executing; restart and verify consistent recovery without lost obligations or unsafe replay.
+
+#### Reviewed behavioral policies and design boundaries
+
+| Concern | Approved functional interpretation |
+|---|---|
+| Execution architecture | Common inference executor for conversation and standalone run kinds; separate logical coordination of interactive inference and asynchronous background work. Both use durable authoritative execution state. No separate inference engine for standalone work and no requirement for a separate broker or distributed infrastructure (SYS-FR-082, SYS-FR-098, D01-24). |
+| Acceptance and idempotency | Establish applicable source user message (or protected temporary standalone input), run and operation identity atomically before inference. For previously accepted matching operations, resolve replay before new conversation-version or model-configuration validation. Reject conflicting reuse. Recovery identifies accepted work without prompt retransmission; unknown lookup is not proof of nonacceptance. Distinguish known expiry where retained evidence permits (SYS-FR-083–SYS-FR-085). |
+| Run lifecycle | Pending, running and completed/failed/cancelled/interrupted are the retained conceptual states. Pending can also terminate before running. Exactly one authoritative terminal commit can win; terminal outcomes are immutable. Exact transitions and state representations belong in the backend SDD (SYS-FR-086). |
+| Scheduling and limits | At most one nonterminal generation per conversation; independent conversations can proceed concurrently within resource limits. Independently configurable limits for interactive inference, background memory processing, provider/runtime capacity and standalone concurrency. Protect accepted durable work within bounded admission policies; exact resource accounting, queue configuration and fairness mechanisms remain downstream (SYS-FR-087–SYS-FR-088). |
+| Accepted configuration | Preserve applicable accepted history/context-selection intent, model, connection, workload configuration and billing route while revalidating current authorization before execution. Ordinary preference changes do not substitute another provider/model. Memory retrieval remains subject to approved eventual-consistency policy (SYS-FR-054, SYS-FR-089, SYS-FR-102). |
+| Persistence and finalization | Persist accepted conversational user content even when inference does not complete successfully. Checkpoint provisional output separately; no durable token-by-token archive obligation. A terminal success commits authoritative result, terminal state and applicable eligible memory-ingestion obligation atomically for a conversational run; standalone success commits its protected bounded-retention result and terminal state without conversation history or ingestion. External provider calls occur outside finalization transactions; memory processing remains asynchronous (SYS-FR-021, SYS-FR-067–SYS-FR-068, SYS-FR-091–SYS-FR-092). |
+| Observation and reconnection | A client can disconnect without cancelling the run, recover its current authoritative status and attach to a coherent replacement snapshot followed by ordered live updates without silent gaps or duplicates. Terminal completion becomes observable only as an authoritative committed outcome. No durable replay of every token; after interruption the last durable checkpoint may contain less provisional output than a client previously observed. Surface the limitation truthfully. Slow or failed observers must not own run execution; exact buffer/transport semantics remain downstream (SYS-FR-090–SYS-FR-094). |
+| Cancellation | Owner-authorized explicit cancellation is idempotent and distinct from disconnection. Cancellation request is not terminal confirmation. Before dispatch, cancellation can terminate without invoking the provider; after dispatch, propagate cancellation where supported and reconcile the canonical terminal race without overwriting a terminal commit. Remote processing and charges already incurred may not be reversible (SYS-FR-045, SYS-FR-095). |
+| Interrupted inference | Provably undispatched accepted work may proceed after revalidation. If provider invocation may have started, do not automatically regenerate. Preserve available checkpoints, reconcile uncertainty, recover already committed final results and report the authoritative outcome (SYS-FR-096). |
+| Safe retry | Permit only bounded demonstrably safe retries. Absence of observed text output does not prove a remote provider did not execute or bill the request. No automatic provider substitution, billable fallback or replay of ambiguous external outcomes (SYS-FR-041, SYS-FR-046, SYS-FR-097). |
+| Background execution | Maintain recoverable obligations, current exclusive execution authority and stale-worker protection. Per-owner memory mutation ordering and independent-user concurrency remain required. Distinguish success, retryable and permanent failure, and reconciliation-required ambiguity; unresolved ambiguous mutation holds conflicting owner work until safe resolution. No blind replay or assumed exactly-once provider mutation (SYS-FR-068–SYS-FR-070, SYS-FR-098–SYS-FR-100). |
+| Account disablement | Pending inference terminates without new provider dispatch; request cancellation of running inference and reconcile outcome. Hold pending memory ingestion without discarding durable obligations; reconcile already dispatched mutations. Retain persistent conversations, memories and user information. Reactivation requires revalidation before held background work resumes; no silent regeneration of terminated inference. No account-purge workflow (D01-25, SYS-FR-010, SYS-FR-101). |
+| Provider connection lifecycle | Revalidate before initiating provider execution. Disabled, invalid or removed connections cannot authorize new dispatch. Renewal/replacement of credentials for the same logical previously authorized connection may permit work under an approved revalidation policy; no silent connection or billing-route change. Already dispatched work can still complete, so reconcile its outcome truthfully. Detailed pending/running work transitions, credential identity, billing-route validation and binding policy remain downstream (SYS-FR-102). |
+| Controlled shutdown | Stop new acceptance/dispatch during planned shutdown; preserve durable state, establish recoverable unfinished-work outcomes and apply restart policy rather than losing work or silently repeating external operations (SYS-FR-103). |
+
+#### Historical technology and operational policy review inputs
+
+The following original choices remain candidates for the assigned design review. No parameter is fixed by this functional baseline and no component deployment topology is authorized by the table.
+
+| Concern | Historical candidate | Assigned design review |
+|---|---|---|
+| Durable background-work coordination | PostgreSQL-backed queue with short transactions, claim locks and leases (including SKIP LOCKED as candidate); no dedicated broker | Sections 5, 7, 9 and backend SDD |
+| Worker claim lease and heartbeat | 2-minute lease; 30-second heartbeat | Backend SDD; operational constraints in Sections 3 and 11 |
+| Background retry scheduling | 5 attempts; initial 5-second backoff capped at 5 minutes | Backend SDD; Section 11 |
+| Operation identity retention and expired evidence | 30-day identity retention plus additional 30-day known-expiry evidence; unresolved evidence preserved | Section 2.8, Sections 7–8, 11 and backend SDD |
+| Standalone result retention | 7 days | Section 2.8 and backend SDD |
+| Streaming transport | REST and SSE with replace-all snapshot and coherent live handoff | Section 6 and backend SDD |
+| Checkpoint frequency | Configurable | Section 3 and backend SDD |
+
+#### V1 exclusions and downstream dependencies
+
+Distributed execution coordination, dedicated message-broker infrastructure, advanced workload scheduling/GPU orchestration, durable replay of every streaming event, automatic provider failover, automatic regeneration of potentially executed interrupted inference, user-programmable background workflows, the agent harness and skill execution, and destructive user-data lifecycle orchestration are outside V1. The background coordination boundary does not authorize a general-purpose agent execution platform. Execution claims and stale-worker protection remain in scope even though deletion fencing is excluded.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Exact acceptance, idempotency fingerprints, recovery lookup identity and error semantics, run/operation contracts and compatibility | Sections 2.7, 6–8 and backend SDD. |
+| Run and background-job state machines, transaction and claim boundaries, authoritative result/checkpoint representation, atomic eligible-turn finalization, provider invocation and terminal arbitration | Sections 5, 7, 11 and backend SDD. |
+| Queue admission, independent workload capacities, resource contention, leases, retry/reconciliation and timeouts | Sections 3, 5, 7, 9–11 and backend SDD. |
+| Snapshot-to-live handoff, event sequencing, bounded observer buffering, reconnect and terminal observation | Sections 2.7, 6, 11 and backend SDD; presentation behavior in future client SDDs. |
+| Current owner/account/provider authorization, revalidation, disablement and credential changes, external outcome reconciliation | Sections 7–8, 11 and backend SDD. |
+| Bounded temporary run state, operation evidence retention, cleanup and coordinated backup/recovery | Section 2.8, Sections 7–8, 11 and backend SDD. |
+| Controlled shutdown, startup recovery, diagnostics and actual provider/worker failure-mode validation | Sections 3, 9–11, 13 and backend SDD. |
+
+Section 2.6 is complete at the functional-requirement level. Begin Section 2.7 — Client interaction at SYS-FR-104. Detailed architecture, lifecycle transitions, provider and persistence mechanisms, operational thresholds, implementation and verification remain pending.
 
 ### 2.7 Client interaction
 
