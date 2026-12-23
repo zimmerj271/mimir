@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-22 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.2 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.3 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Sections 3.3–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Sections 3.4–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.3 — Scalability and concurrency, using finalized Sections 1–2, approved Sections 3.1–3.2 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-026; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 25 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, performance and resource budget decisions, and agentic development and verification efficiency follow-up from Sections 3.1–3.2.
+**Current next action:** Develop Section 3.4 — Availability and reliability, using finalized Sections 1–2, approved Sections 3.1–3.3 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-040; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 39 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource budgets, capacity and performance decisions, connection-pooling review input and agentic development and verification efficiency follow-up from Sections 3.1–3.3.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.2 approved; Sections 3.3–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, numerical resource budgets and final acceptance thresholds remain pending.
+**Status:** Sections 3.1–3.3 approved; Sections 3.4–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -2737,7 +2737,180 @@ Proceed to Section 3.3 — Scalability and concurrency, using SYS-QA-026 as the 
 
 ### 3.3 Scalability and concurrency
 
-*Pending:* Establish supported scale and concurrency expectations.
+**Status:** Owner-approved (2026-12-22), SYS-QA-026–SYS-QA-039. Representative controlled verification workload approved; measured supported capacities, exact workload limits, queue sizes, worker counts and technology-specific mechanisms remain pending.
+
+#### 3.3 scope and architectural strategy
+
+V1 targets a personal, single-host, loopback-only deployment with foundational multi-user isolation, first-class local and remote inference, and asynchronous managed-memory processing (D01-10–D01-11, D01-13–D01-14, D01-22–D01-25). Scalability is an architectural property, not authorization to implement distributed infrastructure or public remote access. Future family/cloud hosting and multi-instance execution remain evolution considerations under Sections 9 and 12.
+
+Target vertical scalability on suitable hardware while preserving boundaries that accommodate later horizontal scalability. The original Mimir design supplies reconciliation inputs: optimistic conversation concurrency control, one nonterminal generation per conversation, independently executable conversations, per-owner serialized memory mutation, separate interactive/background coordination, bounded subscriber buffers, short persistence transactions, configurable capacities, and a durable queue with exclusive claims/leases. The historical single backend process with logical worker pools and PostgreSQL-backed queue are candidates for downstream architecture/technology selection, not newly prescribed mechanisms. No external message broker or advanced GPU scheduler is required.
+
+Local and remote providers have different capacity characteristics. Preserve independently configured conversational, memory-generation and embedding workloads. Local workloads may compete for shared accelerator/host resources; remote connections may have separate authorization and provider-imposed limits. Do not conflate registered users, active clients, database connections and active inference operations. Preserve D01-25 non-destructive canonical retention and the execution/durability boundaries already approved in Section 2.
+
+#### 3.3 representative operating scale
+
+Use these small household-scale workload dimensions with Section 3.1 benchmark environments and Section 3.2 resource profiles. Establish repeatable controlled cases and measure corresponding real-provider capacity separately. These are representative verification workloads, not hard product caps, hardware-independent promises or authorization for household network access in V1.
+
+| Dimension | Reference verification workload |
+|---|---|
+| Provisioned accounts | Five distinct accounts. |
+| Simultaneously interacting users | At least two. |
+| Concurrent authenticated clients | At least three, including two belonging to the same user. |
+| Independent inference operations | Two concurrent runs with sufficient configured capacity in the controlled environment. |
+| Constrained local inference | Exercise a single available execution slot; characterize actual local model concurrency on selected hardware. |
+| Concurrent memory processing | Multiple owner-specific ingestion obligations and competing owner workloads. |
+| Large conversation history | At least 10,000 visible messages per applicable large-history scenario, consistent with environment C. |
+| Concurrent execution observers | Multiple authorized observers including a deliberately slow consumer. |
+
+Measure throughput, queue delay, processing/terminal outcomes, failures, and resource consumption in representative idle, normal, mixed and overloaded conditions. Record workload definitions, configured limits, reference environment and provider characteristics. Establish final supported scale, real-provider expectations and numerical acceptance criteria through Section 3.1 Stage B; do not assume five accounts is the maximum or that two local model executions are feasible on every host.
+
+#### 3.3 concurrency boundaries
+
+| Scope | Required behavior or permitted concurrency |
+|---|---|
+| Same conversation | At most one nonterminal generation, including queued work; preserve accepted-operation recovery and conflict semantics. |
+| Different conversations belonging to the same user | Concurrent execution permitted within applicable capacity and authorization. |
+| Conversations belonging to different users | Concurrent execution permitted within applicable capacity and authorization. |
+| Standalone inference | Independent execution permitted subject to approved capacity and lifecycle policies. |
+| Memory mutations for one owner | Serialize mutations in approved order; safely hold conflicting later work during unresolved ambiguity. |
+| Memory mutations for different owners | Concurrent processing permitted; avoid unnecessary global serialization. |
+| Multiple clients observing one execution | Independent bounded observation; no additional generation or implicit cancellation. |
+| Independent resource reads | Permitted during inference and background work; preserve authorization, canonical consistency and compatible maintenance restrictions. |
+
+Distinguish application-controlled capacity from external service/runtime constraints. Coordinate independent eligible work without requiring strict equal allocation or an advanced priority scheduler. Provider exhaustion, missing authorization, a blocked owner mutation or a slow observer MUST NOT introduce unnecessary global serialization, unauthorized substitution or unsafe retry. Shared dependency exhaustion or unavailable capacity can legitimately constrain multiple workloads. Preserve durable accepted inference and eligible memory obligations; size/admit new work with awareness of downstream processing and storage capacity. No finite pending-work limit authorizes discarding unresolved durable evidence or violating successful-finalization obligations.
+
+#### SYS-QA-026 — Defined operating scale and capacity characterization
+
+- **Requirement:** Mimir MUST establish and document representative supported deployment workloads and characterize its behavior as concurrent user activity, inference execution, background processing and retained data volumes increase.
+- **Applicability:** Supported single-host deployment configurations.
+- **Rationale:** Establish realistic scalability expectations without arbitrary or hardware-independent capacity assumptions.
+- **Allocation:** Deployment architecture, execution management, operational observability and system verification (SYS-FR-088, SYS-FR-139, SYS-FR-152, SYS-QA-001, SYS-QA-013).
+- **Verification:** Exercise the representative V1 operating scenarios in Section 3.3, measuring throughput, queue delay, resource consumption, completion rates and failure behavior under normal and overloaded workloads. Final supported capacity MUST be derived from an approved reference environment and measured workload characteristics; distinguish controlled and real-provider results.
+
+#### SYS-QA-027 — Single-host vertical scalability
+
+- **Requirement:** Mimir MUST support increased workload capacity through supported changes to single-host computational resources, storage capacity and deployment configuration without requiring fundamental changes to its canonical system boundaries.
+- **Applicability:** CPU, RAM, accelerator resources, persistence capacity and applicable workload configuration.
+- **Rationale:** Allow deployments to evolve from modest personal workstations to more capable dedicated hosts within approved V1 deployment scope.
+- **Allocation:** Technology architecture, deployment architecture and workload configuration (SYS-FR-030–SYS-FR-033, SYS-FR-138–SYS-FR-145, SYS-QA-014–SYS-QA-016).
+- **Verification:** Characterize equivalent workloads under different supported resource configurations and verify applicable capacities can increase through validated configuration. This requirement does not guarantee linear performance improvement as hardware resources increase.
+
+#### SYS-QA-028 — Concurrent user and client interaction
+
+- **Requirement:** Mimir MUST support concurrent authenticated interaction by multiple distinct users and multiple clients belonging to the same user without unnecessary serialization, interference with independent client state or violation of ownership boundaries.
+- **Applicability:** Account management, resource discovery, conversation interaction and execution observation.
+- **Rationale:** Preserve foundational multi-user support and allow concurrent interaction through future clients.
+- **Allocation:** Identity management, canonical client interfaces and backend resource management (SYS-FR-001, SYS-FR-008, SYS-FR-026, SYS-FR-106, SYS-FR-113).
+- **Verification:** Exercise multiple authenticated users and concurrent clients, including multiple clients sharing an authorized session where applicable. Verify independent resource selection, authorization, session behavior and concurrent use without cross-user data or credential leakage.
+
+#### SYS-QA-029 — Independent inference concurrency
+
+- **Requirement:** Mimir MUST permit concurrent execution of independent conversational and standalone inference operations when the required provider and deployment capacity is available. Independent inference operations MUST NOT be unnecessarily serialized behind unrelated operations.
+- **Applicability:** Local inference, remote inference, conversational inference and standalone inference.
+- **Rationale:** Avoid imposing a global single-generation restriction merely because one local runtime or deployment has limited capacity.
+- **Allocation:** Execution coordination and inference integration (SYS-FR-030–SYS-FR-033, SYS-FR-082, SYS-FR-087–SYS-FR-088, SYS-QA-016).
+- **Verification:** Exercise deterministic providers configured for concurrent execution and representative independent conversations owned by the same and different users, standalone runs and concurrent local/remote paths. Verify eligible independent operations progress and applicable capacity, owner authorization and same-conversation exclusivity remain enforced. Characterize real-provider concurrency separately.
+
+#### SYS-QA-030 — Contention-safe concurrent resource operations
+
+- **Requirement:** Mimir MUST preserve authoritative resource and execution consistency when concurrent operations contend for the same mutable resource or execution identity. Conflicting operations MUST be resolved according to the approved concurrency, idempotency and execution lifecycle policies.
+- **Applicability:** Conversation modifications, inference acceptance, branching, account/session operations and execution lifecycle transitions.
+- **Rationale:** Increased concurrency MUST NOT introduce duplicate operations, stale overwrites or contradictory authoritative outcomes.
+- **Allocation:** Domain management, persistence and execution coordination (SYS-FR-008, SYS-FR-026–SYS-FR-027, SYS-FR-083–SYS-FR-087, SYS-FR-095, SYS-FR-099, SYS-FR-117).
+- **Verification:** Exercise concurrent conflicting submissions, identical retransmissions, stale modifications, simultaneous execution claims and cancellation/completion races using the real applicable persistence boundary. Verify same-conversation exclusivity including queued work, replay without new work, no stale overwrite, and no competing authoritative outcomes.
+
+#### SYS-QA-031 — Layered workload capacity constraints
+
+- **Requirement:** Mimir MUST enforce applicable concurrency and workload capacity constraints across deployment-wide, workload-specific and provider/runtime-specific execution boundaries. Provider-specific capacity restrictions MUST NOT result in unauthorized credential substitution or implicit provider switching.
+- **Applicability:** Interactive inference, managed-memory workloads, embedding workloads and their supporting provider connections.
+- **Rationale:** Local and remote execution workloads have different shared-resource, authorization and capacity constraints.
+- **Allocation:** Execution admission, inference integration, managed-memory integration and deployment configuration (SYS-FR-037, SYS-FR-041–SYS-FR-042, SYS-FR-071, SYS-FR-088–SYS-FR-089, SYS-FR-102, SYS-FR-145, SYS-QA-015–SYS-QA-016).
+- **Verification:** Configure representative aggregate and workload-specific execution limits; exercise simultaneous local/remote workloads, shared local runtime contention, simulated provider throttling and resource exhaustion. Verify applicable shared limits, owner-authorized binding and continued unrelated eligible activity where capacity permits. No sophisticated real-time quota prediction or GPU scheduler is required; respect known/configured capacity and observable provider limit responses.
+
+#### SYS-QA-032 — Bounded overload admission
+
+- **Requirement:** Mimir MUST enforce explicitly bounded admission and pending-work policies when offered execution demand exceeds available processing capacity. Work that cannot be accepted MUST receive an observable rejection or other authoritative nonacceptance outcome without creating partial accepted-operation state.
+- **Applicability:** Inference submissions and applicable background-work admission boundaries.
+- **Rationale:** Prevent overload from creating indefinitely growing queues or ambiguous execution state.
+- **Allocation:** Execution admission, operation acceptance, persistence and canonical client interfaces (SYS-FR-083–SYS-FR-085, SYS-FR-088, SYS-FR-118–SYS-FR-121, SYS-QA-010, SYS-QA-016, SYS-QA-022).
+- **Verification:** Submit work beyond intentionally constrained admission and pending capacity. Verify controlled acceptance and rejection, no partial acceptance, preservation of accepted operations, continued inspection/cancellation and recovery of identical accepted operations even when new work cannot be admitted. Preserve unresolved evidence according to SYS-FR-127.
+
+#### SYS-QA-033 — Downstream processing capacity preservation
+
+- **Requirement:** Mimir MUST account for the durable downstream processing obligations created by accepted operations when enforcing workload admission and capacity policies. Capacity exhaustion MUST NOT cause accepted obligations to be silently discarded or prevent otherwise successful execution finalization merely because asynchronous memory workers are busy.
+- **Applicability:** Conversational inference establishing managed-memory ingestion obligations and other approved durable background work.
+- **Rationale:** Prevent bounded execution queues from conflicting with durable, eventually consistent managed-memory architecture.
+- **Allocation:** Execution admission, durable finalization, managed-memory ingestion and background coordination (SYS-FR-068–SYS-FR-070, SYS-FR-083, SYS-FR-088, SYS-FR-092, SYS-FR-098, SYS-FR-127, SYS-QA-008, SYS-QA-018, SYS-QA-022).
+- **Verification:** Exercise a deliberately constrained memory-ingestion backlog while continuing conversational submissions. Verify admission of new work is constrained when safe accommodation of the resulting obligations is no longer possible, existing obligations remain durable and successfully accepted runs can finalize according to approved semantics, including atomic establishment of eligible ingestion obligations. Do not make completion wait solely for an available memory worker or discard accepted obligations to enforce a backlog bound. Exact capacity accounting/reservation and admission mechanisms remain downstream; no particular scheduling algorithm is mandated.
+
+#### SYS-QA-034 — Progress of independent eligible workloads
+
+- **Requirement:** Mimir MUST avoid unnecessary indefinite postponement of eligible independent workloads caused by unrelated blocked, delayed or repeatedly submitted work. Execution coordination MUST account for applicable ownership, ordering, dependency and capacity constraints when selecting work for processing.
+- **Applicability:** Interactive inference and background-work scheduling.
+- **Rationale:** Prevent avoidable starvation and head-of-line blocking in a multi-user, multi-workload deployment.
+- **Allocation:** Execution scheduling and background-work coordination (SYS-FR-069–SYS-FR-070, SYS-FR-088, SYS-FR-098–SYS-FR-102, SYS-QA-009, SYS-QA-018).
+- **Verification:** Exercise a blocked provider connection, an unresolved memory mutation, repeated submissions from one user and other independently eligible work. Verify independent work can progress when required capacity is available. This is not a guarantee of bounded completion under sustained overload, unavailable dependencies or required owner ordering; priority scheduling, equal accelerator allocation, sophisticated tenant quotas and distributed scheduling remain unnecessary in V1.
+
+#### SYS-QA-035 — Owner-scoped memory-processing concurrency
+
+- **Requirement:** Mimir MUST coordinate managed-memory mutations according to the owning user's approved ordering and exclusivity boundaries while permitting bounded concurrent processing across independent users. An unresolved mutation MUST NOT unnecessarily prevent processing for unrelated users.
+- **Applicability:** Managed-memory extraction, consolidation, indexing and applicable reconciliation operations.
+- **Rationale:** Preserve memory consistency without globally serializing memory ingestion.
+- **Allocation:** Managed-memory integration and durable background execution coordination (SYS-FR-066, SYS-FR-068–SYS-FR-071, SYS-FR-098–SYS-FR-100).
+- **Verification:** Establish ordered ingestion obligations for multiple users; exercise concurrent claims, failure, restart and ambiguous provider outcomes. Verify required per-owner ordering, absence of conflicting concurrent mutations, held conflicting work pending safe reconciliation, independent processing for eligible other users within available capacity, stale-worker protection and preservation of unresolved evidence. Do not imply exactly-once external mutation or ownership-isolation bypass.
+
+#### SYS-QA-036 — Concurrent execution observation
+
+- **Requirement:** Mimir MUST support bounded concurrent observation of an authoritative inference execution without creating additional inference operations or allowing individual observers to control the progress of independent observers or the authoritative execution.
+- **Applicability:** Execution inspection, streaming attachment and reattachment.
+- **Rationale:** Multiple clients may observe the same execution and slow consumers must not destabilize the system.
+- **Allocation:** Execution observation, event distribution and canonical client interfaces (SYS-FR-090, SYS-FR-093–SYS-FR-095, SYS-FR-119, SYS-QA-006–SYS-QA-007, SYS-QA-009, SYS-QA-019–SYS-QA-020).
+- **Verification:** Attach multiple authorized observers to one execution; deliberately slow or disconnect one and reattach through approved snapshot semantics. Verify one authoritative generation, continued progress of normally consuming observers, bounded subscriber resources, no implicit cancellation and no silent omission/duplication across snapshot-to-live transition. Preserve explicit owner-authorized cancellation; observation itself is not execution control. The historical bounded subscriber-buffer strategy is a detailed design input.
+
+#### SYS-QA-037 — Bounded persistence contention
+
+- **Requirement:** Mimir MUST minimize unnecessary persistence-resource contention between independent operations while preserving transaction and consistency boundaries required for authoritative data integrity. Mimir MUST NOT retain database transactions or transaction-scoped locks across long-running external model inference or managed-memory provider operations.
+- **Applicability:** Canonical persistence, operation acceptance, execution claims, checkpoints, finalization and background-work coordination.
+- **Rationale:** Long-lived database transactions and unnecessary locking severely restrict concurrency even on otherwise capable hardware.
+- **Allocation:** Persistence architecture, transaction management and execution coordination (SYS-FR-083, SYS-FR-091–SYS-FR-092, SYS-FR-098–SYS-FR-099, SYS-QA-002–SYS-QA-004, SYS-QA-020).
+- **Verification:** Run long-running simulated inference and managed-memory calls alongside independent retrieval, new submissions and background processing against real canonical persistence. Verify external calls do not retain database transactions or transaction-scoped locks; connection acquisition/lifecycle remains bounded and independent eligible work can progress. Durable logical execution claims and conversation exclusivity remain necessary, distinct from holding an open database transaction throughout inference.
+
+#### SYS-QA-038 — Scalability with retained information growth
+
+- **Requirement:** Mimir MUST preserve bounded ordinary resource retrieval, working-context construction and operational processing behavior as the number of retained conversations, messages, managed memories and eligible operational records increases. Mimir MUST NOT require destructive canonical user-data retention policies to maintain ordinary operational scalability.
+- **Applicability:** Canonical conversation storage, managed-memory storage, discovery, context management and operational maintenance.
+- **Rationale:** Long-term accumulation of personal information is fundamental to Mimir's intended value and D01-25.
+- **Allocation:** Data and information architecture, managed-memory integration, context management and persistence (SYS-FR-020, SYS-FR-051, SYS-FR-072, SYS-FR-108, SYS-FR-123–SYS-FR-128, SYS-QA-011, SYS-QA-019, SYS-QA-021–SYS-QA-022).
+- **Verification:** Exercise progressively larger representative fixtures including multiple users, extensive histories, inherited branches, archived conversations and managed-memory records. Characterize retrieval, resource consumption and processing behavior without unnecessary full-collection materialization for ordinary bounded operations. Keep full retrieval/export distinct; do not claim constant-time retrieval, unlimited storage or hardware-independent capacity. Supported volumes and thresholds remain subject to measured profiles and Stage B approval.
+
+#### SYS-QA-039 — Evolution-compatible concurrency boundaries
+
+- **Requirement:** Mimir MUST maintain explicit boundaries between authoritative persistent state, execution coordination, provider integration and client observation such that future expansion of execution capacity does not require fundamental redesign of canonical user-data ownership or system contracts.
+- **Applicability:** System decomposition and architectural evolution.
+- **Rationale:** Preserve evolution toward more capable self-hosted or potentially cloud-hosted deployments without prematurely implementing distributed infrastructure.
+- **Allocation:** System decomposition, integration architecture, deployment architecture and architectural evolution (D01-10, D01-22–D01-24, SYS-FR-030, SYS-FR-063, SYS-FR-082, SYS-FR-090, SYS-FR-098).
+- **Verification:** Independently review the persistence, coordination, provider and observation boundaries and their explicit ownership. Demonstrate how future capacity expansion may replace coordination mechanisms without relocating canonical identity/ownership or abandoning system contracts. V1 MAY use suitable in-process coordination mechanisms; multi-instance deployment or distributed worker coordination is not a V1 acceptance requirement.
+
+#### 3.3 verification policy and V1 exclusions
+
+Extend the Section 3.1 and 3.2 benchmark scenarios, reusing applicable mixed workloads and evidence rather than requiring three redundant exhaustive suites. Use deterministic providers and real canonical persistence for concurrency correctness where practical; separately characterize selected real local/remote providers under approved explicitly invoked, bounded and authorized runs. Exercise independent multi-user/client interaction, competing same-conversation operations, parallel eligible executions, throttling, saturated queues, downstream backlog, ambiguous owner-scoped mutations, multiple observers, persistence contention and retained-data growth. Apply the existing targeted verification and escalation policy; no additional mandatory provider invocation is introduced.
+
+Multi-host backend execution, horizontally scaled backend instances, distributed worker coordination, dedicated message-broker infrastructure, Kubernetes/automatic cluster orchestration, automatic infrastructure scaling, advanced GPU scheduling, distributed model execution and sophisticated user-specific compute quotas remain deferred. Commercial multi-tenant capacity guarantees are excluded. V1 loopback-only access and foundational multi-user isolation remain mandatory.
+
+#### 3.3 downstream decisions and closure
+
+| Concern | Assigned design boundary |
+|---|---|
+| Supported scale and reference workload, actual capacity, numerical queue/worker limits and contention outcomes | Sections 3.4, 3.13, 9–11, 13 and backend SDD. |
+| Concurrency ownership, admission including downstream durable-work capacity, scheduling, claim boundaries, mutation ordering and recovery | Sections 5–7, 9–11 and backend SDD. |
+| Transaction/pool lifecycles and role-appropriate access, scoped authorization and persistence contention | Sections 7.4, 7.7, 8, 9.4, 10–11 and backend SDD. |
+| Future multi-instance/deployment evolution | Sections 9.12, 12 and 13; no V1 implementation authorization. |
+
+**Connection pooling follow-up (owner question, technology decision pending):** The owner asked whether an external PostgreSQL connection pooler (e.g. PgBouncer or PgCat) is necessary when clients interact with PostgreSQL through the backend. Recommended V1 design candidate: bounded application-managed, role-appropriate connection pools (using the selected persistence library/driver's native capability if suitable), not a mandatory independent pooling service. Pool demand depends on concurrent short database operations, processes, roles and supporting/admin connections, not registered Mimir user count. Keep connections and transactions scoped to the required persistence work, releasing them before long-running external calls. The aggregate pool capacity must respect the approved deployment database connection budget and operational headroom; preserve trusted transaction-scoped user identity/authorization on reused connections, role separation and rollback/cleanup on failure. Validate reuse, saturation, timeouts, isolation and recovery in real database tests. Exact library, role/pool allocation, sizes, timeout and reset semantics and any external pooler adoption remain pending owner review in Section 9.4 and the backend SDD; evaluate an external pooler if measured connection contention or future multiple processes/hosts justify it and transaction/session semantics and isolation are validated. Do not treat this recommendation as an approved new technology choice or bypass required database integrity and security checks.
+
+All fourteen requirements SYS-QA-026–SYS-QA-039 are approved. The owner's pooler question is a downstream design-review input, not a change to the approved requirements. Reference workload characterization, capacity evidence and exact deployment/persistence choices remain pending. Preserve prior Sections 3.1–3.2 benchmark, resource and development-efficiency policies.
+
+Proceed to Section 3.4 — Availability and reliability, using SYS-QA-040 as the next unassigned quality identifier.
 
 ### 3.4 Availability and reliability
 
