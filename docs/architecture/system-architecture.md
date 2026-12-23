@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-22 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Sections 2.1–2.8 approved, reconciled with D01-25; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.8 are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-137 are assigned, comprising 132 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.9–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 3–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.9 — Administration using the approved Section 1 and Sections 2.1–2.8 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-138; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
+**Current next action:** Develop Section 3 — Quality Attributes and Constraints, starting with Section 3.1 — Performance and responsiveness, using finalized Sections 1–2 and original Mimir design as reconciliation inputs. Begin the separate quality attribute requirement sequence at SYS-QA-001; assign SYS-CON identifiers when establishing mandatory system constraints. Apply the Section 0 requirement and quality scenario templates, specify applicable environments and measurable or objectively verifiable outcomes, and obtain owner approval of proposed thresholds and trade-offs. Preserve the 150 active functional requirements and five deferred identifiers; D01-25 remains authoritative. Historical targets do not become normative solely through reuse.
 
 
 ## 1. Purpose, Vision and Scope
@@ -527,7 +527,7 @@ The finalized scope integrates the approved D01-09–D01-25 decisions. The probl
 
 ## 2. Functional Requirements
 
-**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Sections 2.6–2.8 approved on 2026-12-22. Section 2.9 pending design and owner review.
+**Status:** Owner-approved and finalized at the functional-requirement level, 2026-12-22. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Sections 2.6–2.9 approved on 2026-12-22. See Section 2 closure: 150 active V1 requirements and five explicitly deferred identifiers.
 
 This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Explicitly deferred identifiers remain reserved for traceability and carry no active V1 implementation or acceptance obligation; they MUST NOT be reused or interpreted as authorization to implement the deferred capability. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
@@ -2187,11 +2187,232 @@ Manual coordinated on-demand backup, encrypted backups, integrity/completeness/c
 | Full canonical history export and read-only provider-neutral memory browsing, controlled complete maintenance enumeration | Sections 6–9 and backend SDD; export formatting in separate client SDDs. |
 | Restore and migration acceptance, integrity/failure testing and verified compatibility | Sections 11 and 13 and backend SDD. |
 
-Section 2.8 is complete at the functional-requirement level. Begin Section 2.9 — Administration at SYS-FR-138. Detailed data and security architecture, provider-specific feasibility, operational workflows, implementation and verification remain pending.
+Section 2.8 is complete at the functional-requirement level. Detailed data and security architecture, provider-specific feasibility, operational workflows, implementation and verification remain pending.
 
 ### 2.9 Administration
 
-*Pending:* Determine required installation, configuration and administration capabilities.
+**Status:** Owner-approved, 2026-12-22. All eighteen requirements SYS-FR-138–SYS-FR-155 and their reviewed behavioral interpretations were approved without modification or additional considerations.
+
+This section reconciles the original Mimir `backend/OPERATIONS.md`, `docs/decisions/FINAL_V1.md`, `DEPLOY-01` and historical T02, T03, T08 and T37–T41 briefs with Sections 1 and 2.1–2.8. Retain simple single-host self-hosted deployment, restricted local operator procedures, explicit validated configuration, first-class local inference and independently authorized remote inference, deployment-wide policy controls, privacy-preserving operational visibility and controlled maintenance/recovery. D01-25 supersedes historical account purge and deletion-fence operations. Historical implementation technologies and command names are review inputs, not independently authorized designs. The deployment administrator is a trusted infrastructure operator, not a central inference-provider account manager. Ordinary user resource authority remains distinct from deployment-administration authority.
+
+#### SYS-FR-138 — Repeatable single-host installation
+
+- **Requirement:** Mimir MUST support a repeatable installation procedure that establishes a functioning, self-contained deployment on a supported single-host environment, including the backend and its required infrastructure dependencies.
+- **Applicability:** Initial deployment and installation on supported hosts.
+- **Rationale:** Provide a practical self-hosted installation without requiring manual construction of each infrastructure component (D01-10, D01-19, D01-22, D01-24).
+- **Allocation:** Deployment management and infrastructure provisioning.
+- **Verification:** Perform a fresh installation using documented procedures and verify that required backend capabilities and dependencies are operational without a completed CLI or web client. Docker Compose is a historical candidate for Sections 9–10, not a newly finalized technology.
+
+#### SYS-FR-139 — Deployment prerequisite and compatibility validation
+
+- **Requirement:** Mimir MUST validate the applicable environmental, configuration and dependency prerequisites required for supported deployment operation. Missing or incompatible prerequisites MUST produce explicit, actionable outcomes.
+- **Applicability:** Installation, startup, upgrades and deployment validation.
+- **Rationale:** Prevent partially configured or incompatible installations from being represented as functioning deployments (D01-24, SYS-FR-040, SYS-FR-075).
+- **Allocation:** Deployment validation and operational diagnostics.
+- **Verification:** Exercise supported environments, missing dependencies, insufficient configuration, incompatible software versions and inaccessible required storage. Hardware capability detection is advisory; detection alone does not establish actual model-runtime hardware use.
+
+#### SYS-FR-140 — Data-preserving installation lifecycle
+
+- **Requirement:** Mimir MUST preserve canonical persistent application and managed-memory data during ordinary installation maintenance, reinstallation, software removal and supported deployment replacement procedures.
+- **Applicability:** Installation lifecycle operations and persistent storage.
+- **Rationale:** Prevent routine software administration from becoming an unintended destructive user-data operation (D01-25, SYS-FR-065, SYS-FR-123, SYS-FR-137).
+- **Allocation:** Deployment management and persistent storage.
+- **Verification:** Stop, reinstall and upgrade deployment components and verify persistent conversation history, accounts and managed-memory state remain intact. Verify software removal does not implicitly erase persistent data.
+
+#### SYS-FR-141 — Controlled schema and dependency upgrades
+
+- **Requirement:** Mimir MUST support controlled upgrades of its application, persistence schemas and required infrastructure dependencies. Upgrades MUST validate applicable compatibility requirements and MUST NOT silently perform incompatible or destructive state transitions.
+- **Applicability:** Backend upgrades, database migrations and provider dependency upgrades.
+- **Rationale:** Preserve durable information and reliable deployment evolution (D01-23–D01-25, SYS-FR-075, SYS-FR-123, SYS-FR-137).
+- **Allocation:** Deployment lifecycle management, persistence management and provider integration.
+- **Verification:** Exercise supported upgrades, incompatible migration states, failed upgrades and recovery procedures while validating preservation of persistent information. Database major-version upgrades and incompatible memory-provider migrations require explicit maintenance rather than silent startup behavior; forward-only Flyway migrations remain a detailed design and technology candidate.
+
+#### SYS-FR-142 — Validated deployment configuration
+
+- **Requirement:** Mimir MUST support explicitly defined and validated deployment configuration for its approved components and operational capabilities. Invalid configuration that prevents safe operation MUST NOT be silently ignored or replaced with incompatible defaults.
+- **Applicability:** Backend, persistence, inference, memory, execution and deployment configuration.
+- **Rationale:** Provide predictable operation and prevent ambiguous configuration behavior (D01-24, SYS-FR-040, SYS-FR-042, SYS-FR-075).
+- **Allocation:** Component configuration and deployment management.
+- **Verification:** Exercise valid configuration, missing required values, unsupported values and conflicting deployment settings. Distinguish deployment-wide settings, user preferences and per-execution selections and verify failure of invalid unsafe configuration.
+
+#### SYS-FR-143 — Deployment secret management
+
+- **Requirement:** Mimir MUST support secure provisioning and replacement of deployment-owned secrets independently of user-owned remote provider credentials. Deployment administration MUST NOT require embedding secret material in source code or ordinary diagnostic output.
+- **Applicability:** Database credentials, service authentication, deployment encryption materials and related infrastructure secrets.
+- **Rationale:** Preserve secure self-hosted operation and distinguish infrastructure access from personal inference authorization (D01-13, SYS-FR-037, SYS-FR-129, SYS-FR-132).
+- **Allocation:** Deployment configuration and secrets management.
+- **Verification:** Provision and replace deployment secrets and verify correct service operation without exposing secrets through configuration inspection, logs or ordinary diagnostics. No deployment-wide paid remote inference credential shared among users.
+
+#### SYS-FR-144 — Local runtime and model provisioning
+
+- **Requirement:** Mimir MUST support authorized provisioning and configuration of the local inference runtime and the model resources necessary for approved local model workloads. Model acquisition and significant model-resource changes MUST occur through explicit, controlled operations.
+- **Applicability:** Local conversational generation, local memory generation and local embedding workloads.
+- **Rationale:** Establish local inference as a first-class capability while accommodating different hardware capacities (D01-10, D01-14, D01-23–D01-24, SYS-FR-031–SYS-FR-032, SYS-FR-042, SYS-FR-071, SYS-FR-075).
+- **Allocation:** Local runtime integration, model configuration and deployment administration.
+- **Verification:** Provision supported local models, inspect their availability, exercise missing-model conditions and verify inference without requiring remote provider credentials. Verify model acquisition occurs through explicit authorized provisioning rather than unexpected downloads during message submission.
+
+#### SYS-FR-145 — Deployment policy and workload configuration
+
+- **Requirement:** Mimir MUST allow the deployment administrator to configure approved deployment-wide provider capabilities, local model availability, resource constraints and workload configuration policies. Deployment-wide restrictions MUST take precedence over conflicting user preferences and execution selections.
+- **Applicability:** Local-only operation, supported provider integrations, workload configuration and resource policies.
+- **Rationale:** Establish predictable deployment behavior while preserving independently owned user settings and credentials (D01-10, D01-13–D01-14, SYS-FR-032, SYS-FR-037, SYS-FR-039–SYS-FR-043, SYS-FR-088–SYS-FR-089, SYS-FR-102).
+- **Allocation:** Deployment policy, inference configuration and execution management.
+- **Verification:** Apply deployment restrictions and workload limits and verify that conflicting user selections are rejected without silent provider substitution. Verify deployment-wide local-only restriction applies to conversational, memory-generation and embedding workloads and cannot be bypassed through per-user or per-execution selection. Permitting a remote provider at deployment level does not authorize use of a user's credentials.
+
+#### SYS-FR-146 — Administrative account lifecycle management
+
+- **Requirement:** Mimir MUST provide authorized administrative operations necessary to provision user accounts, inspect applicable account-management information, perform administrator-assisted password recovery, and disable or reactivate accounts.
+- **Applicability:** Deployment administration of Mimir user accounts.
+- **Rationale:** Support foundational multi-user operation without public registration or enterprise identity-management infrastructure (D01-11, D01-20, D01-25, SYS-FR-003, SYS-FR-010–SYS-FR-011, SYS-FR-101).
+- **Allocation:** Identity management and restricted administration interfaces.
+- **Verification:** Provision multiple accounts, perform authorized password replacement, disable and reactivate accounts, and verify associated session and execution-control behavior. Verify absence of administrative permanent account deletion and account-data purge.
+
+#### SYS-FR-147 — Restricted administrative access and interfaces
+
+- **Requirement:** Mimir MUST restrict administrative capabilities to explicitly authorized operators. Ordinary authenticated users MUST NOT gain deployment-administration privileges merely through ownership of personal resources.
+- **Applicability:** Administrative account operations, configuration, maintenance, backup, restoration and operational diagnostics.
+- **Rationale:** Preserve the distinction between personal-resource authorization and deployment administration (D01-11, D01-13, SYS-FR-001, SYS-FR-003, SYS-FR-106).
+- **Allocation:** Security architecture and administrative integration boundaries.
+- **Verification:** Attempt administrative operations using ordinary user authorization and verify rejection; exercise supported operations using authorized operator access. Restricted application-level administration does not imply unrestricted access to other users' conversations, memories or provider credentials; the trusted host operator assumption remains distinct from application authorization.
+
+#### SYS-FR-148 — Controlled service lifecycle
+
+- **Requirement:** Mimir MUST support controlled startup, shutdown and restart of its deployment components while preserving durable state and applying the approved execution-recovery policies.
+- **Applicability:** Ordinary service operation, maintenance and deployment restart.
+- **Rationale:** Allow reliable operation without losing accepted work or corrupting persistent state (SYS-FR-096, SYS-FR-103, SYS-FR-123, SYS-FR-139–SYS-FR-142).
+- **Allocation:** Deployment management and execution coordination.
+- **Verification:** Start and restart a configured deployment, initiate controlled shutdown during active inference and memory processing, and verify recoverable execution outcomes. Validate required configuration and persistence compatibility before accepting work.
+
+#### SYS-FR-149 — Service health and readiness reporting
+
+- **Requirement:** Mimir MUST expose sufficient health and readiness information to distinguish a running process from a deployment capable of safely providing its applicable system capabilities.
+- **Applicability:** Startup validation, operational status inspection and maintenance.
+- **Rationale:** Prevent process availability from being mistaken for application readiness (SYS-FR-139, SYS-FR-141–SYS-FR-142, SYS-FR-148).
+- **Allocation:** Operational health reporting and deployment management.
+- **Verification:** Exercise successful startup, initialization failures, unavailable canonical persistence and incompatible schema conditions. Distinguish process liveness, safe core-service readiness and supporting dependency status.
+
+#### SYS-FR-150 — Dependency health and degraded service reporting
+
+- **Requirement:** Mimir MUST identify relevant dependency failures and expose their impact on supported system capabilities. Failure of an independently supporting dependency MUST NOT unnecessarily disable unaffected capabilities where safe continued operation is possible.
+- **Applicability:** Canonical persistence, inference providers, managed-memory providers, model runtimes and background execution.
+- **Rationale:** Preserve useful operation during partial dependency failures while making degradation explicit (SYS-FR-041, SYS-FR-061, SYS-FR-070, SYS-FR-080, SYS-FR-120).
+- **Allocation:** Dependency integration, execution coordination and operational health reporting.
+- **Verification:** Independently interrupt representative dependencies and verify correct capability availability, degradation reporting and recovery. Verify unavailable local/remote routes do not automatically redirect accepted requests; uncertain user isolation fails closed; eligible memory-ingestion obligations persist; ordinary health checks avoid potentially billable remote generation.
+
+#### SYS-FR-151 — Privacy-preserving operational logging and correlation
+
+- **Requirement:** Mimir MUST produce structured operational diagnostics with sufficient correlation information to investigate deployment, inference and background execution behavior without exposing unnecessary sensitive user information or secret material.
+- **Applicability:** Backend components, provider integrations, execution coordination and deployment maintenance.
+- **Rationale:** Support practical troubleshooting while preserving user privacy (SYS-FR-047, SYS-FR-062, SYS-FR-080, SYS-FR-125, SYS-FR-143).
+- **Allocation:** Operational observability and security enforcement.
+- **Verification:** Trace representative successful and failed operations across subsystem boundaries and inspect generated diagnostics for correlation and sensitive-data exposure. Ordinary logs exclude passwords, session credentials, API keys, complete prompts, conversation transcripts and managed-memory record contents.
+
+#### SYS-FR-152 — Lightweight operational metrics and resource visibility
+
+- **Requirement:** Mimir MUST expose sufficient bounded operational measurements to allow authorized operators to assess execution activity, resource contention, dependency behavior and background-processing progress.
+- **Applicability:** Interactive inference, asynchronous memory processing and supporting deployment services.
+- **Rationale:** Enable troubleshooting and capacity assessment on resource-constrained personal hardware (D01-24, SYS-FR-080, SYS-FR-088, SYS-FR-151).
+- **Allocation:** Operational observability and resource management.
+- **Verification:** Exercise varying workload conditions and verify meaningful measurements of execution activity, queue behavior, latency and failures without requiring a dedicated monitoring stack. Resource visibility is subject to applicable platform/runtime measurement capability; performance thresholds are established in Section 3 rather than implied by instrumentation.
+
+#### SYS-FR-153 — Authorized maintenance and reconciliation
+
+- **Requirement:** Mimir MUST provide restricted maintenance capabilities necessary to inspect unresolved operational conditions, perform eligible operational cleanup and safely reconcile execution or managed-memory processing failures.
+- **Applicability:** Expired operational records, unresolved jobs, ambiguous external outcomes and operational maintenance.
+- **Rationale:** Provide a controlled recovery path without permitting unsafe replay or direct modification of authoritative user data (D01-25, SYS-FR-070, SYS-FR-096–SYS-FR-100, SYS-FR-127–SYS-FR-128, SYS-FR-147).
+- **Allocation:** Execution management, data lifecycle management and administrative interfaces.
+- **Verification:** Inspect unresolved work, perform authorized maintenance and exercise safe reconciliation while verifying preservation of ownership and recovery evidence. Distinguish read-only inspection from state-changing operations; no general-purpose job editor, blind bulk retry, or destructive persistent user-data operation is authorized.
+
+#### SYS-FR-154 — Administrative backup, restoration and migration
+
+- **Requirement:** Mimir MUST provide authorized administrative procedures necessary to initiate coordinated backup, controlled restoration and supported persistent-state migration, with explicit reporting of completion, failure and required operator intervention.
+- **Applicability:** Deployment backup, host recovery, storage migration and supported provider migration.
+- **Rationale:** Make the data lifecycle guarantees established in Section 2.8 practically operable (SYS-FR-130–SYS-FR-137, SYS-FR-147).
+- **Allocation:** Deployment administration and data lifecycle management.
+- **Verification:** Perform an authorized backup and restoration drill and a supported migration scenario, exercising validation failures and required authorization revalidation. Preserve the approved manual/quiescent backup, encrypted artifact protection, controlled recovery point and safe execution reconciliation policies; no additional backup scope is authorized.
+
+#### SYS-FR-155 — Operational documentation and recovery guidance
+
+- **Requirement:** Mimir MUST provide sufficient maintained operational documentation for an authorized operator to install, configure, operate, diagnose, upgrade, back up, restore and recover a supported deployment without relying on undocumented implementation assumptions.
+- **Applicability:** Supported installation, administration and maintenance workflows.
+- **Rationale:** Make the system independently operable and reduce reliance on implementation-specific knowledge (D01-24, SYS-FR-138–SYS-FR-154).
+- **Allocation:** Deployment documentation and operational runbooks.
+- **Verification:** Execute documented installation, maintenance and recovery procedures against a representative deployment and verify completeness and consistency with supported behavior. Runbooks are verified implementation deliverables; instructions alone are not verification evidence.
+
+#### Reviewed administrative policies and design boundaries
+
+| Concern | Approved interpretation |
+|---|---|
+| Installation and prerequisites | Repeatable functioning single-host backend installation with required infrastructure, explicit validation of supported environment/dependencies, advisory hardware diagnostics and no separate completed client dependency. Preserve first-class local inference; do not equate detecting hardware with verified acceleration (SYS-FR-138–SYS-FR-139, D01-19, D01-24). |
+| Data-preserving deployment lifecycle | Ordinary restart, upgrade, reinstall and software removal preserve persistent application and provider state. Validate supported schema and dependency compatibility; no silent incompatible migrations, storage-major-version updates or destructive reset. Incompatible upgrades require controlled maintenance and a supported recovery path (SYS-FR-140–SYS-FR-141, D01-25). |
+| Configuration ownership | Explicit validated component-owned deployment configuration; incompatible unsafe configuration fails explicitly. Distinguish deployment settings, personal preferences and per-execution intent. Required local model workloads and provider integration configuration remain independently replaceable; no speculative dynamic configuration service (SYS-FR-142, SYS-FR-144–SYS-FR-145). |
+| Secrets | Secure provisioning and replacement of deployment-owned infrastructure secrets, distinct from user-owned remote provider credentials. No shared administrator-funded remote inference account. No secrets in source code, ordinary logs or nonsecret configuration inspection (SYS-FR-143, D01-13). |
+| Model provisioning | Authorize explicit acquisition and significant model-resource changes. Missing models diagnosed explicitly rather than silently downloaded as a side effect of message submission. A hybrid deployment need not provision a large local conversational model merely to use remote conversational generation; required local embeddings and other configured local workload resources remain necessary for their applicable capabilities. Fully local operation on suitable hardware remains required (D01-10, D01-14, SYS-FR-144). |
+| Policy precedence | Deployment administrator configures supported provider integrations, local model availability, resource limits and deployment-wide restrictions. Individual users own remote connections and preferences, including personal local-only policy; individual requests specify selection. Deployment-wide and applicable owner restrictions take precedence; local-only covers all model workloads. A permitted remote route is not authorization to use a user's credential. No silent substitution or automatic billing-route failover (SYS-FR-032, SYS-FR-037, SYS-FR-041, SYS-FR-145). |
+| Account administration | Authorized local operator can provision, inspect necessary administrative account metadata, perform administrator-assisted password recovery and disable/reactivate. Ordinary owner access does not confer administrator privileges. Trusted infrastructure operator is distinct from an ordinary Mimir user; restricted application-level administration does not grant unrestricted reading of other users' content or secrets. No public registration, enterprise RBAC, public general-purpose administrative API or account purge (SYS-FR-146–SYS-FR-147, D01-25). |
+| Service lifecycle and health | Explicit safe startup/shutdown/restart preserving durable work and state. Distinguish process liveness, core readiness and restricted dependency diagnostics. Validate compatible canonical persistence and safe configuration before readiness; optional dependency failures do not by themselves imply total outage (SYS-FR-148–SYS-FR-150). |
+| Partial dependency availability | Canonical persistence unavailable means core application not ready. Local runtime or remote provider outage disables affected routes but other explicitly chosen authorized routes may remain available when their required dependencies are available. Memory retrieval outage may permit explicitly degraded inference under SYS-FR-061; memory ingestion failure preserves durable obligations; unavailable embeddings affect applicable memory functionality. Isolation uncertainty fails closed. No automatic route switch or potentially billable remote generation solely for ordinary health checks; explicit provider interoperability tests require separate applicable authorization (SYS-FR-150). |
+| Observability | Structured redacted operational metadata and correlated request/operation/run/job identities, outcome/failure classifications, context and memory-processing diagnostics. Bounded measurements such as active runs, queue/backlog depth, time to first token, generation duration, provider failures, ingestion failures and resource utilization where measurable. No ordinary raw prompt, transcript, memory contents or credential logging. No required monitoring stack; Section 3 establishes measurable quality criteria (SYS-FR-151–SYS-FR-152). |
+| Maintenance | Authorized inspection, bounded eligible operational cleanup, conservative reconciliation of uncertain external outcomes, preservation of authoritative data and unresolved evidence. Separate read-only from state-changing procedures; no blind retry of all failed jobs or general-purpose administrative job mutation (SYS-FR-153, D01-25). |
+| Backup/restore/migration | Expose authorized operator procedures for the approved Section 2.8 manual coordinated backup, encrypted backup protection, controlled restore/recovery point, restored authorization and execution revalidation and supported migration. Report failure and necessary intervention. No independent deletion-fence workflow or expanded backup scope (SYS-FR-154). |
+| Documentation | Maintain and verify operational runbooks for installation, configuration, operation, diagnosis, upgrade, backup, restore and recovery (SYS-FR-155). |
+
+#### Administrative operation coverage and technology review inputs
+
+Provide restricted local operator commands and deployment configuration instead of a separate administrative application or general-purpose public administrative HTTP API. Commands below describe capabilities, not approved names, flags, transport or packaging choices.
+
+| Operator capability | Required responsibility |
+|---|---|
+| Install | Establish the supported deployment and required infrastructure. |
+| Start/stop/restart | Controlled service lifecycle with required state preservation and recovery. |
+| Status | Inspect core readiness and relevant dependency availability. |
+| Doctor | Read-only environment, compatibility and configuration diagnostics. |
+| Logs | Inspect authorized structured, redacted operational diagnostics. |
+| Account management | Provision, inspect applicable account information, disable/reactivate and assist password recovery. |
+| Model management | Explicitly provision supported local model resources. |
+| Maintenance | Inspect and safely reconcile operational conditions and perform eligible bounded cleanup. |
+| Backup/restore | Authorized coordinated backup and validated restoration. |
+| Upgrade/migration | Controlled supported deployment upgrade and state migration. |
+
+Historical Docker Compose, local operator Makefile targets or deployment scripts/maintenance executable, Flyway forward-only SQL migrations, component-owned typed configuration, protected secret files/container secrets, structured logs and OpenTelemetry-compatible instrumentation remain review inputs. Hardware probes remain advisory and actual acceleration requires validation. No specific release pin, platform coverage, numerical measurement target, command name or administrative privilege implementation is finalized here.
+
+#### V1 exclusions and downstream dependencies
+
+Separate administrative web applications, general-purpose public administrative APIs, enterprise RBAC and identity-management infrastructure, central inference billing/provider-credential management, Kubernetes and distributed deployment coordination, automatic provider failover, advanced GPU scheduling, mandatory dedicated telemetry infrastructure, automated backup scheduling/retention orchestration, destructive permanent user-data deletion and purge workflows, and general-purpose background-job/workflow administration are excluded. Local operator maintenance and lightweight diagnostics remain in scope.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Operational performance, resource constraints, supported workloads and objectively verifiable scenario/measurement targets | Section 3. |
+| Administrative authority and trust boundaries, account management, deployment versus user credential lifecycle, secret provisioning and restricted maintenance | Section 8 and backend SDD. |
+| Persistence migration tooling, model/runtime provisioning, supported provider integration and instrumentation technology, version compatibility and lifecycle | Section 9 and backend SDD. |
+| Supported environments, installation/topology, storage preservation, network isolation, hardware acceleration and resource/configuration strategy | Section 10 and deployment specifications. |
+| Startup/shutdown, readiness, dependency failure/degradation, controlled upgrade, recovery, observability and authorized maintenance/runbooks | Section 11 and backend SDD/deployment specifications. |
+| Backup/restore and migration procedures, administrative recovery controls and validation | Sections 7–9, 11, 13 and backend SDD. |
+| Exact administrative commands, invocation authorization, configuration/secret representation and implementation mechanisms | Backend SDD and deployment specifications. |
+| Verified installation, operational maintenance, restore, failure and upgrade acceptance evidence | Section 13 and implementation verification. |
+
+Section 2.9 is complete at the functional-requirement level. Detailed technology selections, operational specifications, architecture, implementation and verification remain pending.
+
+#### Section 2 closure
+
+**Owner-approved functional baseline (2026-12-22):** All nine functional domains are finalized. The SAD owns the canonical assigned identifiers SYS-FR-001–SYS-FR-155. Of these, 150 are active V1 functional requirements and five are reserved/deferred under D01-25.
+
+| Functional domain | Canonical identifier range | Active V1 | Deferred |
+|---|---|---:|---:|
+| 2.1 Identity and accounts | SYS-FR-001–SYS-FR-013 | 12 | 1 |
+| 2.2 Conversation management | SYS-FR-014–SYS-FR-029 | 15 | 1 |
+| 2.3 Model inference | SYS-FR-030–SYS-FR-047 | 18 | 0 |
+| 2.4 Context management | SYS-FR-048–SYS-FR-062 | 15 | 0 |
+| 2.5 Long-term memory | SYS-FR-063–SYS-FR-081 | 16 | 3 |
+| 2.6 Execution management | SYS-FR-082–SYS-FR-103 | 22 | 0 |
+| 2.7 Client interaction | SYS-FR-104–SYS-FR-121 | 18 | 0 |
+| 2.8 Data lifecycle | SYS-FR-122–SYS-FR-137 | 16 | 0 |
+| 2.9 Administration | SYS-FR-138–SYS-FR-155 | 18 | 0 |
+| **Total** | **155 assigned** | **150** | **5** |
+
+Deferred identifiers SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079 remain stable for traceability, carry no V1 acceptance/implementation obligations and MUST NOT be reused. D01-25 governs their exclusion and the associated non-destructive scope. Any subsequent new or changed functional requirement is subject to Section 0 change control. Section 2 approval establishes system-level functional authority, not finalized architecture, technology feasibility, component specifications, implementation or completed verification.
+
+Proceed to Section 3 — Quality Attributes and Constraints, using the approved product and functional baseline. Use the separate SYS-QA and SYS-CON identifier categories and Section 0 quality scenario and significant requirement conventions; establish measurable or objectively verifiable quality obligations with explicit environments, required responses, allocation and verification. Historical targets are reconciliation inputs, not automatically approved thresholds. Subsequent architectural, technology, deployment, security, operational and traceability design remains necessary before overall Phase 1 owner approval.
 
 ## 3. Quality Attributes and Constraints
 
