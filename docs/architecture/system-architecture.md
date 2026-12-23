@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-22 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Section 1 product baseline finalized; Sections 2.1–2.7 approved, reconciled with D01-25; system architecture in development |
+| Status | Section 1 product baseline finalized; Sections 2.1–2.8 approved, reconciled with D01-25; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.7 are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-121 are assigned, comprising 116 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.8–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Sections 2.1–2.8 are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-137 are assigned, comprising 132 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 2.9–13 remain under development. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 2.8 — Data lifecycle using the approved Section 1 and Sections 2.1–2.7 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-122; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
+**Current next action:** Develop Section 2.9 — Administration using the approved Section 1 and Sections 2.1–2.8 baseline and original Mimir design as a reconciliation input. Continue the canonical requirement sequence at SYS-FR-138; preserve deferred identifiers and specify applicability, rationale, allocation and verification. D01-25 excludes permanent user-data deletion and its associated purge/fence mechanisms; do not carry conflicting historical behavior into downstream design.
 
 
 ## 1. Purpose, Vision and Scope
@@ -527,7 +527,7 @@ The finalized scope integrates the approved D01-09–D01-25 decisions. The probl
 
 ## 2. Functional Requirements
 
-**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Sections 2.6–2.7 approved on 2026-12-22. Sections 2.8–2.9 pending design and owner review.
+**Status:** In development. Sections 2.1–2.3 approved on 2026-12-17; Section 2.4 approved on 2026-12-18; Section 2.5 approved and Sections 2.1–2.2 reconciled with D01-25 on 2026-12-21. Sections 2.6–2.8 approved on 2026-12-22. Section 2.9 pending design and owner review.
 
 This section specifies independently verifiable functional requirements derived from the approved Section 1 baseline. Requirement identifiers are stable and canonical here. Explicitly deferred identifiers remain reserved for traceability and carry no active V1 implementation or acceptance obligation; they MUST NOT be reused or interpreted as authorization to implement the deferred capability. Allocation identifies the system-level responsibility; detailed component allocation and acceptance evidence are established in subsequent architecture, SDD and verification development. Approval of a requirement does not constitute implementation or verification evidence. Pending headings do not authorize additional capabilities.
 
@@ -1755,15 +1755,15 @@ The execution baseline reconciles the original Mimir design (especially `STATE_M
 
 #### Historical technology and operational policy review inputs
 
-The following original choices remain candidates for the assigned design review. No parameter is fixed by this functional baseline and no component deployment topology is authorized by the table.
+The following original choices are review inputs; operation identity and standalone-result retention periods have since been approved in Section 2.8. Other parameters remain candidates for the assigned review, and no component deployment topology is authorized by the table.
 
 | Concern | Historical candidate | Assigned design review |
 |---|---|---|
 | Durable background-work coordination | PostgreSQL-backed queue with short transactions, claim locks and leases (including SKIP LOCKED as candidate); no dedicated broker | Sections 5, 7, 9 and backend SDD |
 | Worker claim lease and heartbeat | 2-minute lease; 30-second heartbeat | Backend SDD; operational constraints in Sections 3 and 11 |
 | Background retry scheduling | 5 attempts; initial 5-second backoff capped at 5 minutes | Backend SDD; Section 11 |
-| Operation identity retention and expired evidence | 30-day identity retention plus additional 30-day known-expiry evidence; unresolved evidence preserved | Section 2.8, Sections 7–8, 11 and backend SDD |
-| Standalone result retention | 7 days | Section 2.8 and backend SDD |
+| Operation identity retention and expired evidence | Approved in Section 2.8: 30 days from resolution plus additional 30-day known-expiry evidence; unresolved evidence preserved (SYS-FR-126–SYS-FR-127) | Sections 6–8, 11 and backend SDD for detailed mechanisms |
+| Standalone result retention | Approved in Section 2.8: seven days from authoritative terminal outcome (SYS-FR-124), preserving active/unresolved evidence | Sections 6–8, 11 and backend SDD for detailed mechanisms |
 | Streaming transport | REST and SSE with replace-all snapshot and coherent live handoff | Section 6 and backend SDD |
 | Checkpoint frequency | Configurable | Section 3 and backend SDD |
 
@@ -2000,11 +2000,194 @@ Direct access to provider internals or databases by clients, LAN or public/exter
 | Operation/run recovery and temporary-state retention, supported full history export, cleanup and expiry | Section 2.8 and backend SDD; client export formatting and local recovery metadata retention in client SDDs. |
 | CLI/TUI interaction policies, navigation/selection, local credentials/recovery journal, terminal rendering and future web client implementation | Separate future client SDDs; not part of backend implementation. |
 
-Section 2.7 is complete at the functional-requirement level. Begin Section 2.8 — Data lifecycle at SYS-FR-122. Detailed communication architecture, contract replacement/reconciliation, security mechanisms, client implementation, backend implementation and verification remain pending.
+Section 2.7 is complete at the functional-requirement level. Detailed communication architecture, contract replacement/reconciliation, security mechanisms, client implementation, backend implementation and verification remain pending.
 
 ### 2.8 Data lifecycle
 
-*Pending:* Determine required persistent-state retention, bounded operational cleanup, backup, recovery and supported export capabilities within D01-25. Permanent user-data deletion and purge are excluded from V1.
+**Status:** Owner-approved, 2026-12-22. All sixteen requirements SYS-FR-122–SYS-FR-137 and the proposed retention and restoration policies were approved without modification or additional considerations.
+
+This section reconciles the original Mimir `docs/decisions/FINAL_V1.md`, `backend/DATABASE_DESIGN.md`, `backend/OPERATIONS.md`, and historical T21, T23, T35–T37 and T39 briefs with Sections 1 and 2.1–2.7. D01-25 supersedes historical permanent conversation deletion, individual memory deletion, account purge and associated deletion-fence replay. Retain ordinary operational cleanup, provider-managed correction and consolidation, coordinated on-demand backup, controlled restoration, authorization revalidation and safe execution recovery. Canonical data, provider-managed memory and operational data are distinct lifecycle classes, not requirements for separate physical stores.
+
+#### SYS-FR-122 — Data lifecycle classification
+
+- **Requirement:** Mimir MUST distinguish canonical persistent application data, provider-managed memory state and operational execution data. Each category MUST be governed by an explicit retention and maintenance policy consistent with its authoritative ownership and recovery obligations.
+- **Applicability:** All information persisted by Mimir and its integrated providers.
+- **Rationale:** Prevent temporary operational cleanup from becoming an unintended destructive user-data operation (D01-17, D01-25).
+- **Allocation:** Data and information architecture, persistent-state management and provider integration.
+- **Verification:** Classify persisted information and demonstrate that its retention and cleanup behavior follows the applicable lifecycle policy.
+
+#### SYS-FR-123 — Durable canonical data retention
+
+- **Requirement:** Mimir MUST preserve canonical persistent user information across ordinary service restarts, upgrades, reinstallation, conversation archiving and account disablement. Canonical conversation history and persistent user accounts MUST NOT be subject to automatic time-based expiration.
+- **Applicability:** User accounts, projects, conversations, message history and their authoritative relationships.
+- **Rationale:** Preserve durable personal information and the non-destructive lifecycle approved under D01-25 (SYS-FR-010, SYS-FR-020–SYS-FR-022, SYS-FR-029).
+- **Allocation:** Canonical persistence and deployment lifecycle management.
+- **Verification:** Perform restart, upgrade, archive/restore and disable/reactivate scenarios and verify that canonical user information remains intact. Verify that empty-project deletion remains permitted under SYS-FR-018 without implicit conversation or managed-memory deletion. Provider-internal correction and consolidation remain distinct from canonical archive retention.
+
+#### SYS-FR-124 — Bounded standalone inference retention
+
+- **Requirement:** Mimir MUST retain sufficient protected standalone inference state to support execution, inspection, cancellation and recovery within an explicitly bounded retention period. Expiration of standalone inference artifacts MUST NOT create canonical conversation history or memory-ingestion obligations.
+- **Applicability:** Standalone inference inputs, provisional checkpoints, completed results and associated operational records.
+- **Rationale:** Support recoverable one-shot inference without creating an indefinite secondary conversation archive (D01-18, SYS-FR-053, SYS-FR-082, SYS-FR-091–SYS-FR-093).
+- **Allocation:** Execution management and operational-state lifecycle management.
+- **Verification:** Recover a standalone run within its supported retention period and verify that expired artifacts become unavailable without introducing archive or ingestion records. Verify seven-day terminal result retention measured from the authoritative terminal outcome, minimal necessary input retention, protection of active/unresolved execution and distinct operation-identity retention.
+
+#### SYS-FR-125 — Bounded execution and diagnostic retention
+
+- **Requirement:** Mimir MUST apply explicit, bounded retention policies to operational execution artifacts and diagnostic information that are not required for canonical persistence or unresolved execution recovery.
+- **Applicability:** Conversational execution checkpoints, resolved job details, diagnostic records, logs and transient execution metadata.
+- **Rationale:** Prevent indefinite growth of operational data and unnecessary duplication of sensitive information (SYS-FR-047, SYS-FR-062, SYS-FR-091, SYS-FR-098).
+- **Allocation:** Execution management, observability and operational maintenance.
+- **Verification:** Exercise expiration of eligible operational artifacts and verify that canonical history, required provenance and recoverability remain unaffected. Verify ordinary diagnostics do not retain full assembled prompts, duplicated transcripts or memory contents.
+
+#### SYS-FR-126 — Accepted-operation identity retention
+
+- **Requirement:** Mimir MUST retain accepted-operation identities and their associated recovery evidence for an explicitly defined recovery period. Following expiration of the recoverable operation record, Mimir MUST retain sufficient bounded expiration evidence to distinguish known expired operations from unknown operations.
+- **Applicability:** Recoverable project creation, conversation creation, branching and inference operations.
+- **Rationale:** Prevent unintended duplicate operations and support reliable recovery following ambiguous acknowledgements (SYS-FR-027, SYS-FR-084–SYS-FR-085, SYS-FR-118).
+- **Allocation:** Operation recovery and durable execution state.
+- **Verification:** Exercise accepted-operation lookup during the approved 30-day recovery period from resolution, the following 30-day known-expiry evidence period, and after expiry-evidence cleanup. Verify that unresolved work retains necessary evidence, creation-only operations may resolve immediately at acceptance, inference ordinarily resolves at an authoritative terminal outcome, and unknown lookup does not imply nonacceptance. Expiration evidence is distinct from user-data deletion tombstones excluded by D01-25.
+
+#### SYS-FR-127 — Unresolved execution evidence preservation
+
+- **Requirement:** Mimir MUST preserve operational information required to reconcile unresolved inference operations and background execution obligations. Ordinary retention and cleanup mechanisms MUST NOT remove evidence necessary to determine whether an external operation was executed or safely resolved.
+- **Applicability:** Ambiguous inference outcomes, unfinished jobs, unresolved managed-memory mutations and uncertain operation acceptance.
+- **Rationale:** Prevent cleanup from causing duplicate provider execution, duplicate billing or inconsistent managed-memory processing (SYS-FR-070, SYS-FR-084–SYS-FR-085, SYS-FR-096–SYS-FR-100).
+- **Allocation:** Execution management and operational-state persistence.
+- **Verification:** Advance retention boundaries while an operation or memory mutation remains unresolved and verify that necessary recovery evidence is retained. Verify that unresolved obligations are not silently discarded and may remain held for authorized operator reconciliation.
+
+#### SYS-FR-128 — Safe operational cleanup
+
+- **Requirement:** Mimir MUST support controlled cleanup of eligible expired operational information without removing authoritative canonical user data, invalidating active execution or compromising unresolved recovery obligations.
+- **Applicability:** Operational expiration, bounded maintenance and cleanup processes.
+- **Rationale:** Maintain deployment stability and prevent unbounded storage growth while preserving the non-destructive data lifecycle (D01-24–D01-25, SYS-FR-124–SYS-FR-127).
+- **Allocation:** Data lifecycle management, execution coordination and authorized maintenance.
+- **Verification:** Exercise concurrent cleanup and execution, expired and nonexpired records, multiple ownership scopes and repeated maintenance operations. Verify canonical data, required provenance and active/unresolved recovery evidence are preserved. Exact scheduling, transaction boundaries, batch sizing and maintenance interfaces remain downstream.
+
+#### SYS-FR-129 — Credential and authorization data lifecycle
+
+- **Requirement:** Mimir MUST support lifecycle management of authentication and provider-authorization information independently of canonical user-data retention. Expired or revoked credentials MUST NOT regain authorization through ordinary retention, cleanup or subsequent use.
+- **Applicability:** Mimir sessions, password credentials, provider connections and associated secret material.
+- **Rationale:** Preserve secure access management without introducing permanent account deletion (D01-13, D01-25, SYS-FR-009–SYS-FR-013, SYS-FR-036–SYS-FR-037, SYS-FR-047).
+- **Allocation:** Identity management, provider connection management and security enforcement.
+- **Verification:** Expire and revoke sessions, replace credentials and remove authorized provider connections; verify invalidated credentials cannot authorize execution and required historical inference provenance remains intact without unnecessarily retaining obsolete credentials.
+
+#### SYS-FR-130 — Coordinated on-demand backup
+
+- **Requirement:** Mimir MUST support authorized, coordinated on-demand backup of the persistent information necessary to restore a functioning deployment, including canonical application data and the persistent state required by the selected managed-memory provider.
+- **Applicability:** Deployment-authorized backup operations.
+- **Rationale:** Protect durable personal information and managed memory against host failure, storage failure and deployment recovery (D01-10, D01-24–D01-25, SYS-FR-065, SYS-FR-081).
+- **Allocation:** Deployment operations, persistence management and managed-memory integration.
+- **Verification:** Produce a coordinated backup containing the required application and provider state and demonstrate that it is suitable for restoration. Verify manual offline/quiescent coordination, preservation of required execution and ingestion obligations, validation before reporting success and safe service resumption.
+
+#### SYS-FR-131 — Backup completeness and integrity
+
+- **Requirement:** Mimir MUST establish verifiable completeness, integrity and compatibility information for each supported coordinated backup. Incomplete, inconsistent or incompatible backup artifacts MUST NOT be represented as valid recoverable backups.
+- **Applicability:** Application and managed-memory provider backup artifacts.
+- **Rationale:** Prevent backup success from being reported when required recovery information is missing or inconsistent (SYS-FR-075, SYS-FR-081, SYS-FR-130).
+- **Allocation:** Deployment maintenance and provider-specific backup integration.
+- **Verification:** Exercise valid backups, missing components, corrupted artifacts and incompatible configuration or storage versions. Verify the recovery point, required components and relevant compatibility information, including applicable embedding configuration, are identifiable. Manifest and checksums are detailed design candidates.
+
+#### SYS-FR-132 — Backup confidentiality and protection
+
+- **Requirement:** Mimir MUST protect backup artifacts against unauthorized access and MUST support encrypted backup retention. Backup protection MUST NOT depend on exposing secret decryption material within the backup artifact itself.
+- **Applicability:** Canonical application data, managed-memory state and protected operational information included in backups.
+- **Rationale:** Backups may contain the complete private information of multiple users and therefore require protection comparable to the running deployment (SYS-FR-001, SYS-FR-066, SYS-FR-130).
+- **Allocation:** Deployment security and backup management.
+- **Verification:** Verify authorized backup creation and restoration, rejection of unauthorized decryption and failure when required recovery keys are unavailable. Encryption mechanisms, key management and treatment of sensitive provider credentials belong in Sections 8 and 11.
+
+#### SYS-FR-133 — Controlled and validated restoration
+
+- **Requirement:** Mimir MUST support an authorized restoration procedure that establishes a consistent application and managed-memory recovery point before the restored deployment is made available for ordinary use. Failed or incomplete restoration MUST NOT expose an inconsistent deployment as operational.
+- **Applicability:** Host recovery, deployment replacement and restoration of a previous coordinated backup.
+- **Rationale:** Preserve canonical history, memory recoverability, ownership boundaries and execution consistency (SYS-FR-020–SYS-FR-023, SYS-FR-065–SYS-FR-066, SYS-FR-081, SYS-FR-130–SYS-FR-132).
+- **Allocation:** Deployment operations, persistence management and provider integration.
+- **Verification:** Restore a representative backup into an isolated or quiescent deployment; validate canonical history, branch integrity, memory retrieval, required operational state and user isolation before enabling service. Verify explicit authorization for replacing existing state and truthful disclosure of the selected recovery point and possible loss of subsequent information.
+
+#### SYS-FR-134 — Restored authorization integrity
+
+- **Requirement:** Mimir MUST establish valid authentication and provider-authorization state before allowing a restored deployment to accept authenticated client activity or initiate provider execution. Restoration MUST NOT automatically reactivate stale sessions or rely on obsolete provider authorization.
+- **Applicability:** Identity, session and provider-connection recovery from backup.
+- **Rationale:** Prevent rollback of access-control state from unintentionally restoring previously revoked access (SYS-FR-009–SYS-FR-013, SYS-FR-037, SYS-FR-101–SYS-FR-102, SYS-FR-129).
+- **Allocation:** Identity management, provider connection management, security and deployment recovery.
+- **Verification:** Create a backup, subsequently revoke sessions or change account/provider authorization, and restore the earlier backup; verify that stale authorization does not automatically regain validity. Verify pre-restoration session invalidation, fresh authentication, administrator confirmation of restored account access status, fail-closed uncertain account/password state and revalidation or renewed authorization of restored provider connections before use.
+
+#### SYS-FR-135 — Restored execution and ingestion consistency
+
+- **Requirement:** Mimir MUST reconcile restored inference runs, accepted-operation records and managed-memory ingestion obligations before resuming execution. Restoration MUST NOT automatically replay external operations that may have executed after the selected backup recovery point.
+- **Applicability:** Restored interactive runs, asynchronous background jobs and external provider operations.
+- **Rationale:** Prevent duplicate inference, remote-provider charges and inconsistent memory mutations following restoration (SYS-FR-070, SYS-FR-085, SYS-FR-096–SYS-FR-100, SYS-FR-127, SYS-FR-133).
+- **Allocation:** Execution management, managed-memory integration and deployment recovery.
+- **Verification:** Restore a backup that predates the subsequent execution of an accepted inference run or memory-ingestion obligation; verify that potentially executed external work is not blindly replayed. Verify restored prior-pending state is not treated as proof of nondispatch after the recovery point; hold or safely reconcile ambiguous work, preserve relevant evidence and disclose possibly unavailable post-backup recovery information to clients. Unknown operation lookup does not authorize automatic resubmission.
+
+#### SYS-FR-136 — Authorized data retrieval and export
+
+- **Requirement:** Mimir MUST support authorized retrieval of its complete canonical conversation history and controlled enumeration of current provider-visible managed memories for the applicable inspection, export and maintenance capabilities.
+- **Applicability:** User-owned conversation history, read-only memory browsing and deployment-authorized memory migration or maintenance.
+- **Rationale:** Preserve data accessibility and portability without coupling clients to internal storage representations (SYS-FR-076, SYS-FR-081, SYS-FR-110, SYS-FR-116).
+- **Allocation:** Canonical client interfaces, data management and managed-memory integration.
+- **Verification:** Retrieve complete visible histories, including nested branches, and demonstrate complete controlled enumeration of current provider-visible memories or report explicit failure. Verify owner isolation, read-only user browsing and separate authorization of deployment maintenance; no public comprehensive account-export service or backend document-generation service is required.
+
+#### SYS-FR-137 — Controlled persistent-state migration
+
+- **Requirement:** Mimir MUST support controlled migration of persistent application and managed-memory state between supported deployment configurations, subject to validated compatibility and preservation of user ownership and authoritative information.
+- **Applicability:** Supported host replacement, deployment transfer, storage upgrades and approved provider migration scenarios.
+- **Rationale:** Support local-first deployment evolution and provider replaceability without tying durable personal information permanently to one hardware or software configuration (D01-10, D01-23–D01-24, SYS-FR-075, SYS-FR-081, SYS-FR-130–SYS-FR-136).
+- **Allocation:** Deployment maintenance, data architecture and provider integration.
+- **Verification:** Migrate a representative deployment to a supported target configuration and verify canonical history, memory recoverability, ownership isolation and required execution-recovery behavior. Validate specific source/target compatibility; no guarantee of universal provider interoperability, live migration or archive replay to reconstruct managed memory.
+
+#### Approved V1 retention policies
+
+The following functional retention boundaries were explicitly approved in Section 2.8 review (2026-12-22). Numerical periods in this table supersede the historical candidate status in Section 2.6; exact timestamp representation, scheduler cadence, eligibility checks, storage and contractual expiry responses remain downstream.
+
+| Information | Approved retention policy |
+|---|---|
+| Persistent user accounts | No automatic expiration; disable/reactivate without destroying persistent information. |
+| Projects | Retained unless an owned empty project is explicitly deleted under SYS-FR-018. |
+| Canonical conversations, history and inherited branch references | No automatic expiration; archived history remains retained and authorized retrieval remains supported. |
+| Provider-managed memory and required provider state | Durable provider-managed lifecycle; correction and consolidation remain provider-owned. No application-level time-based user-data deletion. |
+| Standalone terminal results | Seven days from authoritative terminal outcome; protected input/checkpoints retained as necessary for execution and applicable recovery, without prematurely removing required active or unresolved evidence. |
+| Resolved accepted-operation recovery identities | 30 days from resolution; creation-only operations may resolve at acceptance and inference ordinarily resolves at the authoritative terminal outcome. |
+| Known-expired operation evidence | Additional 30 days after recovery identity expiry; retain only necessary minimal expiry evidence, not original prompts or results. Then ordinary lookup may be unknown. |
+| Unresolved execution evidence and active execution state | Until safely resolved; retain information required to prevent unsafe replay or loss of durable obligations. |
+| Other execution artifacts and diagnostic information | Bounded according to approved obligations; exact periods assigned to detailed design, preserving necessary provenance and recovery evidence. |
+| Backup artifacts | Administrator-managed; no automated backup scheduling or retention orchestration in V1. |
+
+Operation identity retention and standalone result retention are independent: an accepted-operation identity can remain recoverable after its temporary result expires. A known expired record does not reconstruct input or permit new execution. After expiry evidence ages out, unknown does not establish nonacceptance. No automatic recreation of a previously ambiguous operation is authorized. These operation expiry records are operational retention evidence, not deletion fences or account/conversation/memory tombstones.
+
+Expiration of live operational data does not imply immediate removal of copies in existing administrator-managed backups. Restoration re-applies applicable operational expiration policies using the original retention clocks rather than restarting them. Protect required active and unresolved evidence consistent with SYS-FR-127 and SYS-FR-135.
+
+#### Reviewed lifecycle and restoration policies
+
+| Concern | Approved interpretation |
+|---|---|
+| Lifecycle authority | Canonical data is Mimir-owned; managed memory and its required persistent representation are provider-owned; temporary operational data is maintained according to purpose, recovery obligations and retention policy. Do not use cleanup to implement an excluded user-data purge. Provider-managed consolidation remains permitted (D01-17, D01-25, SYS-FR-122–SYS-FR-123). |
+| Operational cleanup | Expire eligible resolved operational records through controlled authorized maintenance while preserving canonical relationships, necessary provenance and active or unresolved evidence. Automatic operational cleanup remains in scope, distinct from automated backup retention. No indefinite ordinary raw assembled-prompt, transcript or memory-content logging. Exact bounded periods and cleanup mechanism remain downstream (SYS-FR-124–SYS-FR-128). |
+| Credential lifecycle | Revoke/expire sessions, replace passwords and remove provider connections without deleting canonical history or reactivating invalidated credentials. Preserve necessary non-secret historical connection identity for inference provenance without retaining obsolete credentials unnecessarily (SYS-FR-129). |
+| Backup coordination | Manual on-demand offline/quiescent backup only: stop new mutations, safely settle or hold execution and ingestion; capture a consistent required application/provider recovery point including required operational obligations and compatibility metadata; validate completeness/integrity, protect encrypted artifacts and resume service as appropriate. Identify all required provider-owned persistent state, not only a vector index. No separate distributed snapshot coordinator (SYS-FR-130–SYS-FR-132). |
+| Restore validation | Authorized isolated/quiescent restoration of one coordinated recovery point; validate data and branch integrity, provider compatibility, memory retrieval, ownership and required operational state before exposure. Explicit authorization is required when replacing existing state; disclose recovery point and potential loss of later data. Do not treat backup success as proof of a successful restore (SYS-FR-133). |
+| Restored authorization | Invalidate pre-restoration Mimir sessions; require fresh authentication. Require administrator confirmation of restored account access status before admitting affected users; keep uncertain account state or password validity disabled until resolved. Revalidate or renew restored remote provider authorization before use. No independently maintained security-event journal is required solely for this policy (SYS-FR-134). |
+| Restored execution | Distinguish ordinary restart using current durable evidence from restoration of older evidence. A job pending at the backup point might have run after it, so restored pending status alone cannot establish safe nondispatch. Reconcile or hold potentially executed work; no automatic remote generation or external mutation replay, no fabricated success and no silent provider substitution. Recover committed outcomes where available; communicate loss of post-recovery-point recovery evidence and preserve unknown-outcome safety. No independent replicated execution ledger required in V1 (SYS-FR-135). |
+| Portability | Owner-authorized complete history retrieval supports client-formatted export; read-only current memory browse and separately authorized complete provider-visible enumeration support maintenance/migration. Validate supported application/provider/embedding migration paths before claiming compatibility; no universal memory interchange format, public full-account export, live migration or historical conversation replay merely to reconstruct memory (SYS-FR-136–SYS-FR-137). |
+
+#### V1 backup, restoration and migration scope
+
+Manual coordinated on-demand backup, encrypted backups, integrity/completeness/compatibility validation, controlled offline restoration, authorization revalidation, restored execution reconciliation and supported deployment migration are included. Automated backup scheduling and automated backup-retention orchestration, continuous backup, point-in-time recovery, multi-host replication, formal V1 RPO/RTO targets, permanent user-data purge and deletion-fence replay are deferred. Restore drills and integrity validation remain required; no enterprise disaster-recovery service or guaranteed recovery of changes after the selected backup point is implied.
+
+#### Downstream design responsibilities
+
+| Concern | Assigned design boundary |
+|---|---|
+| Data ownership/classification, persistent relationships, canonical versus operational records, expiry state, data portability and migration representations | Section 7 and backend SDD. |
+| Authentication/session invalidation, account-status confirmation, provider credential revalidation and retention, backup security, encryption/key management and authorized maintenance | Section 8, Section 11 and backend SDD. |
+| Standalone expiry enforcement, accepted-operation lookup and expiry semantics, recovery evidence, safe cleanup eligibility, scheduling and transaction boundaries | Sections 6–8, 11 and backend SDD. |
+| Provider-specific backup, all required persistent state, embedding/other compatibility validation and supported storage/provider migration | Sections 7, 9–11, 13 and backend SDD. |
+| Deployment storage and persistent volumes, preservation during restart, upgrade/reinstallation and removal of software | Sections 9–10, 11 and backend SDD. |
+| Manual backup, manifest/checksum candidate, controlled restore and maintenance runbooks, recovery-point disclosure and execution reconciliation | Sections 8, 11, 13 and backend SDD. |
+| Full canonical history export and read-only provider-neutral memory browsing, controlled complete maintenance enumeration | Sections 6–9 and backend SDD; export formatting in separate client SDDs. |
+| Restore and migration acceptance, integrity/failure testing and verified compatibility | Sections 11 and 13 and backend SDD. |
+
+Section 2.8 is complete at the functional-requirement level. Begin Section 2.9 — Administration at SYS-FR-138. Detailed data and security architecture, provider-specific feasibility, operational workflows, implementation and verification remain pending.
 
 ### 2.9 Administration
 
