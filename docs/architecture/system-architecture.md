@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-22 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3.1 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Sections 3–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Sections 3.2–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3 — Quality Attributes and Constraints, starting with Section 3.1 — Performance and responsiveness, using finalized Sections 1–2 and original Mimir design as reconciliation inputs. Begin the separate quality attribute requirement sequence at SYS-QA-001; assign SYS-CON identifiers when establishing mandatory system constraints. Apply the Section 0 requirement and quality scenario templates, specify applicable environments and measurable or objectively verifiable outcomes, and obtain owner approval of proposed thresholds and trade-offs. Preserve the 150 active functional requirements and five deferred identifiers; D01-25 remains authoritative. Historical targets do not become normative solely through reuse.
+**Current next action:** Develop Section 3.2 — Resource efficiency, using finalized Sections 1–2, approved Section 3.1 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-013; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 12 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment/threshold decisions and agentic development and verification efficiency follow-up from Section 3.1.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,13 +2416,160 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Pending design and owner review.
+**Status:** Section 3.1 approved; Sections 3.2–3.13 pending design and owner review. Stage B performance baseline and final acceptance thresholds remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
 ### 3.1 Performance and responsiveness
 
-*Pending:* Establish expected latency and responsiveness in defined environments.
+**Status:** Owner-approved quality requirements and benchmark/verification policy (2026-12-22); reference environment, measured baseline and final numerical acceptance thresholds pending validation and owner approval.
+
+#### 3.1 scope and measurement authority
+
+The intended V1 operating environment is a modest single-host installation, supporting both local and remote inference and asynchronous managed-memory processing. Mimir's performance obligations distinguish application overhead from the inherent performance of the selected model, runtime, hardware, remote service and network. Neither remote inference nor local inference is the prescribed universal performance baseline. Responsiveness MUST NOT be achieved by weakening user isolation, durable acceptance, canonical history integrity, execution coordination, context-selection rules or managed-memory consistency.
+
+The original Mimir backend acceptance scenario PERF-01 is a reconciliation input for expected-user concurrency, first-output latency, scheduling delay, background-memory interference and streaming backpressure. Its requirement to determine release thresholds on selected hardware is retained. Historical CLI/TUI startup, rendering, input and cache targets belong to the future client SDD; they are not backend performance thresholds or authorization to implement a client in V1.
+
+**Two-stage performance specification:**
+
+- Stage A (this review): approve qualitative/observable performance requirements, representative workloads, measurement boundaries and initial engineering objectives. The numerical objectives below are design and investigation targets, not measurements, hardware-independent promises or finalized release gates.
+- Stage B (before release acceptance): select the supported reference environment and pin representative workloads, dependencies and configuration; measure the baseline and establish owner-approved numerical acceptance thresholds. Section 13 MUST track outstanding environment, workload and threshold decisions and their verification evidence. Agents MUST NOT silently adjust approved thresholds or workloads to accommodate a failing implementation, nor mark unmeasured targets as satisfied. Preliminary findings that warrant revised requirements follow Section 0 change control.
+
+#### 3.1 representative benchmark environments
+
+| Environment | Representative conditions and stimulus | Purpose |
+|---|---|---|
+| A — Controlled interactive | Supported single-host deployment on a documented SSD-equipped reference workstation; real canonical persistence and authenticated loopback interface; deterministic simulated inference and managed-memory dependencies with recorded bounded delays; warmed application; one authenticated user, available execution capacity, representative 100-message conversation, fixed context budget and bounded memory results. | Measure application overhead, durable acceptance/finalization, context assembly, execution scheduling and streaming without uncontrolled model performance. |
+| B — Controlled mixed workload | Same reference configuration; two distinct authenticated users with independent inference executions, active managed-memory ingestion, concurrent ordinary resource/status requests and multiple stream observers including a deliberately slow observer; deterministic dependency workloads and documented offered load. | Assess interference, queue behavior, independence, and streaming backpressure; not a declaration that two is the maximum or sufficient supported user count. |
+| C — Large-history workload | Same controlled setup with a versioned fixture containing a conversation history of at least 10,000 visible messages, representative inherited/nested branch histories and active and archived conversations; bounded resource pages, context budget and memory results. | Verify that ordinary pages and bounded context assembly do not require unnecessary full-history materialization. Full history retrieval/export is measured separately. |
+| D — Real inference characterization | Selected supported local and remote provider integrations exercised under documented models, workload, input/output size, context budgets, resource configuration and concurrency; distinguish cold and warm runtime conditions. Test local-only operation separately where relevant. Explicitly authorize credentials and any chargeable remote invocation. | Characterize end-to-end experience, local resource contention and provider-dependent latency rather than prescribing provider-independent model generation speed. |
+
+These are reproducible scenario classes. Pin the actual reference host, available CPU/GPU and memory, operating system, storage, runtime and dependency versions, fixture sizes, workload configuration, network location and instrumentation at Stage B. Record configuration differences when comparing results. The simulated dependencies MUST be deterministic and representative of the applicable interface and relevant delay/failure behavior; passing a controlled benchmark does not prove real-provider performance or compatibility.
+
+#### 3.1 measurement and verification policy
+
+**Measurement boundaries.** Measure separately, where applicable, durable request acceptance, time waiting for execution eligibility/capacity, eligible-to-dispatch scheduling delay, working-context preparation (including separate managed-memory/dependency timing), provider dispatch to first available output, subsequent provider generation, normalized output delivery, and durable successful finalization. Measure asynchronous managed-memory processing independently from interactive completion. Report end-to-end first observable output and terminal completion as separate user-visible outcomes. Do not attribute a network/provider delay to application processing or count concurrent stages twice as sequential elapsed time. Use consistent monotonic elapsed-duration measurement at the relevant observation boundary and correlate stages without exposing prompt bodies, credentials or other sensitive content. Document timeouts, cancellations and errors separately from successful latency; report failures and sample count, p50, p95 and maximum for applicable latency distributions, without selectively discarding slow observations. For controlled representative operations, aim for at least 100 observations per condition where practical; justify smaller or separately bounded real-provider samples. Separate warm/cold and controlled/real results; report and compare equivalent workloads.
+
+**Benchmark invocation and cadence.**
+
+- Benchmark verification MUST be repository-owned, repeatable, independently executable and selectable by relevant scenario or group, using documented development/test commands and versioned fixtures. The benchmark harness is part of engineering verification, not a required end-user client feature.
+- Routine implementation and pull-request verification MUST be capable of selecting affected controlled benchmarks and targeted regression tests rather than requiring the exhaustive benchmark suite on every task. Use a documented, traceable impact/risk selection policy; selected verification MUST cover the affected requirements and applicable cross-cutting invariants. Broader integration verification is required when risk or dependency impact warrants it, and at designated integration milestones; complete applicable system acceptance, regression and release performance evidence is required for release against the approved baseline. This policy does not authorize bypassing required repository checks, silently weakening verification or declaring unexecuted tests passed.
+- Real local hardware and remote-provider characterization MUST be explicitly invoked in an appropriate environment, including for release evidence. Routine CI and developer tests MUST NOT silently use personal subscription capacity, incur provider charges, require unrelated credentials or depend on nondeterministic external inference for controlled benchmark success. An authorized real-provider run has an explicit bounded workload and recorded environment and usage/cost evidence when available.
+- An operator MAY explicitly invoke a documented deployment performance characterization when establishing a local baseline or investigating a performance change after hardware, model, runtime or deployment configuration changes. It is not a mandatory benchmark during installation or service startup. Deployment prerequisite/compatibility validation and readiness checks remain distinct (SYS-FR-139, SYS-FR-149–SYS-FR-150).
+- V1 MUST NOT introduce an automatically scheduled or continually running synthetic production benchmark process. Lightweight, privacy-preserving passive instrumentation of actual execution and resource operations supplies ongoing operational visibility (SYS-FR-151–SYS-FR-152); it is not a synthetic workload or substitute for reproducible controlled and release verification.
+
+The exact testing tiers, selection and escalation rules, evidence reuse, agentic implementation workflow and CI strategy remain to be specified in Sections 3.9, 3.13 and 13 and the backend SDD/implementation governance. The intent is efficient verification without loss of architectural assurance. This section does not modify existing CI configuration or authorize a specific implementation.
+
+#### SYS-QA-001 — Reproducible performance measurement and attribution
+
+- **Requirement:** Mimir MUST support reproducible measurement of system performance under defined benchmark environments. Performance evidence MUST distinguish backend processing, execution queue delay, supporting dependency latency, model generation and output delivery. Performance verification MUST support independently executable, selectively applied benchmark scenarios in accordance with the benchmark invocation policy above.
+- **Applicability:** Backend resource and execution operations, including applicable model and managed-memory integrations; development, release verification and explicitly invoked deployment characterization.
+- **Rationale:** Establish reliable, actionable performance evidence that distinguishes application behavior from environmental and provider variability, without requiring continual synthetic production workloads or unnecessary benchmark execution on every implementation change.
+- **Allocation:** Cross-system observability and instrumentation; benchmark infrastructure and system verification (SYS-FR-047, SYS-FR-062, SYS-FR-151–SYS-FR-152); backend SDD, deployment and Section 13.
+- **Verification:** In environments A–D as applicable, submit representative resource requests and inference workloads with identifiable dependency delays. Correlate end-to-end and per-stage measurements, disclose differences and unsuccessful operations, reproduce controlled results under equivalent conditions and verify selective independent invocation. Verify that routine controlled runs do not require real-provider credentials or charges, and that ordinary deployment/startup does not launch synthetic benchmarking.
+
+#### SYS-QA-002 — Resource retrieval responsiveness
+
+- **Requirement:** Mimir MUST provide responsive retrieval of ordinary user-owned resource information independently of model-generation execution.
+- **Applicability:** Authenticated account, project, conversation and execution detail and bounded discovery/page requests; excludes unbounded export and initial password verification as equivalent latency cases.
+- **Rationale:** Keep ordinary interaction responsive even when generation is slow or ongoing.
+- **Allocation:** Canonical client interface, authorization and persistence (SYS-FR-019, SYS-FR-093, SYS-FR-107–SYS-FR-109).
+- **Verification:** In environment A, issue representative authenticated detail and bounded page requests using real canonical persistence. Initial engineering objective: p95 at most 150 ms from loopback request to response, including authorization and persistence, without a model-generation dependency. Characterize initial login/password verification separately without weakening secure password handling. Environment B exercises independence during active execution under SYS-QA-009.
+
+#### SYS-QA-003 — Durable request acceptance responsiveness
+
+- **Requirement:** Mimir MUST accept valid execution submissions and recover previously accepted identical operations promptly, without making acknowledgement dependent on completion of model inference or memory processing.
+- **Applicability:** Valid conversational and standalone submissions and identical accepted-operation recovery with admissible capacity and normal canonical persistence.
+- **Rationale:** Provide timely, authoritative acknowledgement without sacrificing atomic acceptance or idempotency.
+- **Allocation:** Execution admission, operation identity, durable storage and canonical client interface (SYS-FR-083–SYS-FR-085, SYS-FR-118).
+- **Verification:** In environment A, submit valid operations and replay matching accepted requests while deterministic model/memory processing is delayed. Measure acceptance and replay separately. Initial engineering objective: p95 at most 250 ms for each from authenticated request to acknowledgement. Confirm required durable commit precedes successful acknowledgement and no duplicate execution occurs.
+
+#### SYS-QA-004 — Execution scheduling responsiveness
+
+- **Requirement:** Mimir MUST initiate eligible accepted inference work promptly when the required execution capacity is available. Execution scheduling delay MUST be independently measurable from provider processing time.
+- **Applicability:** Eligible accepted inference work in a ready service with required capacity available; queued work awaiting capacity or eligibility is separately observable.
+- **Rationale:** Avoid idle scheduling delays and distinguish service scheduling overhead from model or dependency latency.
+- **Allocation:** Execution coordination, admission and scheduling (SYS-FR-082, SYS-FR-087–SYS-FR-089).
+- **Verification:** In environment A, accept eligible work with available capacity. Initial engineering objective: p95 at most 250 ms from availability of eligibility and capacity to execution start. Measure capacity/eligibility wait separately when present; verify no capacity limit or conversation exclusivity is bypassed.
+
+#### SYS-QA-005 — Working-context preparation responsiveness
+
+- **Requirement:** Mimir MUST assemble provider-ready working context with bounded processing overhead according to the approved context-selection and budgeting policies.
+- **Applicability:** Representative conversational and standalone context configurations, including eligible managed-memory retrieval and the applicable instruction hierarchy.
+- **Rationale:** Minimize avoidable pre-generation delay while preserving deterministic, authorized and model-aware context construction.
+- **Allocation:** Working-context assembly, conversation retrieval, managed-memory integration and inference adapter boundary (SYS-FR-048–SYS-FR-062).
+- **Verification:** In environment A, assemble a provider-ready context using fixed budgets, a representative history and bounded deterministic memory responses. Initial engineering objective: p95 at most 500 ms for controlled context preparation, with injected memory dependency delay documented. Attribute history retrieval, memory retrieval, selection/budgeting and serialization where applicable; real retrieval latency is separately characterized. Do not omit mandatory context or bypass selection policies to meet timing.
+
+#### SYS-QA-006 — Incremental streaming delivery responsiveness
+
+- **Requirement:** Mimir MUST forward available model-generated output promptly through its normalized streaming interface without unnecessarily buffering the complete response before delivery.
+- **Applicability:** Active subscribed inference streams and normally consuming loopback observers; slow or disconnected observers are independently exercised under SYS-QA-009.
+- **Rationale:** Preserve interactive streaming experience independently of overall model generation duration.
+- **Allocation:** Provider inference adaptation, execution output coordination and canonical streaming interface (SYS-FR-044, SYS-FR-090–SYS-FR-094).
+- **Verification:** In environment A, produce deterministic timed output incrementally and measure available output at the provider-adapter boundary to observation at the consuming loopback client. Initial engineering objective: p95 at most 100 ms incremental delivery overhead. Separate provider first-output time and subsequent generation from this measurement. Coalescing, if used, MUST preserve ordered content and responsiveness without violating checkpoint or lifecycle requirements.
+
+#### SYS-QA-007 — Execution observation and cancellation responsiveness
+
+- **Requirement:** Mimir MUST provide timely execution inspection, attachment, reattachment and cancellation acknowledgement independently of the duration of ongoing model generation.
+- **Applicability:** Authorized operations against accepted and active executions and their retained observations.
+- **Rationale:** Preserve client control and recoverable observation even during long-running inference.
+- **Allocation:** Execution inspection, observation, cancellation and canonical interface (SYS-FR-045, SYS-FR-093–SYS-FR-095, SYS-FR-119).
+- **Verification:** In environment A with ongoing deterministic provider generation, issue status, cancellation and observation attachment/reattachment requests. Initial engineering objectives: p95 at most 250 ms for status and authoritative cancellation acknowledgement, and at most 500 ms for a representative bounded attachment snapshot. Distinguish cancellation acknowledgement from actual provider cessation or terminal resolution; verify accepted lifecycle semantics.
+
+#### SYS-QA-008 — Durable finalization responsiveness
+
+- **Requirement:** Mimir MUST complete successful execution finalization promptly after the required successful provider outcome becomes available, without waiting for asynchronous managed-memory extraction or consolidation.
+- **Applicability:** Successfully completed conversational and standalone inference with normal canonical persistence.
+- **Rationale:** Make authoritative execution outcomes and committed history available promptly while keeping memory ingestion asynchronous.
+- **Allocation:** Execution lifecycle, durable outcome persistence and establishment of eligible managed-memory obligations (SYS-FR-021, SYS-FR-068, SYS-FR-086, SYS-FR-092).
+- **Verification:** In environment A, supply a successful provider outcome and delay subsequent memory processing. Initial engineering objective: p95 at most 250 ms from availability of the required provider outcome to authoritative durable successful finalization, including committed assistant content and atomically established eligible ingestion obligation where applicable. Verify that the delay does not postpone finalization and that durability and atomicity are preserved.
+
+#### SYS-QA-009 — Interactive responsiveness during background processing
+
+- **Requirement:** Mimir MUST preserve reasonable interactive responsiveness while performing asynchronous managed-memory processing and authorized operational maintenance. Background processing MUST NOT unnecessarily serialize or block independent interactive operations.
+- **Applicability:** Concurrent independent user workloads, background memory processing, slow observers and compatible authorized maintenance; explicitly quiescent operations such as controlled restoration are not required to operate concurrently.
+- **Rationale:** Prevent managed-memory and maintenance work from unduly blocking the assistant's interactive use; preserve independent execution and observation.
+- **Allocation:** Workload coordination, execution admission, background processing, resource scheduling and streaming delivery (SYS-FR-068–SYS-FR-070, SYS-FR-087–SYS-FR-088, SYS-FR-098, SYS-FR-128).
+- **Verification:** In environment B, run active memory processing alongside independent inference, ordinary authenticated reads/status and competing observers, including one deliberately slow consumer. Initial engineering objectives: p95 at most 300 ms ordinary representative resource/status responses and at most 200 ms incremental delivery to normally consuming observers. Compare with environment A; verify that a slow observer does not indefinitely block authoritative execution or independent observations. Exercise applicable compatible maintenance; characterize real hardware contention separately in D.
+
+#### SYS-QA-010 — Bounded responsiveness under overload and dependency delay
+
+- **Requirement:** Mimir MUST maintain explicitly bounded waiting behavior when a supporting dependency is slow or execution capacity is exhausted. Mimir MUST provide observable acceptance, rejection, degradation or authoritative failure outcomes according to the approved lifecycle policies.
+- **Applicability:** Capacity exhaustion, constrained concurrency and delayed or unavailable dependencies; not a universal upper bound on completion of accepted remote or local model generation.
+- **Rationale:** Avoid unbounded interactive blocking, ambiguous outcomes and unsafe retries during overload and partial dependency failure.
+- **Allocation:** Admission and execution lifecycle management, dependency deadlines, context degradation, error normalization and operational visibility (SYS-FR-046, SYS-FR-061, SYS-FR-088, SYS-FR-097, SYS-FR-121, SYS-FR-150).
+- **Verification:** In controlled A/B variants, exhaust configured capacity and inject dependency delays across the applicable configured deadline. Initial engineering objectives: p95 at most 250 ms for an admission rejection when rejection is the configured outcome and at most 250 ms additional handling following the injected deadline for the applicable observable response. Actual production limits/deadlines require later design approval; these targets do not authorize premature terminal outcomes, loss of accepted obligations, unsafe retry or implicit provider switching.
+
+#### SYS-QA-011 — Performance with large conversation histories
+
+- **Requirement:** Mimir MUST preserve bounded resource-retrieval and working-context processing behavior as canonical conversation histories grow, including histories containing inherited branch content.
+- **Applicability:** Ordinary bounded pages and budgeted context construction for large canonical conversations, including inherited histories; full history retrieval/export necessarily has workload-dependent total cost.
+- **Rationale:** Preserve practical responsiveness for a memory-oriented assistant retaining non-destructive canonical histories under D01-25.
+- **Allocation:** Canonical history/branch persistence, resource discovery and retrieval, context selection and budgeting (SYS-FR-020, SYS-FR-051, SYS-FR-055, SYS-FR-108, SYS-FR-110).
+- **Verification:** In environment C, exercise representative bounded pages at multiple history positions and inherited branches, and construct fixed-budget working contexts. Initial engineering objectives: p95 at most 500 ms for a representative bounded page and at most 750 ms for controlled context preparation. Compare with A, inspect resource behavior and verify avoidance of unnecessary full-history materialization for ordinary bounded operations. Preserve complete canonical history access and branch/instruction integrity; characterize full retrieval/export separately.
+
+#### SYS-QA-012 — Local and remote inference performance characterization
+
+- **Requirement:** Mimir MUST establish representative end-to-end performance measurements for its selected supported local and remote inference integrations under documented model, hardware, context and workload conditions. Real-provider benchmarks MUST follow the explicitly invoked, bounded and credential/usage-authorized benchmark policy above.
+- **Applicability:** First-class local inference, fully local operation and selected supported remote integrations, including applicable subscription-backed and metered provider modes and independently configured memory workloads, subject to approved provider feasibility.
+- **Rationale:** Establish realistic experience and resource expectations on selected deployments without assuming uniform provider speed, hardware capability or remote entitlement.
+- **Allocation:** Provider-neutral inference and memory workload integrations, observability, deployment/resource characterization and system acceptance (SYS-FR-030–SYS-FR-035, SYS-FR-042, SYS-FR-047, SYS-FR-071, SYS-FR-152).
+- **Verification:** In environment D, measure end-to-end first observable output and completion, distinguish queue/context and provider stages, record throughput where measurable and report input/output size and usage where available. Record selected model/version, quantization where applicable, runtime, workload, context, concurrency and relevant local/backend CPU, GPU and memory resource use; distinguish local cold model load from warm generation and concurrent background-memory interference. Remote characterization covers observable backend and network/provider boundaries, not unobservable remote compute resources. Explicitly bound remote calls and record usage/cost where available. Compare like configurations; do not set a universal TTFT or tokens-per-second threshold independent of the selected hardware/model/provider. Verify separately that controlled benchmarks and normal installation/startup do not invoke paid or subscription-backed inference to establish synthetic performance baselines.
+
+#### 3.1 downstream decisions and closure
+
+All twelve requirements SYS-QA-001–SYS-QA-012 are approved; the benchmark invocation and measurement policy is approved. Implementation and verification evidence are not yet established. In addition to the Stage B baseline decision, allocate these follow-up topics to the following sections:
+
+| Concern | Assigned design boundary |
+|---|---|
+| Reference host/resource profile, supported workload and concurrency expectations, contention and numerical acceptance thresholds | Sections 3.2–3.3, 3.13, 9–10, 13. |
+| Exact provider capability and local/remote feasibility, deadline and execution scheduling controls, passive timing instrumentation, diagnostic confidentiality | Sections 3.4, 3.6, 3.10, 5–6, 8–11 and backend SDD. |
+| Repeatable benchmark suite and risk-based targeted/regression verification, independence of deterministic tests and authorized real-provider checks, explicit escalation to broader checks | Sections 3.9, 3.13, 13 and backend SDD/implementation governance. |
+| Agentic development efficiency, including targeted task prompts and context acquisition, selective test execution, structured evidence and avoidance of repeated redundant verification | Sections 3.9, 3.13, 13 and backend SDD/implementation governance. |
+
+**Owner-directed follow-up (development efficiency):** The initial Mimir implementation experienced lengthy local and CI verification cycles and considerable agent token consumption. The design process MUST revisit both engineering verification cost and agent token/context efficiency before authorizing implementation. Review task-to-component-to-requirement/test traceability; deterministic impact/risk-based test selection and escalation for shared contracts, schema, security and common execution changes; targeted task prompts and progressive document/context loading; concise structured test evidence with detail on demand; reuse of verified evidence for the exact applicable revision where independent review permits; and caching/avoidance of repeated redundant runs. Measure baseline wall-clock and CI duration, test invocations, review/retry cycles, available agent token usage and verification effectiveness (including escaped defects) before setting improvement targets. CI compute time is distinct from agent token usage; repeated agent retrieval, log analysis and retries can increase both elapsed time and token use. Detailed governance and acceptance rules remain pending separate owner review; performance benchmarking policy above does not authorize agents to skip mandatory checks or substitute unverified claims for evidence.
+
+Proceed to Section 3.2 using SYS-QA-013 as the next unassigned quality identifier.
 
 ### 3.2 Resource efficiency
 
@@ -2454,7 +2601,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ### 3.9 Testability
 
-*Pending:* Define the system's verification and isolation requirements.
+*Pending:* Define the system's verification and isolation requirements, including the approved benchmark invocation policy and owner-directed low-overhead, traceable test selection and agentic development efficiency follow-up in Section 3.1.
 
 ### 3.10 Observability
 
@@ -2470,7 +2617,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ### 3.13 Quality attribute prioritization and trade-offs
 
-*Pending:* Reconcile competing requirements and document approved prioritization.
+*Pending:* Reconcile competing requirements and document approved prioritization, including verification/agent-token efficiency versus assurance and performance versus durability, isolation and reliability (Section 3.1).
 
 ## 4. System Context and Boundaries
 
@@ -2878,11 +3025,11 @@ D01-24 requires simple V1 infrastructure and a deliberate distinction between V1
 
 ### 13.4 Architectural verification methods
 
-*Pending:* Identify appropriate independent reviews, automated fitness checks and other system-level verification methods.
+*Pending:* Identify appropriate independent reviews, automated fitness checks and other system-level verification methods. Define traceable risk-based selection and escalation, independent evidence review/reuse and agentic development efficiency rules in accordance with Section 3.1, without weakening mandatory verification.
 
 ### 13.5 System-level acceptance criteria
 
-*Pending:* Establish acceptance outcomes and evidence derived from approved requirements.
+*Pending:* Establish acceptance outcomes and evidence derived from approved requirements, including the Stage B reference environment, measured baseline, owner-approved numerical thresholds and controlled/real-provider release evidence in Section 3.1.
 
 ### 13.6 Architecture decision records
 
