@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-22 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3.1 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.2 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Sections 3.2–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Sections 3.3–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.2 — Resource efficiency, using finalized Sections 1–2, approved Section 3.1 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-013; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 12 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment/threshold decisions and agentic development and verification efficiency follow-up from Section 3.1.
+**Current next action:** Develop Section 3.3 — Scalability and concurrency, using finalized Sections 1–2, approved Sections 3.1–3.2 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-026; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 25 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, performance and resource budget decisions, and agentic development and verification efficiency follow-up from Sections 3.1–3.2.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Section 3.1 approved; Sections 3.2–3.13 pending design and owner review. Stage B performance baseline and final acceptance thresholds remain pending.
+**Status:** Sections 3.1–3.2 approved; Sections 3.3–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, numerical resource budgets and final acceptance thresholds remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -2573,7 +2573,167 @@ Proceed to Section 3.2 using SYS-QA-013 as the next unassigned quality identifie
 
 ### 3.2 Resource efficiency
 
-*Pending:* Establish relevant resource consumption constraints.
+**Status:** Owner-approved (2026-12-22), SYS-QA-013–SYS-QA-025; numerical resource budgets and measured reference profiles remain pending technology and deployment design and baseline verification.
+
+#### 3.2 scope and resource management strategy
+
+Mimir's resource efficiency obligations apply to a modest single-host personal deployment, with local and remote inference as first-class capabilities (D01-10, D01-14, D01-24). The original Mimir architecture provides reconciliation inputs: independent model workload configuration, separate interactive and background worker coordination, bounded queues and stream buffers, short persistence transactions, conservative local inference concurrency, lightweight telemetry and actual verification of hardware acceleration. Its historical Ollama-only inference restriction is superseded. The original Qwen3-Embedding-4B configuration is a technology-selection input, not a newly approved resource or embedding-model decision.
+
+Retain independent configuration of conversational generation, managed-memory generation and embedding generation (SYS-FR-042, SYS-FR-071, SYS-FR-075). Each may have different computational characteristics, capacity and latency needs. Conversational and managed-memory generation can use independent model selections and authorized provider connections; remote managed-memory generation remains subject to approved feasibility. Embeddings remain local in V1. The fully local mode MUST support all approved model workloads on suitable hardware without requiring a remote connection. Remote selection MUST NOT implicitly substitute the memory or embedding model or use another user's provider credentials.
+
+Use validated deployment configuration, conservative workload concurrency, bounded admission and queues, runtime-supported resource management, controlled resource-exhaustion behavior and lightweight resource visibility. Mimir coordinates workload demand within the supported provider/runtime boundary; it does not become a general-purpose model-serving or hardware-scheduling platform. Model loading, unloading, placement, residency and runtime-internal memory management ordinarily belong to the selected inference runtime, subject to its verified capabilities. Preserve operator control of model-resource provisioning and deployment policy (SYS-FR-144–SYS-FR-145). Resource optimizations MUST NOT weaken canonical durability, isolation, memory-provider ownership, embedding compatibility, required working context or execution integrity.
+
+#### 3.2 representative resource profiles
+
+Use the following reference configurations in conjunction with the controlled and real-provider benchmark environments established in Section 3.1. These are verification scenarios, not separate product architectures, mandatory installation variants or claims of measured suitability on any particular hardware.
+
+| Workload | Hybrid — local memory generation | Hybrid — remote memory generation | Fully local |
+|---|---|---|---|
+| Conversational generation | Remote | Remote | Local |
+| Managed-memory generation | Local | Separately authorized remote, subject to feasibility | Local |
+| Embedding generation | Local | Local | Local |
+| Canonical conversation persistence | Local | Local | Local |
+| Managed-memory persistence | Local | Local | Local |
+| Relative local model-resource demand (qualitative, dependent on selected workloads and models) | Moderate | Relatively low | Highest |
+
+A hybrid deployment need not provision a large local conversational model when conversational generation is remote. Required local supporting services, embeddings and any selected local memory-generation workload remain necessary for applicable functionality. The fully local profile is a production capability, not merely a diagnostic or test substitute. All profiles preserve the same canonical account, conversation and memory boundaries.
+
+#### SYS-QA-013 — Reproducible resource consumption characterization
+
+- **Requirement:** Mimir MUST support reproducible measurement of resource consumption under representative idle, interactive, background-processing and mixed-workload operating conditions.
+- **Applicability:** Backend services, persistence infrastructure, managed-memory infrastructure and locally hosted inference runtimes.
+- **Rationale:** Establish realistic hardware requirements and distinguish application resource consumption from model execution requirements.
+- **Allocation:** Deployment architecture, operational observability and verification infrastructure (SYS-QA-001, SYS-QA-012, SYS-FR-139, SYS-FR-152).
+- **Verification:** Under applicable Section 3.1 benchmark environments and Section 3.2 profiles, characterize CPU utilization, system memory, accelerator utilization and memory where measurable, persistent storage, storage I/O, network activity, active work and queue measurements. Distinguish application overhead from supporting infrastructure and local model workload consumption where observable; record environmental configuration and measurement limitations.
+
+#### SYS-QA-014 — Economical baseline infrastructure footprint
+
+- **Requirement:** Mimir MUST support deployment on a single personal computing host without requiring infrastructure unrelated to its approved V1 capabilities. A deployment relying on remote conversational generation MUST NOT require provisioning a large local conversational model merely to support core backend operation.
+- **Applicability:** All supported V1 deployment configurations.
+- **Rationale:** Maintain practical self-hosting requirements and avoid infrastructure complexity disproportionate to a personal application (D01-10, D01-14, D01-24).
+- **Allocation:** System decomposition, technology architecture and deployment architecture (SYS-FR-138–SYS-FR-145).
+- **Verification:** Deploy and exercise an approved hybrid configuration without provisioning a local conversational model or unnecessary distributed infrastructure. Verify required supporting services, local embeddings and selected memory workloads remain functional. Confirm no mandatory Kubernetes, distributed coordination or dedicated monitoring stack.
+
+#### SYS-QA-015 — Workload-specific resource configuration
+
+- **Requirement:** Mimir MUST support independently configurable resource and execution limits for conversational inference, managed-memory generation and embedding workloads, to the extent supported by their respective providers and runtimes.
+- **Applicability:** Local and remote model workloads.
+- **Rationale:** Different model workloads have different computational characteristics, latency expectations and usage costs.
+- **Allocation:** Inference integration, managed-memory integration, execution management and deployment configuration (SYS-FR-040, SYS-FR-042, SYS-FR-071, SYS-FR-075, SYS-FR-088, SYS-FR-145).
+- **Verification:** Configure different workload models, applicable context/output limits, concurrency and background processing capacity. Verify that changing conversational inference configuration does not implicitly modify memory-generation or embedding configuration. Exercise supported provider/runtime controls and verify unsupported controls are not represented as enforced. Do not require Mimir to implement unavailable provider-internal resource controls.
+
+#### SYS-QA-016 — Bounded compute and memory resource consumption
+
+- **Requirement:** Mimir MUST constrain application-controlled workload admission and execution concurrency according to approved deployment resource limits. Mimir MUST provide observable and controlled behavior when available computational resources are insufficient to accept or execute additional work.
+- **Applicability:** CPU, system RAM, GPU and other supported accelerator resources.
+- **Rationale:** Prevent avoidable resource exhaustion and uncontrolled contention on modest personal hardware.
+- **Allocation:** Execution admission, workload coordination, deployment configuration and runtime integration (SYS-FR-088, SYS-FR-089, SYS-FR-145, SYS-QA-010).
+- **Verification:** Exercise workloads under constrained configurations and capacity exhaustion. Verify queueing, rejection or controlled resolution as appropriate without losing accepted durable execution obligations or implicitly substituting providers. This does not assert the ability to predict or prevent every operating-system-level out-of-memory condition; verify applicable interruption/recovery behavior separately.
+
+#### SYS-QA-017 — Efficient local model resource utilization
+
+- **Requirement:** Mimir MUST utilize locally hosted model resources without unnecessary duplication of model instances or avoidable repeated model initialization. Model residency and loading behavior MUST respect the capabilities and configuration of the selected local inference runtime.
+- **Applicability:** Locally hosted conversational, memory-generation and embedding models.
+- **Rationale:** Local model loading and simultaneous model residency can consume substantial memory and introduce avoidable latency.
+- **Allocation:** Local inference integration, runtime configuration and workload coordination (SYS-FR-031–SYS-FR-032, SYS-FR-042, SYS-FR-144, SYS-QA-012).
+- **Verification:** Under representative supported hardware, characterize repeated inference, cold and warm model execution, concurrent model requests and model changes. Verify no unnecessary application-controlled duplicate instances or initialization; document runtime-owned loading, unloading, accelerator placement, residency and observable memory behavior.
+
+#### SYS-QA-018 — Resource-bounded background processing
+
+- **Requirement:** Mimir MUST constrain managed-memory ingestion and other background processing workloads such that they do not unnecessarily exhaust resources required for interactive operations. Background-work resource limits MUST NOT cause accepted durable processing obligations to be silently discarded.
+- **Applicability:** Managed-memory extraction, consolidation and indexing, operational cleanup and other approved background processing.
+- **Rationale:** Managed memory must remain reliable without making the interactive assistant unresponsive.
+- **Allocation:** Background execution management and managed-memory integration (SYS-FR-068–SYS-FR-071, SYS-FR-080, SYS-FR-088, SYS-FR-098–SYS-FR-100, SYS-QA-009).
+- **Verification:** Accumulate a representative ingestion backlog while executing interactive inference. Verify bounded active background processing, continued interactive responsiveness and preservation of unresolved obligations. A temporary durable backlog within available storage and approved admission policy is permissible; resource limits do not authorize discarding committed ingestion obligations, unsafe reconciliation or unbounded admission.
+
+#### SYS-QA-019 — Bounded transient memory utilization
+
+- **Requirement:** Mimir MUST apply explicitly bounded resource-management policies to application-controlled transient data structures, buffers, caches and intermediate processing state. Ordinary bounded operations MUST NOT require unnecessary materialization of complete canonical conversation histories or managed-memory collections.
+- **Applicability:** Working-context assembly, streaming output, resource pagination, execution observation and temporary processing state.
+- **Rationale:** Prevent application memory consumption from growing unnecessarily with retained history or the number of processed requests.
+- **Allocation:** Data retrieval, context assembly, streaming, caching and execution-observation components (SYS-FR-051, SYS-FR-055–SYS-FR-058, SYS-FR-091, SYS-FR-094, SYS-FR-108, SYS-QA-006, SYS-QA-011).
+- **Verification:** Exercise large histories and messages, concurrent streams, slow consumers and repeated requests. Verify transient resource consumption follows applicable configured bounds, unused transient state is released and authoritative history, necessary checkpoints and recoverable observation remain intact.
+
+#### SYS-QA-020 — Bounded shared runtime resources
+
+- **Requirement:** Mimir MUST manage connections and other shared runtime resources according to explicit capacity and lifecycle policies, preventing uncontrolled allocation or indefinite resource retention.
+- **Applicability:** Database connections, provider connections, worker resources, event subscriptions and concurrent client requests.
+- **Rationale:** Resource leaks and unbounded connection allocation degrade or destabilize even relatively small deployments.
+- **Allocation:** Persistence integration, provider integration, execution management and canonical client interfaces (SYS-FR-088, SYS-FR-090, SYS-FR-094, SYS-FR-099, SYS-FR-103, SYS-QA-010).
+- **Verification:** Exercise repeated requests, connection failures, stream disconnections, concurrent operations and dependency delays. Verify allocations remain bounded and resources are appropriately released or reused. Specify exact connection-pooling, timeout, subscription and lifecycle mechanisms in the backend SDD.
+
+#### SYS-QA-021 — Efficient persistent data representation
+
+- **Requirement:** Mimir MUST avoid unnecessary duplication of durable application data and independently managed canonical representations where such duplication is not required for integrity, recoverability, indexing or supported provider behavior.
+- **Applicability:** Conversation history, conversation branches, execution records, managed-memory integration and operational diagnostics.
+- **Rationale:** Reduce storage growth while preserving clear authoritative data ownership.
+- **Allocation:** Data and information architecture, persistence design and managed-memory integration (SYS-FR-020–SYS-FR-021, SYS-FR-023–SYS-FR-025, SYS-FR-063–SYS-FR-065, SYS-FR-091, SYS-FR-123–SYS-FR-128).
+- **Verification:** Exercise conversation branching, historical editing, regeneration, memory ingestion and execution finalization. Verify existing canonical information is not unnecessarily copied or maintained as competing sources of truth. Preserve inherited immutable message-revision references, provider ownership of managed memories, bounded execution artifacts and avoidance of routine complete assembled-prompt retention. Necessary redundancy for indexing, backups and recovery remains permitted.
+
+#### SYS-QA-022 — Storage capacity and exhaustion management
+
+- **Requirement:** Mimir MUST provide sufficient visibility into persistent storage consumption and MUST exhibit controlled behavior when available storage capacity becomes insufficient for applicable operations. Mimir MUST NOT automatically delete canonical conversation history or user-owned managed memories to recover storage capacity.
+- **Applicability:** Canonical persistence, managed-memory persistence, execution recovery records, model storage, logs and backup operations.
+- **Rationale:** The non-destructive V1 user-data lifecycle under D01-25 makes long-term storage growth an expected system characteristic.
+- **Allocation:** Data lifecycle management, deployment architecture, operational observability and execution admission (SYS-FR-123–SYS-FR-128, SYS-FR-130–SYS-FR-135, SYS-FR-150, SYS-FR-152, SYS-QA-010).
+- **Verification:** Exercise representative storage growth and safely simulated storage exhaustion in an isolated test environment. Verify observable capacity problems, rejection or controlled failure of operations that cannot be durably completed, preservation of existing canonical data and necessary unresolved evidence, cleanup restricted to eligible operational artifacts, and appropriate recovery after capacity is restored. Preserve required durable acceptance and finalization semantics and provider-managed consolidation. V1 does not guarantee bounded total persistent data growth while retaining canonical history and managed memories indefinitely; storage growth must instead be observable, manageable and reasonably efficient.
+
+#### SYS-QA-023 — Efficient model token consumption
+
+- **Requirement:** Mimir MUST avoid unnecessary model input and output token consumption while preserving the approved working-context assembly, instruction precedence and model-generation behavior. Mimir MUST NOT reduce token consumption by silently truncating mandatory context or altering authoritative conversation content.
+- **Applicability:** Conversational inference and applicable managed-memory generation through local, subscription-backed and usage-based providers.
+- **Rationale:** Efficient token consumption improves remote usage efficiency, local inference performance and effective context-window utilization.
+- **Allocation:** Context management, inference integration and managed-memory integration within supported provider capabilities (SYS-FR-040, SYS-FR-042–SYS-FR-043, SYS-FR-047, SYS-FR-050–SYS-FR-062, SYS-FR-064, SYS-FR-071).
+- **Verification:** Inspect representative model requests to verify suppression of unnecessary duplicate context, model-aware budgeting, bounded optional history and retrieved memory, preservation of mandatory context, appropriate generation limits and accurate usage measurements where exposed by the provider. No optimization authorizes hidden provider switching, billable retry, mandatory-content truncation or changes to provider-owned extraction/consolidation semantics.
+- **Scope clarification:** This is runtime token consumption by use of Mimir. Agentic development token consumption and low-overhead engineering verification remain the distinct owner-directed follow-up in Section 3.1 for Sections 3.9, 3.13, 13 and backend SDD/implementation governance.
+
+#### SYS-QA-024 — Efficient embedding generation and retrieval
+
+- **Requirement:** Mimir MUST support efficient embedding generation and semantic memory retrieval while preserving the approved embedding-configuration consistency and managed-memory ownership requirements. Mimir MUST NOT introduce redundant application-managed embedding or indexing operations that duplicate responsibilities owned by the selected managed-memory provider.
+- **Applicability:** Managed-memory ingestion, consolidation and semantic retrieval.
+- **Rationale:** Embedding generation may remain a significant local computational and storage expense even when conversational inference is performed remotely.
+- **Allocation:** Managed-memory integration, embedding runtime configuration and technology architecture (SYS-FR-063–SYS-FR-065, SYS-FR-071–SYS-FR-075).
+- **Verification:** Characterize embedding resource consumption during ingestion and retrieval with a consistent approved configuration. Verify Mimir does not independently regenerate or persist redundant embeddings outside the managed-memory provider boundary. Preserve provider-owned extraction/indexing and applicable isolation and migration policies. Exact embedding model, dimensions, batching support and index configuration remain subject to Section 9 review and feasibility.
+
+#### SYS-QA-025 — Lightweight idle operation and operational overhead
+
+- **Requirement:** Mimir MUST maintain a reasonably small incremental resource footprint during periods of inactivity. Routine health monitoring, operational instrumentation and background coordination MUST NOT introduce disproportionate continuous computational or storage overhead.
+- **Applicability:** Running but substantially idle V1 deployments.
+- **Rationale:** A personal assistant should remain available without continuously consuming significant computing resources when unused.
+- **Allocation:** Backend lifecycle, operational observability, background execution and deployment configuration (SYS-FR-148–SYS-FR-152, SYS-QA-001).
+- **Verification:** Over a defined idle interval on a representative deployment, observe CPU utilization, memory consumption, storage activity and external requests. Verify absence of unnecessary ongoing model operations, excessive polling, unbounded diagnostic growth and synthetic performance workloads. Legitimate pending background work and runtime-managed model residency are not an assumption of zero idle consumption.
+
+#### 3.2 verification and quantitative resource budgets
+
+Extend the Section 3.1 methodology and gather applicable resource measurements during the same representative performance benchmark runs where practical, rather than duplicating workloads in an independent exhaustive suite. Preserve selective invocation, explicit real-provider authorization and release evidence policy.
+
+| Scenario | Primary resource measurements |
+|---|---|
+| Idle deployment | Baseline CPU, RAM and storage activity. |
+| Remote inference | Application and supporting-service overhead, network activity, input/output usage where available. |
+| Local inference | CPU/accelerator utilization, CPU/accelerator memory, model residency, warm/cold loading. |
+| Managed-memory ingestion | Incremental compute demand, storage growth, queue depth/age and resource contention. |
+| Mixed interactive workload | Contention, active execution capacity, transient resource consumption and responsiveness. |
+| Large conversation histories | Transient memory consumption, storage I/O and retrieval behavior. |
+| Resource exhaustion | Admission and observable failure behavior, durability and recovery. |
+
+The approved resource obligations do not establish universal numerical CPU, RAM, accelerator memory or storage targets. Do not infer hardware requirements from historical model selections or the owner's current hardware. Establish reference hardware, verified acceleration and selected model/provider/runtime and persistence configurations, supported concurrent workloads, idle and mixed-workload measurement intervals, and resource budgets during later technology, deployment and verification design. Distinguish application overhead, supporting infrastructure footprint and model workload consumption where observable; record measurement scope, host/runtime limits, workload and configuration. Measure representative baselines before owner approval of numerical resource acceptance criteria. Unsupported or unobservable metrics MUST be identified, not fabricated. No requirement is proven by the approval of this subsection.
+
+#### 3.2 exclusions and downstream decisions
+
+Advanced GPU scheduling, distributed model execution, automatic hardware-driven provider switching, Mimir-owned dynamic model quantization, automatic model selection based on available resources, sophisticated per-user compute quotas and accounting, automatic destructive storage reclamation, mandatory resource-monitoring infrastructure, predictive hardware capacity management and automated infrastructure scaling remain excluded from V1. Configuring supported models and bounded workload limits, observing resource pressure, preserving accepted obligations and authorized operational cleanup remain in scope.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Supported account and execution scale, concurrency limits, workload coordination and admission/queue policy | Sections 3.3–3.4, 3.13, 5–6, 9–11 and backend SDD. |
+| Efficient canonical storage, branch references, provider ownership, growth management, storage pressure and recovery | Sections 3.5, 7, 9–11 and backend SDD. |
+| Local runtime, model residency and hardware acceleration, embedding model/dimensions, compatibility, independent workload configuration | Sections 9–10 and backend SDD. |
+| Resource instrumentation, idle overhead and privacy, supported reference profiles and numerical resource budgets | Sections 3.10, 3.13, 9–11, 13 and deployment specifications. |
+| Selective combined resource/performance evidence, hardware/provider feasibility, resource-exhaustion and lifecycle verification | Sections 3.9, 13 and backend SDD/implementation governance. |
+
+All thirteen requirements SYS-QA-013–SYS-QA-025 are approved with no additional owner considerations. Implementation evidence, exact technology selections, supported reference resource profiles and numerical resource thresholds remain pending. Section 3.1's approved measurement, benchmark cadence and development-efficiency follow-up policies remain authoritative.
+
+Proceed to Section 3.3 — Scalability and concurrency, using SYS-QA-026 as the next unassigned quality identifier.
 
 ### 3.3 Scalability and concurrency
 
