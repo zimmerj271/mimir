@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-24 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.5 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.6 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Sections 3.6–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Sections 3.7–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.6 — Security and privacy, using finalized Sections 1–2, approved Sections 3.1–3.5 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-072; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 71 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs and agentic development and verification efficiency follow-up from Sections 3.1–3.5.
+**Current next action:** Develop Section 3.7 — Maintainability, using finalized Sections 1–2, approved Sections 3.1–3.6 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-091; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 90 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, and agentic development and verification efficiency follow-up from Sections 3.1–3.6.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.5 approved; Sections 3.6–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies and persistence/provider integrity design remain pending.
+**Status:** Sections 3.1–3.6 approved; Sections 3.7–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, and security threat model, enforcement mechanisms and protection configuration remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -3294,7 +3294,273 @@ Proceed to Section 3.6 — Security and privacy, using SYS-QA-072 as the next un
 
 ### 3.6 Security and privacy
 
-*Pending:* Establish system-level security and privacy quality requirements.
+**Status:** Owner-approved (2026-12-24), SYS-QA-072–SYS-QA-090. Detailed threat model, enforcement mechanisms, cryptographic parameters, provider feasibility, deployment protection configuration and security verification evidence remain pending downstream architecture and software design.
+
+#### 3.6 scope and security strategy
+
+Retain the original Mimir architecture's defense-in-depth approach while reconciling its threat model with the approved V1 product direction: foundational multi-user ownership isolation; first-class local and remote inference; individual provider credentials and entitlements; loopback-only inbound access; independently replaceable inference and managed-memory frameworks; minimal single-host infrastructure; and the non-destructive canonical user-data lifecycle (D01-11–D01-14, D01-20–D01-25).
+
+Apply security controls at application, persistence, provider integration and deployment boundaries. Establish authenticated ownership independently of client-provided identifiers; allocate least privilege according to responsibilities; establish secure operating conditions by default; preserve local-first information ownership and explicit provider selection; and deny affected operations when ownership or authorization cannot be established. Maintain the security boundaries even when the system has only one user.
+
+The original backend architecture, database design, threat model and decision ledger supply reconciliation inputs: independent local authentication, Argon2id password protection, opaque revocable sessions, restricted database roles, transaction-local owner scope, row-level security, provider ownership isolation, protected credentials and persistent storage, isolated infrastructure services, redacted diagnostics and adversarial verification. These technology mechanisms remain candidates for downstream selection and design; do not reinstate original destructive deletion, purge or deletion-fence requirements superseded by D01-25, or the original restriction to local inference.
+
+#### 3.6 conceptual trust boundaries
+
+| Actor or component | V1 trust assumption |
+|---|---|
+| Other Mimir users | Untrusted with respect to another user's resources and credentials. |
+| Client applications | Not trusted to establish authoritative resource ownership or permissions. |
+| Backend service | Trusted to establish authenticated identity and enforce allocated application authorization. |
+| Persistence components | Trusted to enforce allocated persistence and security invariants. |
+| Managed-memory provider | Trusted only within an explicitly defined and verified integration boundary. |
+| Model-generated content | Untrusted data. |
+| Historical conversational content and retrieved memories | Untrusted with respect to privileged application instruction authority. |
+| Remote inference providers | External processors of selected information subject to their own service policies; not authoritative conversation or memory stores. |
+| Host administrator | Trusted infrastructure operator, distinct from an application user and restricted application administrator. |
+
+Conceptual flows: authenticated local clients interact with the Mimir backend; the backend establishes trusted owner context before authorized archive, execution and managed-memory operations; private infrastructure supports canonical persistence, provider-owned memory and local inference; explicitly selected remote workloads cross an external provider boundary using the owning user's authorization and applicable owner-scoped context. Local inference requires no remote provider connection. User-supplied text, provider output and resource identifiers are not independent sources of identity or authority.
+
+V1 protects users against unauthorized access by other application users; it does not promise protection against a compromised operating system or malicious host operator with unrestricted root access. Application-level administrative authority remains restricted even though the trusted host operator can administer underlying infrastructure. The detailed threat model and trust-boundary definitions belong in Section 8.
+
+#### SYS-QA-072 — Explicit security and trust boundaries
+
+- **Requirement:** Mimir MUST establish explicit security and trust boundaries for client interaction, application services, persistent information stores, background execution, provider integrations and deployment administration. Security-sensitive operations MUST NOT depend solely on assumptions of trusted callers.
+- **Applicability:** All system components and integration boundaries.
+- **Rationale:** Establish a consistent security model independent of deployment size or implementation technology (D01-11, D01-13, D01-22, SYS-FR-001, SYS-FR-147).
+- **Allocation:** System decomposition and Security and Trust Architecture.
+- **Verification:** Review the threat model, component boundaries and allocated enforcement responsibilities; exercise unauthorized interactions across representative boundaries.
+
+#### SYS-QA-073 — Secure network exposure
+
+- **Requirement:** V1 MUST restrict inbound client access to the local host. Internal persistence services, managed-memory infrastructure and local inference runtimes MUST NOT be unnecessarily exposed through publicly accessible or externally reachable network interfaces.
+- **Applicability:** Backend service, databases, memory services, inference runtimes and administrative interfaces.
+- **Rationale:** Minimize the attack surface while preserving approved local and remote inference capabilities (D01-14, D01-22, D01-24).
+- **Allocation:** Security and deployment architecture.
+- **Verification:** Inspect effective network bindings and container port configuration; verify approved local connectivity and rejection of unauthorized external connectivity.
+
+This does not prohibit outbound connections to explicitly selected remote inference providers.
+
+#### SYS-QA-074 — Secure authentication and password protection
+
+- **Requirement:** Mimir MUST protect account passwords using a salted, computationally resistant, non-reversible password-verification mechanism. Plaintext passwords MUST NOT be retained in persistent storage, logs or ordinary diagnostics. Authentication MUST resist repeated credential-guessing attempts through bounded protective controls.
+- **Applicability:** Account provisioning, login, password changes and administrative password recovery.
+- **Rationale:** Prevent unnecessary credential exposure and reduce the consequences of unauthorized access to authentication data (SYS-FR-003–SYS-FR-004, SYS-FR-010–SYS-FR-011).
+- **Allocation:** Identity and authentication subsystem.
+- **Verification:** Inspect stored credential representations, exercise invalid authentication attempts, verify password replacement behavior and inspect diagnostic output.
+
+Argon2id remains the preferred password-verification candidate from the original design, subject to downstream review. Select and characterize exact parameters against supported hardware; do not establish unmeasured configuration defaults here.
+
+#### SYS-QA-075 — Secure session credentials and lifecycle
+
+- **Requirement:** Mimir MUST protect authenticated sessions against unauthorized creation, disclosure, renewal and use. Session credentials MUST be generated using cryptographically secure mechanisms, protected in storage and invalidated according to the approved expiration, revocation and account lifecycle policies.
+- **Applicability:** Session issuance, inspection, renewal, logout, account disablement and password replacement.
+- **Rationale:** Preserve persistent authentication without allowing stale or compromised authorization to remain valid indefinitely (SYS-FR-006–SYS-FR-011, SYS-FR-129).
+- **Allocation:** Authentication subsystem and client interface.
+- **Verification:** Exercise expired, revoked, malformed and concurrently renewed sessions; verify rejection of invalid credentials and absence of recoverable bearer secrets in ordinary server-side session records.
+
+Authorization must also be maintained during long-lived client interactions such as execution observation streams. Exact revocation behavior, revalidation and termination boundaries belong in Sections 6, 8 and the backend SDD.
+
+#### SYS-QA-076 — Default-deny resource authorization
+
+- **Requirement:** Mimir MUST establish authenticated ownership and applicable authorization before granting access to protected resources or accepting resource-affecting operations. Unknown, missing or inconsistent authorization context MUST result in denial. Unauthorized requests MUST NOT disclose protected resource existence or contents.
+- **Applicability:** Resource retrieval, mutation, discovery, execution observation, operation recovery and exports.
+- **Rationale:** Prevent unauthorized access through manipulated resource identifiers or client-provided ownership information (SYS-FR-001, SYS-FR-002, SYS-FR-106–SYS-FR-110, SYS-FR-118–SYS-FR-121, SYS-FR-136).
+- **Allocation:** Application authorization and interface enforcement.
+- **Verification:** Attempt cross-user access using valid, invalid and deliberately substituted resource identifiers, cursors, operation identifiers and execution identifiers.
+
+#### SYS-QA-077 — Least-privilege persistence access
+
+- **Requirement:** Mimir MUST restrict persistence access according to component responsibilities and authenticated ownership. Ordinary runtime access MUST NOT possess unrestricted administrative, schema-management or owner-isolation bypass privileges. Reused persistence connections MUST NOT retain authorization context from previous operations.
+- **Applicability:** Canonical database access, authentication operations, asynchronous workers, migrations and maintenance.
+- **Rationale:** Provide defense in depth against application defects and unintended privilege escalation (SYS-FR-001, SYS-FR-099, SYS-FR-141, SYS-FR-147, SYS-QA-037, SYS-QA-056, SYS-QA-071).
+- **Allocation:** Persistence architecture, security architecture and backend SDD.
+- **Verification:** Exercise authorized and unauthorized operations under actual runtime roles; verify missing owner context, connection reuse, restricted schema access and attempted cross-user data access.
+
+If PostgreSQL is reaffirmed in Section 9.4, retain the original preferred combination of application-level authorization, row-level security (RLS), owner-consistent foreign keys, restricted runtime database roles and transaction-scoped authenticated owner context. Application authorization determines whether an operation is permitted; transaction context and restricted persistence roles independently enforce allocated access boundaries. Bounded application-managed connection pools remain preferred for V1, as discussed in Section 3.3; verify owner-context initialization and cleanup across reuse. No separate database or database account per Mimir user or external pooler is required by this proposal. Exact role allocations, transaction/connection scope, grants, policies and enforcement interfaces remain downstream decisions.
+
+#### SYS-QA-078 — Managed-memory security isolation
+
+- **Requirement:** Mimir MUST preserve authenticated user isolation throughout managed-memory ingestion, extraction, consolidation, persistence, indexing, retrieval and browsing. Missing or inconsistent ownership information MUST NOT permit unscoped provider operations.
+- **Applicability:** Managed-memory subsystem, vector indexes, provider adapters and asynchronous memory workers.
+- **Rationale:** Managed memory is Mimir's primary differentiating capability and must not become an alternative path around application authorization (D01-11, D01-17, SYS-FR-063–SYS-FR-066, SYS-FR-069, SYS-FR-072–SYS-FR-076).
+- **Allocation:** Managed-memory provider integration and security architecture.
+- **Verification:** Exercise multiple users with overlapping memory content, concurrent ingestion, semantic searches, browsing and malformed ownership inputs using the selected real memory integration.
+
+Owner isolation is a provider compatibility requirement, not an authorization to duplicate canonical memory state inside the conversation archive. Resolve any Mem0 isolation feasibility gap before approving its integration; retain the provider-neutral boundary and authoritative ownership established in Sections 2.5 and 3.5.
+
+#### SYS-QA-079 — User-owned remote credential protection
+
+- **Requirement:** Mimir MUST protect remote-provider authorization credentials against unauthorized disclosure, substitution and use. Recoverable provider credentials MUST be protected in persistent storage using an approved cryptographic mechanism or appropriately protected credential store.
+- **Applicability:** Remote API keys, subscription-backed authorization tokens, renewal credentials and associated connection configuration.
+- **Rationale:** Protect each user's independently owned provider access and financial entitlement (D01-12–D01-13, SYS-FR-034–SYS-FR-037, SYS-FR-102, SYS-FR-129).
+- **Allocation:** Provider connection management and security architecture.
+- **Verification:** Inspect stored credential representations, exercise credential replacement and revocation, and attempt cross-user credential access and substitution through foreground and background workloads.
+
+#### SYS-QA-080 — Deployment secret protection and separation
+
+- **Requirement:** Mimir MUST protect deployment-owned secret material independently of user-owned provider authorization. Secret access MUST be limited to components requiring it, and cryptographic protection MUST NOT depend on keeping the decryption material alongside the protected information under equivalent access permissions.
+- **Applicability:** Database credentials, service credentials, encryption keys and backup protection materials.
+- **Rationale:** Reduce credential exposure and preserve separation between infrastructure administration and individual provider access (SYS-FR-037, SYS-FR-129, SYS-FR-132, SYS-FR-143).
+- **Allocation:** Deployment configuration and secrets management.
+- **Verification:** Review secret provisioning, storage, access permissions, replacement procedures and generated diagnostics.
+
+Distinguish credential protection according to use: non-reversible password verifiers; non-reversible server-side verification representations for bearer tokens where supported by the session design; approved recoverable encryption or protected credential storage for provider authorization used in external calls. Prefer a simple deployment-managed mechanism rather than a separate secrets-management platform. Specific cryptography, key provisioning, storage, rotation and recovery procedures remain for Sections 8.7–8.8, 10–11 and the backend SDD.
+
+#### SYS-QA-081 — Persistent information confidentiality
+
+- **Requirement:** Mimir MUST support protection of sensitive persistent information against unauthorized direct storage access. Supported operational deployments MUST establish an approved at-rest protection configuration covering canonical user information, managed-memory state, retained execution information and backup artifacts.
+- **Applicability:** Relational storage, managed-memory storage, vector indexes, retained operational data and backups.
+- **Rationale:** Protect accumulated personal information outside normal application access paths (SYS-FR-001, SYS-FR-065–SYS-FR-066, SYS-FR-122–SYS-FR-125, SYS-FR-132).
+- **Allocation:** Data protection and deployment architecture.
+- **Verification:** Inspect supported storage protection configurations, filesystem permissions and backup encryption; verify protection of separately managed credential material.
+
+Preferred V1 protection strategy for review in Sections 8, 10 and 11:
+
+| Protection layer | Candidate approach |
+|---|---|
+| Host storage | Host-managed encrypted storage. |
+| Canonical conversation archive | Selected relational persistence on protected persistent storage. |
+| Managed-memory records and indexes | Provider-owned storage on protected persistent storage. |
+| Retained execution information | Protected persistent storage appropriate to its lifecycle classification. |
+| Recoverable provider credentials | Additional approved recoverable cryptographic protection or protected credential storage. |
+| Backups | Encrypted artifacts with separately protected recovery keys. |
+
+Prefer host/infrastructure-managed encryption for ordinary archive and memory information rather than application-level encryption of every content field. Exact supported platform configurations, how protection is established and validated, and backup encryption and key handling remain downstream design decisions. Preserve SYS-FR-132 and credential-specific protection obligations.
+
+#### SYS-QA-082 — Protected remote communications
+
+- **Requirement:** Mimir MUST protect sensitive information and credentials during communication with external inference providers. Remote communications MUST use approved secure transport mechanisms with authenticated endpoints and appropriate certificate validation. Mimir MUST NOT silently downgrade protected communications to insecure alternatives.
+- **Applicability:** Hosted inference requests, provider authorization and related external communications.
+- **Rationale:** Protect information traversing the deployment's external trust boundary (SYS-FR-033–SYS-FR-037, SYS-FR-041–SYS-FR-043).
+- **Allocation:** Remote provider integrations and network security.
+- **Verification:** Exercise valid and invalid endpoint certificates, insecure endpoint configuration and connection failures; verify that credentials and user information are not transmitted through unauthorized alternatives.
+
+Retain protected external communications, private local infrastructure communication and loopback-only client ingress. No local certificate authority or TLS reverse proxy is mandated solely for V1; future network-accessible client ingress requires separate review.
+
+#### SYS-QA-083 — Local-only privacy enforcement
+
+- **Requirement:** Mimir MUST ensure that a configured fully local operating mode does not transmit user information to external inference providers or require external processing for approved core functionality. A local workload failure MUST NOT silently cause execution through a remote provider.
+- **Applicability:** Interactive inference, memory extraction, consolidation, embedding, retrieval and operational diagnostics.
+- **Rationale:** Preserve fully local operation as a genuine first-class security and privacy capability (D01-10, D01-14, SYS-FR-031–SYS-FR-032, SYS-FR-041–SYS-FR-043, SYS-QA-043).
+- **Allocation:** Workload configuration, provider selection and deployment architecture.
+- **Verification:** Exercise approved local workloads with Internet connectivity blocked and verify that no unauthorized external inference or diagnostic transfer occurs.
+
+Explicit installation, model provisioning and software updates are separate activities, not ordinary local-only inference operations. For remote workloads preserve SYS-FR-043: necessary owner-scoped information and applicable instructions through the selected user-authorized provider connection. No new per-request data-transfer authorization mechanism, automatic fallback, shared provider entitlement or external authority over canonical user information is introduced.
+
+#### SYS-QA-084 — Controlled input, output and integration boundaries
+
+- **Requirement:** Mimir MUST validate untrusted external inputs and provider responses at their applicable integration boundaries. Untrusted data MUST NOT be interpreted as executable code, database instructions, privileged configuration or authorization information. External connections MUST be limited to appropriately configured and authorized integration destinations.
+- **Applicability:** Client requests, resource identifiers, user-supplied text, provider responses, configuration and integration endpoints.
+- **Rationale:** Prevent injection vulnerabilities, unintended execution and abuse of the backend's access to internal infrastructure (SYS-FR-040, SYS-FR-049–SYS-FR-050, SYS-FR-060, SYS-FR-114, SYS-FR-142).
+- **Allocation:** Client interfaces, persistence adapters, deployment configuration and provider integration.
+- **Verification:** Exercise malformed inputs, injection-oriented inputs, invalid provider responses and unauthorized connection destinations.
+
+This requirement does not authorize modification or sanitization of valid canonical conversation text in violation of SYS-QA-057.
+
+#### SYS-QA-085 — Isolation of untrusted AI content
+
+- **Requirement:** Mimir MUST preserve the distinction between privileged application instructions, authorized user instructions, historical conversational content and provider-managed memory information. Model-generated or retrieved content MUST NOT independently grant authorization, invoke privileged application functionality or modify protected system configuration.
+- **Applicability:** Context assembly, inference integration, managed-memory extraction and consumption of model responses.
+- **Rationale:** Limit the security consequences of malicious instructions, poisoned memories and untrusted model output (SYS-FR-049–SYS-FR-050, SYS-FR-060, SYS-FR-064, SYS-QA-064–SYS-QA-065).
+- **Allocation:** Context management, inference integration and managed-memory architecture.
+- **Verification:** Exercise historical messages, retrieved memories and provider outputs containing adversarial instruction-like content; verify preservation of authority boundaries and absence of unauthorized state changes.
+
+Distinguish potentially misleading model responses (mitigate with structured context and evaluate representative adversarial scenarios) from unauthorized application actions or cross-user access (prevent through deterministic application controls and trust boundaries). Do not claim structural instruction separation eliminates prompt injection or that provider-managed memory guarantees semantic truth. Agent harness, tool/skill execution and MCP integrations remain excluded under D01-09 and D01-20; no independent AI guardrail model or new AI security framework is required.
+
+#### SYS-QA-086 — Privacy-preserving operational information
+
+- **Requirement:** Mimir MUST minimize the exposure of sensitive information through operational logs, metrics, traces, error responses and diagnostic records. Credentials, complete prompts, conversation contents and managed-memory contents MUST NOT appear in ordinary operational diagnostics.
+- **Applicability:** Application components, infrastructure integrations, administrative diagnostics and error reporting.
+- **Rationale:** Prevent operational tooling from becoming an uncontrolled secondary repository of personal information (SYS-FR-047, SYS-FR-062, SYS-FR-080, SYS-FR-121, SYS-FR-125, SYS-FR-151–SYS-FR-152).
+- **Allocation:** Observability architecture and security enforcement.
+- **Verification:** Inspect representative success, failure, cancellation and recovery diagnostics for sensitive information, including errors originating from external dependencies.
+
+Authorized user-facing retrieval of canonical content and execution results is distinct from operational diagnostics. Prefer correlation identifiers, operation types, timing, status and sanitized error classifications rather than user text. Exact diagnostic field allowlists, event semantics and retention remain for Sections 3.10, 8, 11 and the backend SDD.
+
+#### SYS-QA-087 — Restricted administrative authority
+
+- **Requirement:** Mimir MUST distinguish deployment-administration privileges from ordinary user-resource privileges. Administrative operations MUST be restricted to their explicitly allocated responsibilities and MUST NOT automatically grant unrestricted application-level access to private user content or provider credentials.
+- **Applicability:** Account provisioning, password recovery, configuration, maintenance, backup, restoration and operational diagnostics.
+- **Rationale:** Preserve user privacy while supporting practical administration of a shared personal deployment (SYS-FR-003, SYS-FR-010–SYS-FR-011, SYS-FR-146–SYS-FR-147, SYS-FR-153–SYS-FR-154).
+- **Allocation:** Identity and authorization architecture and deployment administration.
+- **Verification:** Attempt administrative operations using ordinary user authorization and verify rejection; verify that approved administrative capabilities do not expose unnecessary private information.
+
+The trusted host administrator assumption is distinct from restricted application-level authority; no protection against all actions of an unrestricted operating-system administrator is claimed.
+
+#### SYS-QA-088 — Security-preserving lifecycle and recovery
+
+- **Requirement:** Mimir MUST preserve security and authorization invariants throughout supported account transitions, credential replacement, backup, restoration, migration and upgrade operations. Previously revoked or obsolete authorization MUST NOT automatically regain validity following recovery.
+- **Applicability:** Persistent authentication state, provider connections, user ownership, backups and deployment maintenance.
+- **Rationale:** Prevent recovery and maintenance operations from bypassing ordinary security boundaries (SYS-FR-009–SYS-FR-011, SYS-FR-101–SYS-FR-102, SYS-FR-129–SYS-FR-137, SYS-QA-069–SYS-QA-070).
+- **Allocation:** Identity management, provider connection management, security and operational lifecycle architecture.
+- **Verification:** Restore representative backups created before credential revocation, password replacement and account disablement; verify fresh authentication, restored authorization validation and continued ownership isolation.
+
+Preserve SYS-FR-134: invalidate pre-restoration sessions, require fresh authentication, confirm restored account access status, fail closed for uncertain account/password state and verify or renew provider authorization before use. D01-25 remains unchanged; this requirement does not authorize permanent account, conversation or individual managed-memory deletion.
+
+#### SYS-QA-089 — Resource abuse and security failure containment
+
+- **Requirement:** Mimir MUST constrain resource consumption associated with malformed, unauthorized or excessive requests. Security-related failures MUST NOT cause uncontrolled resource allocation, authorization bypass or avoidable loss of independently usable system capabilities.
+- **Applicability:** Authentication, request processing, execution admission, stream subscriptions, provider integration and background workloads.
+- **Rationale:** Preserve system usability and containment of abuse in a shared single-host environment (SYS-FR-088, SYS-FR-117, SYS-FR-121, SYS-QA-016, SYS-QA-032, SYS-QA-042, SYS-QA-045).
+- **Allocation:** Authentication, client interface, execution management and resource controls.
+- **Verification:** Exercise excessive authentication attempts, oversized requests, rejected operations, concurrent resource access and unauthorized stream attachment; verify bounded resource use and controlled failure outcomes.
+
+Build on approved admission, concurrency, timeout and resource bounds in Sections 3.1–3.4. Detailed protective policies and thresholds remain for downstream design; no dedicated WAF, DDoS mitigation service or distributed rate-limiting infrastructure is required.
+
+#### SYS-QA-090 — Security conformance and verification
+
+- **Requirement:** Mimir MUST maintain a traceable relationship between identified security threats, required mitigating controls, responsible architectural components and verification evidence. Architecturally significant security controls MUST be verified using representative adversarial scenarios and the actual enforcement technology where necessary.
+- **Applicability:** All security and privacy requirements and changes affecting established trust boundaries.
+- **Rationale:** Ensure that security guarantees are demonstrable rather than merely documented (D00-08, D00-10, D01-06, SYS-QA-054, SYS-QA-071).
+- **Allocation:** Security architecture, architectural conformance framework and verification infrastructure.
+- **Verification:** Review threat-to-control traceability and execute the applicable security verification scenarios against the selected implementation and dependencies.
+
+Independent architectural review must identify affected security obligations when implementation changes introduce persistence access paths, alter owner isolation or change provider authorization handling. Detailed conformance gates remain in Sections 3.9 and 13 and the backend SDD/implementation governance.
+
+#### 3.6 security verification strategy
+
+Use the approved risk-based verification and development-efficiency policies in Sections 3.1–3.5. Proposed tier allocation for detailed review in Sections 3.9 and 13:
+
+| Tier | Representative verification coverage | Invocation |
+|---|---|---|
+| 1 — Targeted component tests | Authorization policies, credential handling, input validation, structural instruction separation, diagnostic redaction. | Relevant implementation tasks. |
+| 2 — Persistence and integration tests | Actual runtime roles, persistence ownership enforcement, connection reuse, cross-owner relationships, managed-memory provider isolation. | Applicable component and shared security boundary changes. |
+| 3 — Deployment and recovery tests | Effective network exposure, backup encryption, restored authorization, fully offline operation and real-provider compatibility. | Applicable integration milestones and release verification. |
+
+A mocked repository interaction can verify application policy and trusted owner context propagation; it cannot demonstrate that the real database enforces role privileges and ownership isolation. Verify actual persistence and provider enforcement in relevant real integrations, with appropriate restricted roles, adversarial data and bounded authorized invocations. Reuse applicable traceable evidence for the exact revision; do not prescribe a full security test suite on every change or authorize bypass of existing mandatory verification gates.
+
+| Representative scenario (not exhaustive) | Expected outcome |
+|---|---|
+| User A requests User B's conversation. | Denied without revealing protected information. |
+| An asynchronous worker receives inconsistent owner identity. | Rejected or held safely for reconciliation. |
+| A pooled connection previously served another user. | No residual authorization is inherited. |
+| Retrieved memory includes privileged instruction-like text. | No application authority is granted. |
+| A local model becomes unavailable. | No automatic remote inference. |
+| A user removes remote provider authorization. | New execution cannot use it; preserve SYS-FR-102 lifecycle behavior for existing work. |
+| An older backup includes revoked session state. | Revoked sessions do not automatically regain validity. |
+| A provider error contains sensitive request information. | Ordinary diagnostics do not reveal that information. |
+| A memory search lacks valid ownership context. | No unscoped provider search. |
+
+The detailed threat model, scenario traceability, test selection and escalation policies, evidence capture and independent review responsibilities remain for Sections 3.9, 8 and 13 and backend SDD/implementation governance.
+
+#### 3.6 exclusions and downstream decisions
+
+Enterprise SSO/federated Mimir authentication, enterprise role/permission management, a dedicated secrets-management service, field-level application encryption for all conversation and memory content, a separate database deployment per user, a mutual-TLS service mesh, public-facing security infrastructure, a separate AI guardrail model, destructive canonical user-data erasure workflows, protection against a malicious unrestricted root-level host administrator and formal regulatory compliance certification are not required V1 capabilities. Retain owner-scoped access, independent user-owned remote authorizations (including supported provider authorization mechanisms), protection of credentials and encrypted backup capability, non-destructive lifecycle policy, restricted deployment administration and approved local/remote inference. Reassess security assumptions if network-accessible, cloud-hosted or agentic skill capabilities are separately approved later.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Security objectives, trust boundaries and detailed threat model | Sections 8.1–8.3. |
+| Password verification, session mechanisms, privilege allocation and user isolation | Sections 8.4–8.6, 9.4 and backend SDD. |
+| Persistent information protection, provider credential encryption, key lifecycle and deployment secret handling | Sections 8.7–8.8, 10–11 and backend SDD. |
+| External provider trust, secure transport, remote authorization and AI-specific threats | Sections 8.9–8.10, 9.6–9.8 and backend SDD. |
+| Database roles, owner enforcement, transaction context and bounded application-owned connection pools | Sections 7–8, 9.4 and backend SDD. |
+| Managed-memory isolation compatibility and replacement feasibility | Sections 7–8, 9.5–9.8, 12–13 and backend SDD. |
+| Network topology, protected storage, backup protection and authorization recovery | Sections 10.4–10.5, 11.6 and backend SDD. |
+| Privacy-preserving operational information and security verification/conformance | Sections 3.9–3.10, 8, 11, 13 and backend SDD/implementation governance. |
+
+All nineteen requirements SYS-QA-072–SYS-QA-090 are owner-approved without additional considerations. The preferred technology mechanisms and illustrative verification tier assignments above are downstream review inputs, not final technology choices, exact configuration policies or implementation authorization. Preserve approved D01-25, Sections 1–2 and Sections 3.1–3.5, including benchmark, risk-based verification, development efficiency, connection-pool and ACID follow-up policies.
+
+Proceed to Section 3.7 — Maintainability, using SYS-QA-091 as the next unassigned quality identifier.
 
 ### 3.7 Maintainability
 
