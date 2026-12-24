@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-24 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.6 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.7 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Sections 3.7–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Sections 3.8–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.7 — Maintainability, using finalized Sections 1–2, approved Sections 3.1–3.6 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-091; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 90 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, and agentic development and verification efficiency follow-up from Sections 3.1–3.6.
+**Current next action:** Develop Section 3.8 — Modifiability and extensibility, using finalized Sections 1–2, approved Sections 3.1–3.7 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-107; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 106 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, explicit SRP and maintainability obligations, and agentic development and verification efficiency follow-up from Sections 3.1–3.7.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.6 approved; Sections 3.7–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, and security threat model, enforcement mechanisms and protection configuration remain pending.
+**Status:** Sections 3.1–3.7 approved; Sections 3.8–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, and detailed maintainability/SRP realization and conformance verification remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -3564,7 +3564,248 @@ Proceed to Section 3.7 — Maintainability, using SYS-QA-091 as the next unassig
 
 ### 3.7 Maintainability
 
-*Pending:* Define maintainability characteristics.
+**Status:** Owner-approved (2026-12-24), SYS-QA-091–SYS-QA-106, including the owner's explicit additional requirement to enforce the Single Responsibility Principle (SRP) in the architecture. Detailed system decomposition, component and class design, technology selections, architectural fitness functions, review procedures and maintainability characterization remain pending downstream design.
+
+#### 3.7 scope and maintainability strategy
+
+The original Mimir backend architecture, coding standards, agent instructions, implementation governance and quality gates establish useful foundations: object-oriented production design, composition over inheritance, dependency injection, typed boundaries, thin transport handlers, provider encapsulation, purposeful patterns, reproducible engineering tooling, task-scoped implementation and independent review. Retain these principles while strengthening the explicit architectural specification of component ownership and dependency relationships. Coding conventions alone are insufficient to establish or verify sound software architecture. Preserve approved system capabilities, security, data and consistency invariants, provider replaceability, simple single-host infrastructure and non-destructive lifecycle scope.
+
+The preferred architecture to evaluate in Section 5 is a modular monolith: cohesive logical components within a single deployable backend, with explicit transport, application coordination, domain behavior and policies, integration interfaces and infrastructure adapter boundaries. Do not require independently deployed services or a particular package layout here. Component granularity, allowed dependencies, patterns, interfaces and class responsibilities remain for Sections 5–6 and the backend SDD. Keep maintainability distinct from modifiability/extensibility (Section 3.8), testability (Section 3.9) and detailed conformance/verification mechanisms (Section 13).
+
+For agentic development, architectural knowledge must be discoverable from authoritative artifacts without relying on a contributor's accumulated context or informal assumptions. A bounded assignment should expose the responsible component, its source and specification location, exposed interfaces, permitted dependencies, allocated requirements, applicable invariants and affected verification obligations. Expand context when a shared constraint, uncertain ownership or cross-component change requires it.
+
+#### SYS-QA-091 — Cohesive architectural decomposition
+
+- **Requirement:** Mimir MUST be decomposed into cohesive architectural components with explicitly defined responsibilities. Each component MUST have a coherent purpose and sufficiently bounded responsibilities to permit its behavior to be understood, maintained and reviewed independently. Mimir MUST adhere explicitly to the Single Responsibility Principle (SRP): each architecturally significant component, and each backend production module and class at its appropriate design granularity, MUST have one coherent responsibility and a primary reason for change associated with that responsibility. Implementations MUST NOT accumulate unrelated responsibilities in a component, module, class or method merely because it is a convenient place to implement them.
+- **Applicability:** All internal software components and logical subsystems; backend production modules, classes and their methods.
+- **Rationale:** Prevent oversized components, unrelated responsibilities and unstructured accumulation of functionality. Owner experience with agentic development identified failure to follow SRP by default; explicit architectural obligations are necessary rather than assuming agents infer appropriate separation from coding conventions.
+- **Allocation:** System architecture (Sections 5.2–5.4, 5.6–5.7), backend SDD and architectural conformance framework (SYS-QA-095, SYS-QA-098, SYS-QA-106).
+- **Verification:** Review component specifications, responsibility mappings and implementation structure for responsibility overlap, excessive coupling and unrelated functionality. Identify the responsibility and primary reason for change of each affected component or significant production module/class; examine its methods and dependencies against that responsibility and the approved allocation. Flag unrelated responsibilities and changes that violate SRP for correction or explicit architecture-governance disposition; do not treat a class declaration alone as evidence of compliance.
+
+**Owner-directed Single Responsibility Principle interpretation:** SRP is a normative architectural and software-design obligation, not a discretionary style preference. A responsibility is a cohesive purpose or reason for change, not a count of methods, files or classes. A class may expose several related operations that support its one coherent responsibility; a coordinator may coordinate a complete use case through collaborators without independently implementing their persistence, authorization policy, provider protocol or domain behavior. Do not force one-method classes or one-class-per-file conventions. A component is not necessarily a separately deployed service, Python package or class. Establish its required granularity and responsibility allocation in Sections 5–6 and the backend SDD.
+
+For each significant component specification, identify its owned responsibility, applicable reason for change, explicit non-responsibilities, collaborators and interfaces. Map significant production modules/classes to that design and keep methods cohesive. Before adding behavior, an implementation agent must determine whether the intended owner already exists and whether the behavior fits its responsibility. Use the appropriate collaborator or propose a bounded new component/refactoring when warranted; escalate unresolved responsibility allocation or out-of-scope structural changes rather than introducing unrelated behavior. Architectural review must examine SRP explicitly under SYS-QA-106. Automated structural checks may support this review, but do not establish semantic cohesion by themselves.
+
+Illustrative responsibility boundaries (not a final class or package inventory):
+
+| Coherent responsibility | Unrelated responsibility to keep at its allocated boundary |
+|---|---|
+| Client transport handler: validate and translate interface requests/responses and delegate authorized use cases. | Direct SQL access, provider protocol execution or independent domain lifecycle decisions. |
+| Conversation application service: coordinate supported conversation use cases and applicable policies. | Implement remote inference protocols, memory consolidation or transport-specific formatting. |
+| Context assembly component: select and budget authorized context using allocated policies. | Persist canonical messages or own inference execution scheduling. |
+| Execution coordinator: coordinate the approved execution lifecycle and collaborators. | Independently implement provider SDK protocols or memory extraction algorithms. |
+| Persistence adapter: implement its allocated authoritative access and constraint boundary. | Own unrelated application workflows or external inference decisions. |
+| Inference or managed-memory adapter: encapsulate its allocated provider interaction. | Directly own unrelated conversation archive access or application-level user preferences. |
+
+#### SYS-QA-092 — Explicit and controlled dependency relationships
+
+- **Requirement:** Mimir MUST establish explicit permitted dependency relationships between architectural components. Implementations MUST NOT introduce unauthorized dependencies, cyclic architectural dependencies or bypasses of established component boundaries.
+- **Applicability:** Component interactions, package imports and shared infrastructure integration.
+- **Rationale:** Preserve architectural boundaries as the system evolves (D01-23, SYS-QA-072, SYS-QA-091).
+- **Allocation:** System decomposition, architectural dependency model and backend SDD.
+- **Verification:** Compare implemented dependencies against the approved dependency model through source review and automated dependency checks where applicable.
+
+An inference adapter must not independently retrieve conversation history merely because that simplifies an immediate implementation; preserve the authorized context and conversation responsibility boundaries.
+
+#### SYS-QA-093 — Separation of application and infrastructure concerns
+
+- **Requirement:** Mimir MUST separate application and domain behavior from transport-specific, persistence-specific and external-provider implementation details. Infrastructure-specific representations and dependencies MUST remain within their allocated integration boundaries.
+- **Applicability:** Client interfaces, persistence, inference providers and managed-memory integration.
+- **Rationale:** Reduce unnecessary coupling between core system behavior and implementation technologies (D01-23, SYS-FR-030, SYS-FR-048, SYS-FR-063, SYS-FR-104, SYS-QA-055).
+- **Allocation:** Software architecture and component interface design.
+- **Verification:** Review dependency relationships and representative use cases to verify that transport handlers, persistent storage and provider-specific integrations do not independently own unrelated domain behavior.
+
+This does not remove persistence-owned integrity or security enforcement, provider-owned memory behavior, or other expressly allocated authoritative responsibilities.
+
+#### SYS-QA-094 — Explicit component composition and dependency management
+
+- **Requirement:** Mimir MUST establish explicit component composition and dependency management mechanisms. Components MUST NOT rely on uncontrolled global mutable state, hidden service discovery or implicit construction of unrelated external dependencies.
+- **Applicability:** Application services, repositories, provider adapters, policies and runtime coordination components.
+- **Rationale:** Improve component comprehension, lifecycle management and isolation of changes (SYS-QA-091–SYS-QA-093).
+- **Allocation:** Backend software architecture and application composition.
+- **Verification:** Review component construction, dependency declarations and lifecycle management for hidden or uncontrolled coupling.
+
+Prefer constructor-injected dependencies where appropriate and construction concentrated at defined composition boundaries; no separate dependency injection framework is required.
+
+#### SYS-QA-095 — Canonical ownership of application behavior
+
+- **Requirement:** Mimir MUST establish authoritative ownership of significant application rules, business policies and lifecycle invariants. Components MUST NOT independently implement competing versions of the same authoritative behavior.
+- **Applicability:** Authorization, conversation management, context assembly, execution acceptance, lifecycle transitions and provider-selection policies.
+- **Rationale:** Prevent inconsistent behavior and maintenance overhead caused by duplicated business logic (SYS-FR-048, SYS-FR-082, SYS-FR-086, SYS-QA-055, SYS-QA-091).
+- **Allocation:** Domain behavior, application services and component responsibility definitions.
+- **Verification:** Review representative cross-component use cases and verify that common authoritative behavior is applied consistently through its allocated ownership boundary.
+
+Conversational and standalone inference use unified execution coordination for shared behavior (SYS-FR-082); preserve their distinct persistence and ingestion lifecycle. Complementary enforcement is permitted and required, including application authorization and persistence owner constraints, not competing business logic.
+
+#### SYS-QA-096 — Explicit and typed component contracts
+
+- **Requirement:** Mimir MUST define explicit, consistently represented contracts for architecturally significant component interactions. Interface inputs, outputs, failure outcomes and applicable ownership semantics MUST be sufficiently specified to prevent callers from depending on undocumented implementation behavior.
+- **Applicability:** Public interfaces, internal component boundaries, provider adapters and persistence interfaces.
+- **Rationale:** Improve comprehensibility and reduce ambiguity when components are implemented or maintained independently (SYS-FR-030, SYS-FR-063, SYS-FR-104–SYS-FR-105, SYS-FR-121, SYS-QA-093).
+- **Allocation:** Interface architecture and backend SDD.
+- **Verification:** Review interface definitions, type declarations, contract validation and representative interactions for undocumented dependencies and incompatible assumptions.
+
+For the preferred Python backend retain strong typing and explicit domain representations; avoid unstructured mappings, uncontrolled use of Any, infrastructure-specific SDK objects and undocumented behavior crossing architectural boundaries. Exact typing conventions, exception rules, boundary models and tools remain downstream design decisions.
+
+#### SYS-QA-097 — Explicit behavioral and lifecycle representation
+
+- **Requirement:** Mimir MUST represent architecturally significant workflow states, lifecycle transitions, error outcomes and side-effect boundaries explicitly and consistently. Such behavior MUST NOT depend on undocumented combinations of flags, incidental execution order or implicit control flow.
+- **Applicability:** Execution management, background processing, authentication, provider authorization and recovery workflows.
+- **Rationale:** Improve the maintainability of complex stateful behavior and reduce the likelihood of invalid transitions (SYS-FR-068–SYS-FR-070, SYS-FR-086, SYS-FR-095–SYS-FR-103, SYS-QA-048–SYS-QA-050, SYS-QA-061–SYS-QA-066).
+- **Allocation:** Domain behavior, execution architecture and backend SDD.
+- **Verification:** Review lifecycle definitions and their implementations; verify that permitted transitions, failure states and prohibited transitions are identifiable and consistently enforced.
+
+#### SYS-QA-098 — Consistent software organization and coding conventions
+
+- **Requirement:** Mimir MUST establish consistent software organization, naming conventions and language-appropriate coding standards. Backend production behavior MUST follow the approved object-oriented, composition-first design conventions, with appropriately scoped classes, methods and explicitly justified exceptions.
+- **Applicability:** Production code, package organization, shared libraries and supporting engineering artifacts.
+- **Rationale:** Improve code navigability and maintain consistent implementation quality across human and agent contributors (SYS-QA-091, SYS-QA-094, SYS-QA-096).
+- **Allocation:** Backend SDD, coding standards and architectural conformance framework.
+- **Verification:** Review source organization and representative classes against approved design and coding conventions, including explicit SRP compliance under SYS-QA-091; apply reproducible formatting, linting and static-analysis checks.
+
+Object-oriented design means cohesive responsibility-bearing classes and methods, explicit injected collaborators and appropriate domain representations, not merely wrapping procedural business logic in classes. Allow appropriately scoped pure helpers, framework callbacks, entry points and idiomatic test functions/fixtures where justified; do not create artificial object hierarchies merely to avoid functions. Avoid global service locators, unrelated methods in utility/god classes, unstructured shared mutable dictionaries and procedural modules that mix core business workflows. Specific conventions, examples and exceptions belong in the backend SDD and coding standards; no mandate for a particular file size, class size or count of methods.
+
+#### SYS-QA-099 — Localized and understandable change impact
+
+- **Requirement:** Mimir MUST support localized maintenance changes within defined component boundaries. The architectural dependencies, affected interfaces and implementation impact of a proposed change MUST be identifiable before unrelated components are modified.
+- **Applicability:** Defect corrections, component enhancements, dependency updates and internal refactoring.
+- **Rationale:** Reduce regression risk, unnecessary code changes and the amount of context required for individual maintenance tasks (D00-07, D00-08, SYS-QA-091–SYS-QA-096).
+- **Allocation:** Component decomposition, dependency model and implementation governance.
+- **Verification:** Evaluate representative maintenance scenarios and identify their affected components, contracts and verification obligations before implementation.
+
+Shared invariants and interfaces may legitimately require changes across multiple components; identify that impact and follow applicable design and implementation change control.
+
+#### SYS-QA-100 — Proportionate complexity and justified abstraction
+
+- **Requirement:** Mimir MUST limit architectural and implementation complexity to that justified by approved requirements, identified change boundaries and maintainability needs. New abstractions, frameworks and design patterns MUST have a demonstrable architectural or implementation purpose.
+- **Applicability:** Component design, code structure, third-party integrations and reusable abstractions.
+- **Rationale:** Avoid both unstructured implementations and unnecessary overengineering (D01-23–D01-24, SYS-QA-091–SYS-QA-094).
+- **Allocation:** Software design and architectural review.
+- **Verification:** Review significant abstractions and new dependencies against their documented responsibilities, supported use cases and simpler alternatives.
+
+Avoid both oversized procedural modules/unrelated classes, duplicated workflows and uncontrolled dependencies, and speculative plugin frameworks, deep inheritance, excessive indirection or purposeless abstraction. Pattern candidates for deliberate selection in Sections 5–6 and the backend SDD:
+
+| Candidate pattern/principle | Potential application |
+|---|---|
+| Adapter | Encapsulate Ollama, hosted inference and Mem0 integrations. |
+| Repository | Encapsulate canonical persistence access. |
+| Strategy | Independently variable context allocation, model selection and other policies. |
+| Composition root | Construct components and establish dependencies. |
+| State machine | Enforce approved execution, job and lifecycle transitions. |
+| Application service | Coordinate use cases and transaction boundaries. |
+| Value object | Resource identities, configuration values and domain representations. |
+| Dependency inversion | Keep core behavior independent of concrete infrastructure implementations. |
+
+These are illustrative, not a mandate to apply every pattern to every component or to implement speculative framework infrastructure.
+
+#### SYS-QA-101 — Maintainable configuration ownership
+
+- **Requirement:** Mimir MUST establish explicit ownership and consistent representation of application, component and deployment configuration. Configuration values MUST be discoverable, validated and documented, with defined defaults, lifecycle behavior and precedence where applicable.
+- **Applicability:** Deployment configuration, application policies, workload configuration and provider integration settings.
+- **Rationale:** Prevent configuration drift, scattered hardcoded behavior and inconsistent operational assumptions (SYS-FR-039–SYS-FR-042, SYS-FR-089, SYS-FR-142–SYS-FR-145).
+- **Allocation:** Configuration architecture, deployment design and backend SDD.
+- **Verification:** Review configuration ownership, validation and representative configuration changes; verify that equivalent settings do not have competing authoritative definitions.
+
+Illustrative ownership: deployment administration owns network/storage configuration; infrastructure and workload configuration own local model resource provisioning; provider connection management owns individual connection configuration; account and inference configuration own personal model preferences; context management owns context allocation policy; execution management owns execution/retry policy. Preserve deployment/user scope, accepted execution configuration integrity and secret protection (SYS-FR-089, SYS-FR-143, SYS-QA-079–SYS-QA-080). No centralized configuration service or dynamic reload is required.
+
+#### SYS-QA-102 — Reproducible dependency and toolchain management
+
+- **Requirement:** Mimir MUST maintain reproducible, version-controlled management of its software dependencies, engineering toolchain and build configuration. Dependency changes MUST be identifiable, reviewable and evaluated for their effects on applicable interfaces and supported environments.
+- **Applicability:** Application dependencies, build tools, quality tools, integration libraries and deployment dependencies.
+- **Rationale:** Reduce environment inconsistencies, unexpected dependency behavior and maintenance complexity (SYS-FR-138–SYS-FR-141, SYS-QA-070).
+- **Allocation:** Technology architecture, development environment and build governance.
+- **Verification:** Reproduce supported environments from version-controlled definitions; verify dependency-lock consistency and exercise representative reviewed dependency upgrades.
+
+Historical/preferred candidates for downstream review: uv and uv.lock for Python environment/dependency management, Ruff for lint/format, mypy or another approved strict type checker, pytest for Python verification, Flyway for relational migrations. No new technology/toolchain selection or change to already governed implementation tools is authorized here. Preserve reviewed forward-only migration preference and dependency change controls.
+
+#### SYS-QA-103 — Maintainable authoritative design artifacts
+
+- **Requirement:** Mimir MUST maintain authoritative architectural, software design, interface and configuration documentation that is version-controlled, internally consistent and traceable to approved requirements. Significant implementation decisions and changes MUST be reflected in the applicable authoritative artifacts.
+- **Applicability:** SAD, SDDs, interface contracts, architecture decisions, configuration specifications and component documentation.
+- **Rationale:** Prevent design drift and competing sources of architectural authority (D00-03–D00-06, D00-08, D01-03, D01-06).
+- **Allocation:** Design governance and architectural conformance framework.
+- **Verification:** Review requirement mappings, document references, implementation alignment and decision records for representative architectural changes.
+
+Preserve Section 0 authority, normative conventions and change control. Documentation specifies the approved design; implementation alone cannot redefine it.
+
+#### SYS-QA-104 — Agent-oriented architectural discoverability
+
+- **Requirement:** Mimir MUST organize architectural specifications, implementation artifacts and traceability information so that an implementation or review agent can discover the responsibilities, interfaces, dependencies, requirements, constraints and verification obligations relevant to a bounded assignment without requiring indiscriminate retrieval of unrelated project information.
+- **Applicability:** Design documentation, source organization, implementation task specifications and evidence mappings.
+- **Rationale:** Improve agentic development efficiency, reduce unnecessary context consumption and reduce architectural misinterpretation (D00-01, D00-03, D00-05, D00-07–D00-08, Section 3.1 owner-directed development-efficiency follow-up).
+- **Allocation:** Backend SDD, documentation architecture and implementation governance.
+- **Verification:** Evaluate representative task assignments using scoped document and source retrieval; verify that relevant authoritative information is discoverable without omitting required constraints or dependent behavior.
+
+Preferred progressive retrieval flow: assigned task and applicable requirement identifiers -> component specification, responsibility/non-responsibility, dependencies, interfaces and invariants -> relevant source and applicable shared SAD/SDD constraints -> impacted verification and review evidence. Expand scope of context for uncertainty, shared interfaces, security, persistence or core execution invariants. This is not authorization to omit required context, weaken verification or independently broaden implementation scope. Detailed prompts, indexing/traceability, test selection and measurement remain downstream review inputs.
+
+#### SYS-QA-105 — Controlled refactoring and technical debt management
+
+- **Requirement:** Mimir MUST support controlled refactoring and explicit management of identified technical debt and architectural deficiencies. Maintenance changes MUST preserve approved externally observable behavior and architectural invariants unless an authorized design change establishes otherwise.
+- **Applicability:** Internal restructuring, defect correction, architectural remediation and implementation quality improvements.
+- **Rationale:** Prevent gradual architectural degradation while allowing implementation improvements over time (D00-07, D00-10, SYS-QA-091–SYS-QA-093, SYS-QA-099).
+- **Allocation:** Software maintenance governance and architectural review.
+- **Verification:** Review refactoring scope, identified technical debt, affected requirements, behavioral preservation evidence and approved dispositions of architectural deviations.
+
+Proposed finding dispositions for detailed governance review: corrected within authorized scope; explicitly deferred with rationale and follow-up responsibility if eligible under approved governance; design change required with owner approval; rejected after documented investigation. No silent workarounds, unrelated refactors, unauthorized deviations, or bypass of blocking findings and mandatory approval gates.
+
+#### SYS-QA-106 — Enforceable architectural conformance
+
+- **Requirement:** Mimir MUST establish an independently reviewable architectural conformance mechanism capable of identifying implementation deviations from approved component responsibilities, dependency relationships, interface contracts and architectural invariants. Objectively verifiable architectural constraints MUST be suitable for automated enforcement where practical.
+- **Applicability:** All architecturally significant implementation and maintenance changes.
+- **Rationale:** Prevent progressive divergence between intended architecture and implemented system, including violation of SRP (D00-10, SYS-QA-071, SYS-QA-090–SYS-QA-093, SYS-QA-098, SYS-QA-103).
+- **Allocation:** Architectural review agent, independent implementation review and automated architectural verification.
+- **Verification:** Review representative implementation changes against the approved design, including explicit SRP assessment of affected components, significant modules/classes, responsibilities and dependencies under SYS-QA-091. Exercise automated checks for applicable prohibited dependencies, contract violations and other objectively verifiable architectural constraints.
+
+#### 3.7 architectural review and fitness verification
+
+Distinguish implementation (realize bounded assigned capability), architectural review (conformance to SAD and SDD, including explicit SRP), and independent PR review (implementation correctness, security, regression risk, quality and actual verification evidence). Preserve explicit human merge authorization and approved independent review and stop boundaries. These responsibilities are distinct, not a requirement for multiple new agent invocations for every minor change. Determine coordinated, targeted and non-redundant review invocation, evidence reuse and escalation in Section 13; do not change existing gates here.
+
+Prefer repeatable architectural fitness functions where an approved invariant lends itself to objective checks. Potential examples for downstream review:
+
+| Invariant | Candidate verification mechanism |
+|---|---|
+| Transport handlers do not directly access persistence implementation. | Package/import dependency checks. |
+| Provider SDKs are encapsulated within allocated integration boundaries. | Import-boundary checks. |
+| No prohibited cyclic component dependencies. | Dependency graph analysis. |
+| Public interface contract compatibility. | Schema validation and contract comparison against approved baseline. |
+| Applied migration history immutability where approved. | Migration history/checksum checks. |
+| Requirement identities and references. | Document/traceability validation. |
+| Explicitly typed production boundaries. | Static type checks. |
+| Single Responsibility Principle and semantic responsibility cohesion. | Independent architectural judgment against explicit responsibility and non-responsibility specifications; structural fitness checks support but cannot by themselves establish SRP. |
+
+The actual fitness functions, applicable components, constraints, gates and review severity/disposition rules remain for Section 13 and backend SDD/implementation governance review. Avoid arbitrary maximum class, file or method sizes as proof of SRP or maintainability.
+
+#### 3.7 maintainability characterization and illustrative scenarios
+
+Candidate baseline indicators for later review: architectural conformance violations, dependency cycles, change footprint relative to authorized responsibility, repeated review findings, time to locate applicable design/source, agent context and token usage per comparable task, review/correction cycles, escaped maintenance regressions and outstanding architectural debt. Evaluate trends and comparable tasks, not isolated absolute counts. No numerical threshold, token budget or new CI policy is authorized by this section. Carry forward Section 3.1 development-efficiency measurement and targeted verification review in Sections 3.9, 3.13, 13 and backend SDD/implementation governance.
+
+| Representative maintenance scenario | Expected architectural impact |
+|---|---|
+| Correct a context budgeting calculation. | Context management and affected policies/tests; no unrelated persistence or provider authentication changes. |
+| Correct a conversation version conflict. | Allocated conversation management, persistence and concurrency behavior. |
+| Upgrade a remote provider SDK. | Relevant inference adapter and applicable provider compatibility verification. |
+| Modify an execution retry policy. | Authorized execution policy, lifecycle handling and relevant verification. |
+| Correct memory ingestion defect. | Managed-memory integration and ingestion coordination; no unrelated redesign of canonical conversation archive. |
+| Add a supported configuration value. | Owning component, configuration definition and applicable diagnostic behavior. |
+| Identify prohibited dependency or unrelated responsibility in existing implementation. | Architectural finding and explicitly scoped remediation or governance escalation. |
+
+These scenarios elaborate SYS-QA-091–SYS-QA-106; they do not authorize particular refactors, new capabilities, provider integrations or exact component boundaries.
+
+#### 3.7 downstream decisions
+
+| Concern | Assigned design boundary |
+|---|---|
+| Modular monolithic strategy and component inventory, explicit responsibilities/non-responsibilities and SRP allocation | Sections 5.1–5.4, 5.6–5.7 and backend SDD. |
+| Permitted dependencies, component interfaces and justified architectural patterns | Sections 5.5–5.7, 6 and backend SDD. |
+| Technology and toolchain selection | Section 9 and backend SDD/implementation governance. |
+| Component replacement and extension mechanisms | Sections 3.8, 12. |
+| Package hierarchy, class/module responsibility mapping, cohesive method design, composition, typing and coding standards | Backend SDD. |
+| Context retrieval, traceability, scoped task specifications and efficient agent handoff | Sections 3.9, 3.13, 13 and backend SDD/implementation governance. |
+| Architectural review agent responsibilities, explicit SRP review, automated architectural fitness functions, findings and evidence | Section 13 and backend SDD/implementation governance. |
+
+All sixteen requirements SYS-QA-091–SYS-QA-106 are owner-approved. At the owner's explicit direction, SRP is made normative within SYS-QA-091 and explicitly included in SYS-QA-098 and SYS-QA-106 verification; it applies to both architectural component design and backend production code, not simply to a coding style checklist. Exact component layouts, patterns, technologies and review procedures remain subject to downstream approval. The existing codebase has not been newly assessed or modified; the planned design-to-implementation gap analysis follows completed SAD and SDD approval. Preserve approved Sections 1–2, Sections 3.1–3.6 and D01-25.
+
+Proceed to Section 3.8 — Modifiability and extensibility, using SYS-QA-107 as the next unassigned quality identifier.
 
 ### 3.8 Modifiability and extensibility
 
