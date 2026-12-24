@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-24 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.4 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.5 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Sections 3.5–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Sections 3.6–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.5 — Data integrity and durability, using finalized Sections 1–2, approved Sections 3.1–3.4 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-055; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 54 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource and capacity budgets, performance and recovery decisions, connection-pooling review input and agentic development and verification efficiency follow-up from Sections 3.1–3.4.
+**Current next action:** Develop Section 3.6 — Security and privacy, using finalized Sections 1–2, approved Sections 3.1–3.5 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-072; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 71 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs and agentic development and verification efficiency follow-up from Sections 3.1–3.5.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.4 approved; Sections 3.5–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization and detailed operational policies remain pending.
+**Status:** Sections 3.1–3.5 approved; Sections 3.6–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies and persistence/provider integrity design remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -3094,7 +3094,203 @@ Proceed to Section 3.5 — Data integrity and durability, using SYS-QA-055 as th
 
 ### 3.5 Data integrity and durability
 
-*Pending:* Establish information preservation and correctness requirements.
+**Status:** Owner-approved (2026-12-24), SYS-QA-055–SYS-QA-071. Physical persistence schema, exact enforcement/transaction mechanisms, migration technology and provider-specific guarantees remain pending downstream design and feasibility review.
+
+#### 3.5 scope and integrity strategy
+
+Prioritize preservation of authoritative information, ownership, consistency and recoverability over convenience or continued operation that would violate them. Mimir accumulates personal information over time; correctness does not imply permanent availability, unlimited storage or recovery of data newer than an available backup. D01-25 simplifies historical integrity by excluding permanent conversation/account deletion, individual managed-memory deletion, full memory purge and associated deletion fences. Preserve approved reversible archiving, account disablement, explicitly authorized empty-project deletion, credential lifecycle, provider-managed consolidation and eligible operational cleanup.
+
+The original Mimir backend architecture, database design and acceptance scenarios are reconciliation inputs: stable owner-scoped resource identity and relationships, immutable message revisions, exact inherited revision references, optimistic conversation version enforcement, atomic execution acceptance and finalization, separate provisional checkpoints, durable ingestion obligations, per-owner memory mutation ordering, provider-owned memory state, embedding consistency and verified restoration. PostgreSQL and forward-only reviewed migrations are preferred historical technology/design candidates, subject to Section 9.4 and backend SDD review. Do not mandate the historical physical schema, identifier layout or provider internals.
+
+#### 3.5 information authority and consistency boundaries
+
+| Information | Authority and consistency boundary |
+|---|---|
+| Mimir accounts, projects, conversations, messages, revisions and branches | Canonical application persistence; transactional integrity and applicable immutable history. |
+| Execution/run state, accepted-operation identity and durable ingestion obligations | Application-owned authoritative execution persistence; atomic acceptance and outcome transitions, exclusive claims and applicable retention/recovery policies. |
+| Managed-memory records, embeddings, semantic indexes and required provider-owned persistent state | Selected memory provider; provider-managed extraction, consolidation, correction and lifecycle through the approved provider-neutral boundary; owner isolation and compatible representations. |
+| Working context, streaming observations, caches and other derived representations | Derived information; request-specific coherent context, authoritative snapshot and ordered updates or other applicable bounded derived lifecycle; no independent competing authority. |
+| Backup artifacts | Coordinated, validated recovery point for required authoritative application and provider-owned state; not an independently mutable production authority. |
+
+Conversation history and provider-managed memories are distinct information domains and need not contain identical text or facts. A memory may be extracted, generalized, consolidated or corrected by the provider; it is not a duplicate canonical conversation record. Memory provenance is preserved where reliably available and need not require a permanent one-to-one conversation relationship (SYS-FR-074). Mimir-owned ingestion evidence is authoritative for the application's obligation and observed processing outcome, not an independent canonical memory store.
+
+| Operation | Consistency expectation |
+|---|---|
+| Canonical application mutations | Atomic transactional consistency with applicable ownership/domain invariants and concurrent conflict handling. |
+| Branching | Exact ordered immutable inherited history; independent subsequent history. |
+| Inference acceptance | Atomic durable establishment of operation identity and required application state before dispatch. |
+| Successful conversational finalization | Atomic authoritative assistant result, terminal success and eligible durable memory-ingestion obligation. |
+| Successful standalone finalization | Atomic temporary authoritative result and terminal success; no canonical conversation or ingestion obligation. |
+| Memory processing | Durable asynchronous delivery, per-owner ordering, provider-managed eventual consistency and safe handling of ambiguous external mutations. |
+| Working context | Coherent, identifiable authorized source selection; no mutation of authoritative sources and no distributed snapshot requirement. |
+| Streaming observation | Coherent authoritative snapshot and ordered live updates; provisional and finalized state remain distinct. |
+| Backup and restoration | Coordinated consistent recovery point, validated state and authorization/reconciliation before exposure. |
+
+Do not span long-running model or managed-memory provider calls with canonical database transactions (SYS-QA-037). Do not introduce distributed transactions between canonical persistence and the memory provider. Atomically commit eligible conversation finalization and the durable ingestion obligation in the canonical application boundary, then deliver eligible work asynchronously. A busy or unavailable memory worker does not authorize dropping the obligation or rolling back a successfully committed user conversation. Safe admission accounts for durable downstream capacity (SYS-QA-033). Provider acknowledgement must be interpreted according to verified semantics; no assumed exactly-once external mutation or blind replay.
+
+#### 3.5 conversation lineage
+
+Preserve reference-based inheritance of exact immutable message revisions rather than copying inherited text or making branch history depend on mutable parent state. Branch creation captures the applicable ordered visible prefix at its accepted anchor. Ordinary branch creation includes the selected visible branch point; edit and regeneration use the approved preceding-history rules (SYS-FR-023–SYS-FR-025). A nested branch preserves the exact inherited and locally committed visible prefix of its source conversation. Parent content, descendant history and existing memories are not rewritten. Message identity, committed content identity, conversation identity and concurrency version are distinct concepts; physical representation, anchor eligibility, reference/snapshot layout, version semantics and enforcement mechanisms remain assigned to Section 7 and the backend SDD.
+
+#### SYS-QA-055 — Authoritative data ownership
+
+- **Requirement:** Mimir MUST establish a clearly defined authoritative owner for each category of persistent application and managed-memory information. Mimir MUST NOT maintain competing independently authoritative representations of the same information.
+- **Applicability:** Canonical application data, managed-memory state, execution records, derived context, indexes and client observations.
+- **Rationale:** Prevent integrity problems caused by ambiguous ownership and independently mutable sources of truth.
+- **Allocation:** System decomposition and data and information architecture (SYS-FR-020, SYS-FR-029, SYS-FR-043, SYS-FR-063–SYS-FR-065, SYS-FR-086, SYS-FR-122, SYS-QA-021).
+- **Verification:** Review architecture and persistence design for explicitly assigned information authority. Verify derived representations cannot independently modify authoritative information outside approved interfaces. Permitted indexes, backups, diagnostics and durable recovery evidence do not constitute competing authority.
+
+#### SYS-QA-056 — Persistent identity and referential integrity
+
+- **Requirement:** Mimir MUST preserve stable resource identities and enforce valid relationships between persistent information within applicable ownership boundaries. Persistent relationships MUST NOT reference nonexistent or incompatible resources where those relationships are required by the approved data model.
+- **Applicability:** Users, projects, conversations, messages, message revisions, execution records and ingestion obligations.
+- **Rationale:** Prevent orphaned references, invalid resource associations and cross-owner relationships.
+- **Allocation:** Canonical persistence and data architecture (SYS-FR-001–SYS-FR-002, SYS-FR-014, SYS-FR-016–SYS-FR-020, SYS-FR-023, SYS-FR-066, SYS-FR-074, SYS-FR-082–SYS-FR-085).
+- **Verification:** Attempt invalid relationships, nonexistent references, mismatched ownership and concurrent conflicting association changes against real persistence. Verify required relationships cannot enter invalid committed state; enforce owner-matching and stable identity. Do not interpret optional provenance, historical nonsecret connection identity or legitimately expired operational records as always requiring a live foreign-key relationship.
+
+#### SYS-QA-057 — Canonical content fidelity
+
+- **Requirement:** Mimir MUST preserve the exact accepted textual content and applicable ordering of canonical conversation messages throughout persistence, retrieval, branching, export and recovery. Mimir MUST NOT silently truncate, normalize or otherwise alter authoritative message content.
+- **Applicability:** Accepted user messages and successfully finalized assistant messages.
+- **Rationale:** Ensure canonical history accurately represents information exchanged between the user and assistant.
+- **Allocation:** Client interfaces, domain management, persistence and export capabilities (SYS-FR-020–SYS-FR-021, SYS-FR-023–SYS-FR-025, SYS-FR-051, SYS-FR-110, SYS-FR-114, SYS-FR-136).
+- **Verification:** Exercise multiline text, Unicode, Markdown, code, whitespace, maximum supported message sizes and unsupported input values. Verify lossless round-trip of accepted content and explicit rejection or appropriate unsuccessful result for unsupported content. Model context limits affect selection for inference, not the retrievable archive; precise accepted encoding/size rules remain downstream.
+
+#### SYS-QA-058 — Immutable committed conversation history
+
+- **Requirement:** Mimir MUST preserve the immutability of committed canonical message content and its historical identity. Subsequent editing, regeneration, branching and permitted metadata changes MUST NOT rewrite previously committed historical message content.
+- **Applicability:** All persistent conversations and their committed message revisions.
+- **Rationale:** Preserve trustworthy historical evidence and independent conversation evolution.
+- **Allocation:** Conversation management and canonical persistence (SYS-FR-017, SYS-FR-020–SYS-FR-025, SYS-FR-123, SYS-QA-021).
+- **Verification:** Attempt direct and indirect modifications of committed content using applicable runtime interfaces and persistence roles; exercise editing, regeneration, branching, archiving and project reassignment. Verify original and descendant committed content remains unchanged. Permitted mutable metadata (e.g. title, association, archive status) is distinct from immutable historical content.
+
+#### SYS-QA-059 — Exact inherited branch consistency
+
+- **Requirement:** Mimir MUST preserve the exact ordered historical message revisions inherited by a conversation branch at its creation. Subsequent changes to the parent conversation or other branches MUST NOT alter the inherited historical content of an existing branch.
+- **Applicability:** Ordinary conversation branching, historical message editing, assistant regeneration and nested branches.
+- **Rationale:** Prevent existing conversations from changing unexpectedly because of activity in source conversations.
+- **Allocation:** Conversation lineage management and canonical persistence (SYS-FR-020, SYS-FR-023–SYS-FR-026, SYS-FR-051, SYS-QA-021).
+- **Verification:** Create ordinary and nested branches from representative visible history points, including inherited anchors and applicable replacement/regeneration cases. Verify exact references, inherited content and order, correct branch-point inclusion/exclusion, independent subsequent history and valid ownership. Exercise invalid/malformed prefix and cross-owner references; precise physical branch-snapshot representation remains pending.
+
+#### SYS-QA-060 — Transactional mutation integrity
+
+- **Requirement:** Mimir MUST execute related canonical application mutations within appropriate atomic consistency boundaries. Failed or conflicting mutations MUST NOT leave partially committed authoritative state.
+- **Applicability:** Conversation creation, branch creation, project reassignment, empty-project deletion, metadata changes and applicable account or execution mutations.
+- **Rationale:** Prevent individually valid operations from creating inconsistent combined outcomes.
+- **Allocation:** Domain management and persistence transactions (SYS-FR-017–SYS-FR-018, SYS-FR-022–SYS-FR-027, SYS-FR-083, SYS-FR-086, SYS-QA-030, SYS-QA-037).
+- **Verification:** Inject errors between related database modifications and concurrent conflicting mutations, including project deletion competing with association of a conversation to that project. Verify atomic commit or rollback, conflict handling and preservation of valid existing authoritative state. Do not mandate one global transaction isolation level or hold database transactions across long external calls.
+
+#### SYS-QA-061 — Atomic acceptance and operation identity integrity
+
+- **Requirement:** Mimir MUST atomically establish the durable state and accepted-operation identity required for an accepted inference or applicable resource-creation operation. Repeated submission of an already accepted matching operation MUST NOT establish duplicate authoritative resources or execution obligations.
+- **Applicability:** Conversational and standalone inference acceptance, project creation, conversation creation and branching operations covered by the approved idempotency policy.
+- **Rationale:** Preserve authoritative operation identity despite transport failures, retries and concurrent submissions.
+- **Allocation:** Execution admission, operation recovery and canonical persistence (SYS-FR-027, SYS-FR-082–SYS-FR-085, SYS-FR-118, SYS-FR-126–SYS-FR-127, SYS-QA-030, SYS-QA-032).
+- **Verification:** Interrupt acceptance before and after commit, race matching requests, replay accepted matching operations and submit conflicting identity reuse. Verify recovery of original accepted resource/operation identity, atomicity, absence of duplicate work and applicable expiry/unknown-status semantics. An accepted replay is resolved before new-work capacity or stale-conversation validation; do not interpret an unknown lookup as proof of nonacceptance.
+
+#### SYS-QA-062 — Atomic inference finalization integrity
+
+- **Requirement:** Mimir MUST atomically establish the authoritative successful inference result and corresponding successful terminal execution state. For eligible conversational inference, the same atomic consistency boundary MUST establish the durable managed-memory ingestion obligation.
+- **Applicability:** Successful conversational and standalone inference.
+- **Rationale:** Prevent inconsistencies between execution outcomes, conversation history and asynchronous memory processing.
+- **Allocation:** Execution finalization, canonical persistence and memory-ingestion coordination (SYS-FR-021, SYS-FR-067–SYS-FR-068, SYS-FR-086, SYS-FR-092, SYS-FR-099, SYS-QA-008, SYS-QA-033).
+- **Verification:** Inject failures at finalization boundaries and compete finalization attempts. Verify no successful conversational run lacks its authoritative assistant message or applicable durable ingestion obligation, no misleading success after rollback, no duplicate outcome and no conversation/message/ingestion creation by standalone completion. Verify atomicity of canonical persistence independent of memory-provider execution.
+
+#### SYS-QA-063 — Provisional and authoritative execution-state integrity
+
+- **Requirement:** Mimir MUST maintain an explicit distinction between provisional execution output and authoritative successfully completed inference results. Interrupted, cancelled or unsuccessful execution MUST NOT be misrepresented as successfully completed canonical conversation content.
+- **Applicability:** Streaming inference, provisional checkpoints, execution observation, cancellation and restart recovery.
+- **Rationale:** Preserve correctness of the canonical conversation archive despite incomplete or interrupted generation.
+- **Allocation:** Execution management, persistence and streaming interfaces (SYS-FR-021, SYS-FR-044–SYS-FR-046, SYS-FR-086, SYS-FR-091–SYS-FR-096, SYS-FR-120, SYS-QA-048).
+- **Verification:** Exercise successful generation, partial output, cancellation, provider interruption, stale worker and competing terminal transitions. Verify a single immutable authoritative terminal outcome, valid provisional checkpoint recovery and no incorrect successful assistant content. Streamed deltas are not individual canonical message revisions; uncheckpointed output need not survive a crash and loss must be disclosed where applicable.
+
+#### SYS-QA-064 — Working-context consistency and provenance
+
+- **Requirement:** Mimir MUST construct working context from a coherent, identifiable set of authorized source information and applicable execution configuration. Working-context construction MUST NOT modify its authoritative source information or misrepresent source identity, content, ordering or availability.
+- **Applicability:** Conversational and standalone inference, historical context, project instructions and managed-memory retrieval.
+- **Rationale:** Ensure model inputs are assembled from trustworthy application-controlled information rather than inconsistent or unidentified state.
+- **Allocation:** Context management, conversation retrieval and managed-memory integration (SYS-FR-015, SYS-FR-048–SYS-FR-062, SYS-FR-074, SYS-FR-089, SYS-QA-023, SYS-QA-044).
+- **Verification:** Exercise conversation changes, reassignment, instruction change, inherited branch history and mutable managed-memory results during context assembly. Verify coherent identifiable authorized source selection, exact relevant historical identity, precedence, accepted configuration/intent, and meaningful provenance and degradation diagnostics. Distinguish context selection from canonical history retrieval; no indefinite raw assembled-prompt retention or distributed transactional snapshot requirement.
+
+#### SYS-QA-065 — Provider-managed memory integrity
+
+- **Requirement:** Mimir MUST preserve the selected managed-memory provider's authority over memory extraction, consolidation, correction, persistence and indexing, while enforcing the application's ownership and integration boundaries. Mimir MUST NOT introduce a competing application-managed canonical memory representation.
+- **Applicability:** Managed-memory ingestion, retrieval, browsing, provider maintenance and replacement.
+- **Rationale:** Avoid dual-write inconsistencies and unnecessary coupling to provider-specific memory persistence.
+- **Allocation:** Managed-memory integration and data authority boundaries (SYS-FR-029, SYS-FR-063–SYS-FR-066, SYS-FR-072–SYS-FR-076, SYS-FR-081, SYS-QA-024).
+- **Verification:** Exercise ingestion, consolidation, retrieval and supported provider maintenance. Verify provider authority, owner isolation, available reliable provenance and absence of independent application mutations to provider-internal memory/vector records. Durable managed-memory integrity does not guarantee factual correctness of generated memories; semantic memory accuracy needs separate evaluation and is not established by transactional integrity.
+
+#### SYS-QA-066 — Cross-boundary ingestion consistency
+
+- **Requirement:** Mimir MUST preserve a durable and identifiable relationship between each eligible committed conversational turn and its applicable managed-memory ingestion obligation. Mimir MUST prevent inherited history, repeated delivery, failed generation or ambiguous external outcomes from causing unintended memory mutations.
+- **Applicability:** Asynchronous managed-memory ingestion and reconciliation.
+- **Rationale:** Maintain consistency across canonical application and provider-managed memory boundaries without distributed transactions.
+- **Allocation:** Conversation finalization, ingestion coordination and managed-memory integration (SYS-FR-029, SYS-FR-067–SYS-FR-070, SYS-FR-092, SYS-FR-098–SYS-FR-100, SYS-FR-127, SYS-QA-033, SYS-QA-035, SYS-QA-049–SYS-QA-050).
+- **Verification:** Exercise eligible committed turns, duplicate delivery, failed/provisional/standalone execution, inherited histories, worker interruption, stale claims and ambiguous provider outcomes. Verify exact committed source-turn identity, durable processing obligation, per-owner order, safe retry/reconciliation and no unintended replay. The ingestion obligation and its recorded state are application-authoritative; do not assert exactly-once external mutations merely from a unique obligation or imply that every eligible turn yields a new persistent memory.
+
+#### SYS-QA-067 — Embedding and index compatibility integrity
+
+- **Requirement:** Mimir MUST preserve consistency between the approved embedding configuration and the persistent managed-memory representations that depend on it. Incompatible embedding representations MUST NOT be silently mixed or used for semantic retrieval.
+- **Applicability:** Embedding generation, managed-memory indexing, semantic retrieval, backup restoration and supported provider migration.
+- **Rationale:** Prevent semantically invalid retrieval caused by incompatible vector representations.
+- **Allocation:** Managed-memory integration, embedding configuration and technology architecture (SYS-FR-071–SYS-FR-072, SYS-FR-075, SYS-FR-081, SYS-FR-131, SYS-FR-133, SYS-FR-137, SYS-QA-024).
+- **Verification:** Exercise representative incompatible configurations and restore/migration cases. Verify explicit incompatibility detection, rejection or controlled migration without mixed incompatible retrieval. Assess model/version and relevant representation/similarity configuration, not only vector dimensions. Exact identity, index configuration, supported change/migration mechanism and technology selections remain pending.
+
+#### SYS-QA-068 — Durable persistence and non-destructive lifecycle integrity
+
+- **Requirement:** Mimir MUST preserve canonical persistent application information and required managed-memory state across supported ordinary service lifecycle operations. Operational cleanup MUST NOT remove authoritative information or evidence required for unresolved execution recovery.
+- **Applicability:** Restart, upgrade, reinstallation, archiving, account disablement and operational retention processing.
+- **Rationale:** Protect accumulated personal information that constitutes Mimir's primary long-term value.
+- **Allocation:** Data lifecycle management, persistence and deployment architecture (D01-25, SYS-FR-018, SYS-FR-022, SYS-FR-029, SYS-FR-065, SYS-FR-122–SYS-FR-129, SYS-FR-140–SYS-FR-141, SYS-QA-022, SYS-QA-048).
+- **Verification:** Exercise restart, archive/restore, account disablement/reactivation, supported installation/upgrade and eligible operational cleanup. Verify preserved canonical data, required provider state, ownership, applicable provenance and unresolved execution evidence. Preserve Section 2.8 retention clocks: no automatic canonical conversation/account expiration, provider-owned correction/consolidation, seven-day terminal standalone result retention, 30-day resolved operation identity plus 30-day minimal known-expiry evidence, and unresolved evidence until safely resolved. Approved empty-project deletion, credential removal and eligible cleanup remain permitted; no destructive user-data lifecycle authorization.
+
+#### SYS-QA-069 — Consistent backup and restoration integrity
+
+- **Requirement:** Mimir MUST preserve application and managed-memory consistency when creating coordinated backups and restoring an approved recovery point. Incomplete, corrupted or incompatible restoration MUST NOT be represented as a successfully recovered deployment.
+- **Applicability:** Manual coordinated backup and controlled restoration.
+- **Rationale:** Prevent recovery procedures from creating mismatched persistence state, invalid ownership relationships or unsafe execution replay.
+- **Allocation:** Data lifecycle management, persistence, managed-memory integration and operational resilience (SYS-FR-081, SYS-FR-130–SYS-FR-135, SYS-FR-154, SYS-QA-052).
+- **Verification:** Create and restore one coordinated backup with representative histories, branch references, required provider-owned memory state, execution obligations and authorization state; exercise missing, mismatched, corrupted or incompatible artifacts. Verify completeness, integrity, compatibility, ownership, authorization revalidation, original operational retention clocks and safe execution reconciliation before service exposure. Independently chosen relational and vector snapshots are not evidence of a consistent recovery point; no guarantee of recovery newer than the selected valid backup, automatic replay of potentially executed post-backup operations, or restoration of invalid sessions.
+
+#### SYS-QA-070 — Persistent-state migration and upgrade integrity
+
+- **Requirement:** Mimir MUST preserve authoritative information, valid ownership relationships and applicable lifecycle semantics during supported persistent-state migrations and software or dependency upgrades. Incompatible or unsuccessful migrations MUST NOT silently corrupt or destructively reset persistent state.
+- **Applicability:** Database schema evolution, supported dependency upgrades, deployment migration and approved managed-memory provider replacement.
+- **Rationale:** Enable future architectural evolution without sacrificing accumulated personal information.
+- **Allocation:** Technology architecture, data architecture and deployment lifecycle management (D01-23–D01-25, SYS-FR-075, SYS-FR-081, SYS-FR-137, SYS-FR-139–SYS-FR-141, SYS-QA-067–SYS-QA-069).
+- **Verification:** Upgrade/migrate representative persistent datasets along supported paths and exercise failure/incompatibility cases. Verify historical content, branch integrity, ownership, provider/embedding compatibility, required execution and retention evidence and appropriate recovery path before and after permitted migration. Forward-only independently reviewed database migrations remain a preferred strategy for technology/design review; no universal migration capability or unapproved destructive transition.
+
+#### SYS-QA-071 — Integrity enforcement and verification
+
+- **Requirement:** Mimir MUST enforce architecturally significant data-integrity invariants at the appropriate authoritative persistence and application boundaries. Detected integrity violations MUST produce controlled failure outcomes rather than silently exposing, modifying or automatically reconstructing uncertain authoritative information.
+- **Applicability:** Canonical persistence, ownership relationships, transaction boundaries, branch histories, execution state and provider-managed memory integration.
+- **Rationale:** Integrity guarantees must be enforced through observable mechanisms rather than relying exclusively on correct application behavior.
+- **Allocation:** Domain management, persistence architecture, provider integration and verification infrastructure (SYS-FR-001, SYS-FR-026, SYS-FR-061, SYS-FR-066, SYS-FR-075, SYS-FR-092, SYS-FR-099, SYS-FR-133–SYS-FR-135, SYS-QA-030, SYS-QA-042, SYS-QA-054).
+- **Verification:** Exercise invalid references/relationships, malformed branch histories, duplicate acceptance, conflicting terminal outcomes, incompatible embedding configuration and interrupted transactions. Test persistence-enforced guarantees using the selected real persistence technology and relevant restricted roles, not solely mocked repositories. Verify prevention/detection, controlled fail-closed outcomes where needed, preserved evidence and continued unrelated capabilities where safely possible.
+
+#### 3.5 layered enforcement and verification
+
+Allocate each invariant to an authoritative boundary capable of enforcing it. Domain/application enforcement governs branch eligibility, permitted lifecycle transitions, context assembly, authorization and domain rules. Persistence enforcement governs appropriate transactional atomicity, valid relationships, uniqueness, owner constraints and protection of immutable canonical information. Provider-boundary enforcement governs owner isolation, compatible configurations, normalized outcomes and safe delivery/reconciliation. A database reference constraint can prove a referenced revision exists and matches ownership; exact visible-prefix selection/ordering may need additional transactional application logic. Do not assume database technology choice alone proves application-level invariants.
+
+Use selective, independently executable and traceable integrity tests under Sections 3.1–3.4 verification policies. Exercise database-enforced guarantees on the actual selected database, with appropriate runtime roles, constraints, concurrency races, fault injection and commit/rollback/restart tests; use deterministic inference/memory substitutes where the specific guarantee does not require real-provider semantics. Verify provider-specific guarantees on selected supported real integrations when required, under bounded and authorized invocation. Reuse relevant failure, concurrency, resource and backup/restore evidence for the applicable revision. Detailed test-selection and escalation, conformance and evidence-review policies remain for Sections 3.9 and 13 and the backend SDD.
+
+#### 3.5 exclusions and downstream decisions
+
+Distributed transactions across the application and managed-memory provider, parallel application-owned canonical semantic memory stores, destructive conversation/account/individual-memory deletion and purge/fencing orchestration, speculative reconstruction of uncertain data, continuous cross-store replication, point-in-time recovery and guaranteed exactly-once external provider mutations remain excluded/deferred. Approved on-demand coordinated backup, restore verification, safe reconciliation, provider-managed consolidation, authorized empty-project deletion and bounded operational cleanup remain in scope.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Authoritative domain/storage ownership, stable identities, exact message/branch representation, referential integrity, historical content and migration rules | Sections 5, 7, 9.4, 11 and backend SDD. |
+| Atomic acceptance/finalization, transaction isolation and concurrency mechanisms, operation identity, checkpoint integrity and ingestion coordination | Sections 5–7, 9.4, 11 and backend SDD. |
+| Role-appropriate access, owner-consistent relationships, pool reuse/authorization and fail-closed behavior | Sections 7–8, 9.4 and backend SDD. |
+| Provider-owned memory consistency, embedding/index compatibility, semantic memory evaluation and supported replacement | Sections 7, 9.5–9.8, 12–13 and backend SDD. |
+| Coordinated recovery point, migration feasibility, integrity testing and independent verification | Sections 3.9, 7, 9–11, 13 and backend SDD/implementation governance. |
+
+**ACID follow-up (owner question; technology-specific decision pending):** The owner asked whether ACID (atomicity, consistency, isolation, durability) should be required for the archive and memory. Recommended interpretation: explicitly adopt ACID principles within authoritative canonical application transactions. The approved requirements already establish atomicity (SYS-QA-060–SYS-QA-062), invariant consistency (SYS-QA-056, SYS-QA-058–SYS-QA-059, SYS-QA-071), concurrent transaction correctness (SYS-QA-030, SYS-QA-037, SYS-QA-060) and durability (SYS-QA-048, SYS-QA-068–SYS-QA-069). The underlying persistence technology supplies mechanisms; Mimir defines correct transaction boundaries, domain/ownership invariants, appropriate isolation/constraints/locking or concurrency control, trusted role and pool context, retry safety, and durable configuration and acknowledgement. Do not require global serializable isolation for every operation; validate each operation's isolation and concurrency requirements against the selected technology. For canonical accepted/committed data, evaluate explicitly crash-safe storage and commit configuration and verify the approved durability expectation; no performance optimization may silently weaken those obligations. Distinguish verified persistence of committed data on intact recoverable storage from disaster recovery using a backup. Require provider-managed memory to satisfy its approved ownership, durability, compatibility and consistency guarantees, verify supported provider-internal mutation/acknowledgement/recovery semantics, and record limitations and feasibility gaps. Do not assume full ACID transaction semantics across multiple provider-owned stores or across PostgreSQL, the embedding runtime and memory provider; use atomic canonical obligations, eventual memory consistency, serialized owner mutations, safe reconciliation and coordinated restore per SYS-QA-066 and SYS-QA-069. Specific database and provider guarantees, transaction/commit/isolation configuration, and validation criteria are review inputs for Sections 7, 9.4–9.8, 11, 13 and the backend SDD; not a new approved external transaction mechanism, technology selection or expansion of V1.
+
+All seventeen requirements SYS-QA-055–SYS-QA-071 are approved. The owner's ACID question is a downstream design-review input, not a change to the approved requirement set. Exact schemas, transaction/constraint mechanisms, selected technologies and provider capabilities, measured and verified integrity evidence remain pending. Preserve approved requirements and benchmark/development-efficiency policies from Sections 3.1–3.4.
+
+Proceed to Section 3.6 — Security and privacy, using SYS-QA-072 as the next unassigned quality identifier.
 
 ### 3.6 Security and privacy
 
