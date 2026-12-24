@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-24 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.7 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.8 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Sections 3.8–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Sections 3.9–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.8 — Modifiability and extensibility, using finalized Sections 1–2, approved Sections 3.1–3.7 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-107; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 106 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, explicit SRP and maintainability obligations, and agentic development and verification efficiency follow-up from Sections 3.1–3.7.
+**Current next action:** Develop Section 3.9 — Testability, using finalized Sections 1–2, approved Sections 3.1–3.8 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-122; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 121 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, explicit SRP, maintainability and extension compatibility obligations, and owner-directed agentic development and verification efficiency follow-up from Sections 3.1–3.8. Address targeted risk-based test selection, progressive context acquisition, traceable evidence and independent review without weakening applicable mandatory verification.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.7 approved; Sections 3.8–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, and detailed maintainability/SRP realization and conformance verification remain pending.
+**Status:** Sections 3.1–3.8 approved; Sections 3.9–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, and extension compatibility, migration and evolution mechanisms remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -3809,7 +3809,224 @@ Proceed to Section 3.8 — Modifiability and extensibility, using SYS-QA-107 as 
 
 ### 3.8 Modifiability and extensibility
 
-*Pending:* Define the change characteristics the architecture must support.
+**Status:** Owner-approved (2026-12-24), SYS-QA-107–SYS-QA-121. Detailed extension boundaries, contracts, capability representations, compatibility and migration mechanisms, technology selections and verification evidence remain pending downstream architecture and design.
+
+#### 3.8 scope and extension strategy
+
+Mimir is intended to evolve as an extensible personal AI assistant without tying accumulated personal information permanently to an individual inference runtime, external model service, managed-memory framework or host. Preserve independently replaceable inference and managed-memory boundaries (D01-23), first-class local and remote workload placement (D01-10–D01-14), foundational ownership and credential isolation, canonical conversation and execution behavior, the non-destructive V1 lifecycle (D01-25), and minimal single-host deployment (D01-22, D01-24). Future agent harness and skills remain deferred (D01-09, D01-20).
+
+Retain the original architecture's inference adapters, model capability registry, complete encapsulated Mem0 lifecycle, consistent embeddings, shared canonical backend interface, and replaceable in-process event distribution and worker coordination boundaries. Extend these principles to first-class remote inference, independent user-owned authorization, controlled state evolution and future product capabilities. Historic technology choices and future reference designs are reconciliation inputs rather than new approvals.
+
+| Type of architectural change | Expected approach |
+|---|---|
+| Technology substitution | Replace a compatible integration while preserving its allocated responsibilities; verify supported behavior and state compatibility. |
+| Capability extension | Introduce approved functionality through deliberate component and interface changes while preserving applicable invariants. |
+| Architectural evolution | Change realization or deployment of capabilities as operating requirements evolve; assess actual new constraints and authorize significant architectural changes. |
+
+Conceptually, independently developed clients interact through a canonical backend interface. The Mimir application core owns identity and authorization, canonical conversation behavior, working-context management and execution coordination. Inferencing, complete managed-memory lifecycle, canonical persistence and runtime coordination have distinct allocated boundaries. Preserve the explicit Single Responsibility Principle (SYS-QA-091) and approved dependency and composition constraints from Section 3.7. These boundaries are conceptual; the final component inventory, dependencies and package structure remain for Sections 5–6 and the backend SDD.
+
+Distinguish inference integration replacement (primarily interfaces, model capabilities and authorization) from managed-memory replacement (also authoritative provider-owned persistent information and semantic compatibility). No generalized plugin or migration framework is required by this distinction.
+
+#### SYS-QA-107 — Deliberate architectural extension boundaries
+
+- **Requirement:** Mimir MUST establish explicit architectural boundaries for approved technology substitution, capability extension and internal implementation evolution. Extensions MUST preserve applicable ownership, authorization, data integrity and lifecycle invariants unless an authorized architectural decision explicitly changes them.
+- **Applicability:** System components, interfaces, external integrations and future architectural evolution.
+- **Rationale:** Enable deliberate evolution without allowing individual extensions to compromise foundational architectural guarantees (D01-23–D01-25, SYS-QA-055, SYS-QA-072, SYS-QA-091–SYS-QA-095).
+- **Allocation:** System decomposition, interface architecture and architectural evolution.
+- **Verification:** Review representative extension scenarios against approved component responsibilities, dependency relationships, interfaces and system invariants.
+
+Apply the Open-Closed Principle selectively at genuine, approved architectural extension boundaries: stable application behavior should accommodate compatible additions without repeated modifications to unrelated core policies. Do not require speculative abstractions for every possible future change.
+
+#### SYS-QA-108 — Independent inference-provider substitution
+
+- **Requirement:** Mimir MUST support the integration and substitution of compatible local and remote inference providers through the approved provider-neutral inference boundary. Provider-specific implementation details MUST NOT require fundamental changes to the canonical conversation archive, managed-memory subsystem, context management or client contracts.
+- **Applicability:** Local inference runtimes and remote inference-provider integrations.
+- **Rationale:** Prevent Mimir from becoming permanently dependent on a particular LLM runtime or external service (D01-12–D01-14, D01-23, SYS-FR-030–SYS-FR-033, SYS-FR-041).
+- **Allocation:** Inference integration architecture and provider adapters.
+- **Verification:** Demonstrate approved inference behavior through supported local and remote integrations, using the same application execution and context-management boundaries; evaluate substitution against the defined provider contract.
+
+Adding a compatible remote provider should primarily affect its adapter, supported authorization, model/capability configuration and applicable verification rather than require a redesign of canonical conversation management. Preserve approved provider selection, workload configuration and no-automatic-fallback behavior; no promise of seamless support for arbitrary provider capabilities.
+
+#### SYS-QA-109 — Extensible model capability representation
+
+- **Requirement:** Mimir MUST represent relevant model and provider capabilities independently of concrete provider implementations. Additional models with differing supported capabilities and limitations MUST be integrable without misrepresenting unsupported behavior or embedding provider-specific conditionals throughout unrelated application components.
+- **Applicability:** Model discovery, capability validation, context budgeting, inference configuration and normalized execution behavior.
+- **Rationale:** Accommodate an evolving model ecosystem without making the application core increasingly provider-specific (SYS-FR-038–SYS-FR-040, SYS-FR-044–SYS-FR-047, SYS-FR-055, SYS-QA-093, SYS-QA-096).
+- **Allocation:** Model registry, inference integration and context management.
+- **Verification:** Exercise models with differing context capacities, supported generation controls and execution capabilities; verify correct capability interpretation and rejection of unsupported configurations.
+
+Provider neutrality does not imply identical capabilities. Represent context/output capacity, supported generation controls, applicable token-counting strategies, streaming/cancellation behavior and reliably available usage information according to validated model/provider semantics. Future tool execution is separately deferred; no unsupported capability shall be represented as available.
+
+#### SYS-QA-110 — Extensible provider authorization mechanisms
+
+- **Requirement:** Mimir MUST support independent evolution of remote inference-provider authorization mechanisms without coupling canonical Mimir authentication or user identity to an individual external provider. Additional authorization mechanisms MUST preserve user-owned credentials, entitlement isolation and applicable credential lifecycle policies.
+- **Applicability:** API-key-based connections, subscription-backed connections and future supported remote authorization mechanisms.
+- **Rationale:** Accommodate changes in remote provider access and billing arrangements without redesigning Mimir identities or application authentication (D01-12–D01-13, SYS-FR-002, SYS-FR-013, SYS-FR-034–SYS-FR-037, SYS-QA-079).
+- **Allocation:** Provider connection management and security architecture.
+- **Verification:** Exercise distinct supported authorization mechanisms and credential replacement scenarios; verify that each remains independently associated with the correct Mimir owner.
+
+Maintain independent Mimir identity and independently owner-authorized external provider connections. Subscription-backed authorization remains subject to approved SYS-FR-034 feasibility, eligibility and provider-supported integration; independent usage-based remote inference remains required under SYS-FR-035. No shared entitlement, new Mimir identity for each provider, or automatic fallback is authorized.
+
+#### SYS-QA-111 — Independent model workload evolution
+
+- **Requirement:** Mimir MUST support independent changes to conversational inference, managed-memory generation and embedding configurations without introducing unintended changes to other workload configurations, provider authorizations or existing persistent information. Approved changes MUST preserve the integrity of previously accepted execution configurations.
+- **Applicability:** Model selection, default configuration, provider changes and workload placement.
+- **Rationale:** Permit different model workloads to evolve according to hardware availability, cost, quality and operational requirements (SYS-FR-039–SYS-FR-043, SYS-FR-071, SYS-FR-075, SYS-FR-089).
+- **Allocation:** Model configuration, inference integration, managed-memory integration and execution management.
+- **Verification:** Change one workload configuration and verify that unrelated workloads retain their assigned configuration; verify preservation of accepted execution identity and configuration.
+
+An interactive model may move from remote to local or between compatible providers independently of memory-generation or embedding changes. Memory generation may change to a separately authorized supported model subject to provider feasibility. Embedding changes require compatibility handling under SYS-FR-075 and SYS-QA-114. No retroactive alteration of accepted work, hidden credential substitution or automatic reindexing solely because a conversational model changed.
+
+#### SYS-QA-112 — Independent managed-memory provider substitution
+
+- **Requirement:** Mimir MUST encapsulate the complete managed-memory lifecycle behind its approved provider-neutral memory boundary. Replacement of a compatible managed-memory provider MUST NOT require fundamental redesign of canonical conversation management, application execution coordination, working-context assembly or public client contracts.
+- **Applicability:** Memory extraction, consolidation, persistence, indexing, retrieval, browsing and supported lifecycle operations.
+- **Rationale:** Preserve independence from Mem0 and permit adoption of another framework or a future Mimir-owned implementation (D01-17, D01-23, SYS-FR-063–SYS-FR-066, SYS-FR-076, SYS-FR-081, SYS-QA-065, SYS-QA-078).
+- **Allocation:** Managed-memory architecture and provider integration.
+- **Verification:** Review and exercise the provider-neutral memory contract using representative compatible implementations or controlled substitutes; verify that application behavior does not depend on Mem0-specific representations or algorithms.
+
+Application services coordinate eligible committed-turn ingestion, authorized context retrieval and approved memory browsing/maintenance; the selected provider owns extraction, consolidation, persistent records, indexing and retrieval realization within the encapsulated boundary. Do not create a competing application-owned canonical memory engine or duplicate provider internals. Mem0 remains the selected initial memory-provider direction under D01-17, subject to required compatibility/feasibility verification; a substitute implementation is not an authorization to ship additional production providers in V1.
+
+#### SYS-QA-113 — Controlled managed-memory state evolution
+
+- **Requirement:** Mimir MUST establish controlled migration and recovery boundaries for changes affecting authoritative managed-memory state. Supported provider replacement or storage migration MUST preserve user ownership, recoverability and applicable memory lifecycle obligations, subject to validated source and target compatibility.
+- **Applicability:** Managed-memory provider replacement, provider storage changes, upgrades and migration.
+- **Rationale:** Prevent long-term personal memory accumulation from becoming an unrecoverable dependency on a particular technology (D01-23, SYS-FR-065, SYS-FR-081, SYS-FR-130–SYS-FR-137, SYS-QA-069–SYS-QA-070).
+- **Allocation:** Managed-memory integration, data architecture and operational lifecycle.
+- **Verification:** Exercise coordinated provider-state backup and restoration, controlled enumeration of current managed memories and migration for approved supported source/target combinations; verify ownership preservation and explicitly report unsupported or incompatible representations.
+
+Software-interface substitution and state portability are separate concerns. Preserve SYS-FR-081: complete controlled enumeration of current provider-visible records or explicit failure, coordinated recoverability, and validation of supported source/target migration combinations. Provider-specific internal consolidation history, identifiers or metadata may not transfer identically to a different framework; assess and explicitly resolve any compatibility limitation rather than silently losing authoritative information. Do not promise universal lossless migration of provider internals, reconstruct memory by automatically replaying canonical conversation history, or create parallel competing authoritative memory stores. Preserve non-destructive lifecycle obligations under D01-25.
+
+#### SYS-QA-114 — Controlled embedding and index evolution
+
+- **Requirement:** Mimir MUST support controlled evolution of embedding configurations and associated semantic indexes without silently mixing incompatible representations or altering authoritative conversation history. Supported embedding or index migration MUST preserve applicable managed-memory ownership and recoverability guarantees.
+- **Applicability:** Embedding model changes, vector representations, index configurations and provider-managed retrieval infrastructure.
+- **Rationale:** Permit adoption of improved embedding models and retrieval infrastructure without binding accumulated personal knowledge to a single embedding technology (SYS-FR-042, SYS-FR-075, SYS-FR-081, SYS-QA-067, SYS-QA-070).
+- **Allocation:** Managed-memory integration, embedding architecture and data lifecycle.
+- **Verification:** Exercise compatible and incompatible embedding configurations and a supported controlled index migration; verify rejection of incompatible representations and continued owner-scoped retrieval.
+
+Preserve the provider's authority over indexing and retrieval. Changing an embedding model may require regenerating vectors for existing provider-visible memories and constructing a compatible index through a validated supported migration; distinguish this from re-extracting memories from historical conversations. A changed memory-generation model affects future provider-managed processing and need not trigger embedding migration. Qwen3-Embedding-4B and Qdrant remain historical candidates for technology review, not newly approved selections or a mandate for interchangeable arbitrary vector stores. Enforce compatibility beyond vector dimensions as in SYS-QA-067.
+
+#### SYS-QA-115 — Independent client extensibility
+
+- **Requirement:** Mimir MUST preserve a canonical client-facing interface through which independently developed client applications can access approved system capabilities. Introducing or replacing a client MUST NOT require duplicating canonical application behavior or granting clients direct access to internal persistence and AI provider infrastructure.
+- **Applicability:** CLI/TUI, future web applications and future supported client interfaces.
+- **Rationale:** Enable independent client development while maintaining consistent system behavior (D01-19, SYS-FR-104–SYS-FR-105, SYS-QA-093).
+- **Allocation:** Client interface and system integration architecture.
+- **Verification:** Demonstrate equivalent representative system interactions through independently implemented or simulated client consumers using the canonical interface.
+
+Preserve backend independence from actual CLI/TUI implementation and web application deferral under D01-19–D01-20. A supported provider authorization handoff remains subject to SYS-FR-104 and provider trust constraints, not a bypass of the canonical inference and persistence boundaries.
+
+#### SYS-QA-116 — Controlled interface and contract evolution
+
+- **Requirement:** Mimir MUST establish explicit compatibility and change-control policies for authoritative public interfaces and architecturally significant internal contracts. Interface evolution MUST preserve approved compatibility guarantees or introduce explicitly authorized and discoverable incompatible changes.
+- **Applicability:** Public API contracts, streaming event contracts, internal provider interfaces and other significant component boundaries.
+- **Rationale:** Allow independently evolving components and clients without silent interface incompatibilities (SYS-FR-104–SYS-FR-105, SYS-QA-096, SYS-QA-103).
+- **Allocation:** Integration architecture, contract governance and architectural conformance.
+- **Verification:** Compare representative interface changes against approved compatibility policies; exercise compatible and incompatible consumers and verify explicit compatibility handling.
+
+Prefer backward-compatible additions where practical; no mandate for indefinite support of all historical API versions. Exact versioning, compatibility windows, change classification and migration/consumer handling remain for Section 6.8 and downstream contracts and governance. Do not silently amend approved public contract behavior or independently redefine canonical interface authority.
+
+#### SYS-QA-117 — Evolvable persistent information representations
+
+- **Requirement:** Mimir MUST support controlled evolution of application-owned persistent representations and schemas while preserving applicable authoritative information, ownership relationships, lifecycle semantics and compatibility obligations. Changes to physical persistence representations MUST NOT unnecessarily propagate through unrelated application components or public contracts.
+- **Applicability:** Relational schemas, persistence mappings, execution records and supported data migrations.
+- **Rationale:** Permit long-term evolution of the information architecture without sacrificing historical integrity or coupling application behavior to physical storage layouts (SYS-FR-137, SYS-FR-141, SYS-QA-055–SYS-QA-062, SYS-QA-068–SYS-QA-071).
+- **Allocation:** Data architecture, persistence integration and migration management.
+- **Verification:** Exercise representative supported schema changes and migration paths; verify preservation of authoritative history, applicable constraints and affected application behavior.
+
+Encapsulate persistence-specific concerns while using selected database mechanisms to fulfill approved transaction, integrity and owner-isolation obligations. No requirement for universal relational database interchangeability or least-common-denominator persistence abstraction. Forward-only migration preference and ACID, transaction, RLS/role and pool-context follow-ups remain for downstream review.
+
+#### SYS-QA-118 — Evolution-compatible deployment and coordination architecture
+
+- **Requirement:** Mimir MUST maintain explicit boundaries between canonical persistence, runtime coordination, execution workers, provider integrations and client observation that permit future changes to execution placement and deployment topology without requiring fundamental redesign of user identity, authoritative data ownership or client contracts.
+- **Applicability:** Execution architecture, asynchronous processing, event distribution and supported deployment configurations.
+- **Rationale:** Preserve a path from the initial single-host deployment toward more capable self-hosted or potentially hosted configurations (D01-10, D01-22–D01-24, SYS-FR-082, SYS-FR-090, SYS-FR-094, SYS-FR-098, SYS-QA-039).
+- **Allocation:** System decomposition, deployment architecture and architectural evolution.
+- **Verification:** Review representative future deployment scenarios and identify the components, mechanisms and additional requirements that would change while preserving applicable canonical boundaries.
+
+This extends the SYS-QA-039 evolution-compatible concurrency boundary without expanding V1. Possible later transitions include in-process event distribution to broker-backed mechanisms, local to distributed worker coordination, dedicated inference hardware, multi-host or cloud deployment and separately approved network-accessible ingress. Such changes may be substantial and require separate security, availability, data and deployment design approval; do not claim they are simple configuration changes, or require their implementation for V1.
+
+#### SYS-QA-119 — Architectural accommodation of future agentic capabilities
+
+- **Requirement:** Mimir MUST preserve architectural boundaries between user interaction, context assembly, model inference, execution coordination, authorization and managed memory that permit future agentic orchestration capabilities to be introduced through explicitly approved architectural extensions. V1 MUST NOT introduce speculative agentic execution infrastructure solely to accommodate deferred functionality.
+- **Applicability:** Application coordination, inference, context management, identity and memory integration.
+- **Rationale:** Support the long-term vision of an extensible personal AI assistant without prematurely expanding V1 scope (D01-09, D01-20, D01-23–D01-24, SYS-QA-085, SYS-QA-091, SYS-QA-100).
+- **Allocation:** System decomposition and architectural evolution.
+- **Verification:** Review conceptual future agent-harness integration scenarios against the approved V1 boundaries and verify that no deferred execution capability has been introduced without authorization.
+
+A future harness might coordinate separately authorized inference, context, memory and execution capabilities using new orchestration responsibilities. This is an illustrative evolution objective, not an approved harness design or authority to invoke tools. No generalized agent orchestration, skill discovery/loading, tool APIs, MCP integration, plugin marketplace, planning engine, autonomous multi-agent coordination, agentic permissions/sandbox or speculative skill interface is a V1 obligation. Establish any such capabilities through separate future functional, security and architectural approval.
+
+#### SYS-QA-120 — Controlled extension integration and activation
+
+- **Requirement:** Mimir MUST integrate approved replaceable components and capability extensions through explicitly defined construction, configuration and activation boundaries. Incompatible or unauthorized extensions MUST NOT be silently activated, and component changes MUST preserve applicable execution and security lifecycle constraints.
+- **Applicability:** Provider adapters, replaceable policies, supported integration components and future approved extensions.
+- **Rationale:** Allow orderly component evolution without uncontrolled dependency discovery, configuration changes or execution behavior (SYS-FR-040, SYS-FR-089, SYS-FR-101–SYS-FR-103, SYS-FR-142, SYS-QA-094, SYS-QA-101).
+- **Allocation:** Component composition, configuration architecture and architectural evolution.
+- **Verification:** Exercise supported and incompatible component configurations and verify controlled activation, explicit compatibility failures and preservation of existing execution obligations.
+
+Prefer ordinary reviewed code integration, explicit registration/composition and validated deployment configuration. A controlled restart or maintenance procedure may be appropriate for infrastructure replacement. No dynamic runtime plugin loading, arbitrary user-installed executable modules or hot-swapping is required. Preserve accepted configurations and safe lifecycle/reconciliation behavior rather than substituting work after activation.
+
+#### SYS-QA-121 — Extension compatibility and conformance verification
+
+- **Requirement:** Mimir MUST establish verifiable compatibility criteria for architecturally significant technology substitutions and capability extensions. Proposed extensions MUST be evaluated against applicable interface contracts, functional requirements, security boundaries, information lifecycle obligations and architectural invariants before being accepted as supported capabilities.
+- **Applicability:** New or replacement providers, models, client integrations, persistence mechanisms and significant architectural extensions.
+- **Rationale:** Prevent an extensible architecture from becoming a mechanism for introducing incompatible or unapproved behavior (SYS-QA-071, SYS-QA-078, SYS-QA-090, SYS-QA-106).
+- **Allocation:** Technology selection, architectural conformance and verification framework.
+- **Verification:** Exercise applicable compatibility scenarios using deterministic substitutes and selected real integrations where actual provider or technology behavior must be established; perform independent architectural review.
+
+Matching interface signatures alone is insufficient; e.g., a memory provider that fails owner isolation cannot be approved merely because its search operation has the expected signature. Evaluate actual approved behavior, ownership, capability, persistence and lifecycle constraints; report limitations and unresolved feasibility explicitly. Preserve targeted risk-based verification, real-enforcement evidence, independent review and human approval under Sections 3.1–3.7 and Section 13.
+
+#### 3.8 V1 extension strategy and illustrative verification
+
+| Extension area | V1 obligation/boundary | Candidate later evolution (not authorized) |
+|---|---|---|
+| Local inference | Operational compatible runtime and provider-neutral inference boundary. | Additional runtimes. |
+| Remote inference | Supported usage-based integration; subscription-backed feasibility and support conditional on SYS-FR-034. | Additional provider/authorization integrations. |
+| Model configuration | Independent approved workloads and capability validation. | Additional model classes and controls. |
+| Managed memory | Mem0 behind complete provider-neutral managed-memory boundary, subject to validated feasibility. | Alternative framework or Mimir-owned implementation. |
+| Memory portability | Coordinated backup/restore, controlled current-memory enumeration and validated supported migration obligations. | Additional approved migration paths. |
+| Embeddings | Compatible generation/retrieval and controlled supported index evolution. | Other embedding models and storage changes. |
+| Clients | Canonical backend interface, independently verifiable. | Additional separately designed clients. |
+| Runtime coordination | Simple single-host realization with explicit ownership and observation boundaries. | Distributed workers or event infrastructure. |
+| Deployment | Simple self-hosted single host and loopback-only inbound access. | Separately approved networked/cloud deployment. |
+| Agentic functionality | No harness or skill-execution framework. | Separately designed and approved agentic capabilities. |
+
+| Representative scenario (not exhaustive) | Expected result |
+|---|---|
+| Add a compatible inference adapter. | Reuse canonical execution and context boundaries. |
+| Select a different conversational model. | Existing conversations and managed memories remain available subject to applicable configuration and capability constraints. |
+| Replace external provider credentials. | Canonical Mimir identity and ownership unchanged; preserve authorization lifecycle. |
+| Configure unsupported model capabilities. | Explicit validation failure or documented limitation. |
+| Substitute a controlled compatible memory implementation. | No Mem0-specific behavior required by application components. |
+| Migrate supported memory provider configuration. | Validate owner isolation, recoverability and lifecycle behavior. |
+| Change embedding configuration incompatibly. | Prevent incompatible mixing without authorized migration. |
+| Introduce incompatible public contract change. | Identify and resolve through approved compatibility governance. |
+| Evaluate future distributed execution. | Identify affected coordination boundaries and additional architecture needs. |
+| Evaluate a future agent harness. | Identify candidate integration boundaries without implementing deferred capabilities. |
+
+Use contract and architecture fitness checks, scoped integration tests and real selected provider compatibility evidence where needed. No V1 requirement to implement each illustrative alternative, use additional paid providers routinely, or demonstrate future distributed deployments/agent capabilities. Maintainability and SRP support localized change: adding a provider should not require a combined service to independently implement context selection, provider authentication, message persistence and memory ingestion. Prefer distinct responsibilities and collaborating components, not more classes solely for the sake of abstraction (SYS-QA-091, SYS-QA-100).
+
+#### 3.8 exclusions and downstream decisions
+
+Do not require universal provider compatibility, arbitrary runtime plugins, hot-swappable infrastructure, automatic provider/billing fallback, universal relational database portability, universal lossless memory-provider migration, duplicate canonical memory representations, distributed infrastructure solely for future scalability, speculative agent harness or skill interfaces, or indefinite support of every historical interface version. Retain approved first-class local/remote inference, individually owned authorization, provider-managed memory, controlled migration/recovery, canonical contract compatibility, non-destructive lifecycle and simple V1 infrastructure. Do not use this section to reinstate original advanced memory engine or deletion-specific capabilities.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Deliberate extension boundaries and dependency constraints | Sections 5.2–5.7, 12.2 and backend SDD. |
+| Inference and memory provider interfaces | Sections 6–7, 9.5–9.8 and backend SDD. |
+| Public contract evolution and compatibility | Sections 6.8, 12.4, 13 and backend contracts. |
+| Persistent data, embedding and provider-state migration/recovery | Sections 7, 9, 11 and 12.3. |
+| Extensible provider authorization and trust | Sections 8–9 and backend SDD. |
+| Technology replacement and V1 deliverables versus future candidates | Sections 9.11–9.12. |
+| Deployment and coordination evolution | Sections 10, 12.5. |
+| Deferred agentic capabilities and evolution constraints | Sections 12.6–12.7. |
+| Extension compatibility and architectural conformance verification | Sections 3.9, 13 and backend SDD/implementation governance. |
+| Concrete interfaces, composition and adapter implementations | Backend SDD. |
+
+Prioritize extensibility of inference, complete managed-memory integration and canonical client-facing interfaces while maintaining coherent boundaries elsewhere. Preserve accumulated personal knowledge as the platform evolves; do not guarantee unsupported migration semantics. All fifteen requirements SYS-QA-107–SYS-QA-121 are owner-approved without additional considerations. No additional production provider, plugin framework, agentic capability, distributed deployment, technology choice or exact component implementation has been authorized by this section.
+
+Proceed to Section 3.9 — Testability, using SYS-QA-122 as the next unassigned quality identifier. Address the approved benchmark lifecycle and the owner-directed targeted verification, agentic development and token-efficiency follow-up in Section 3.1.
 
 ### 3.9 Testability
 
