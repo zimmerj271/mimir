@@ -3,12 +3,12 @@
 | Attribute | Value |
 |---|---|
 | Intended repository location | `docs/architecture/system-architecture.md` |
-| Date | 2026-12-22 |
+| Date | 2026-12-24 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.3 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.4 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Sections 3.4–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Sections 3.5–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.4 — Availability and reliability, using finalized Sections 1–2, approved Sections 3.1–3.3 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-040; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 39 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource budgets, capacity and performance decisions, connection-pooling review input and agentic development and verification efficiency follow-up from Sections 3.1–3.3.
+**Current next action:** Develop Section 3.5 — Data integrity and durability, using finalized Sections 1–2, approved Sections 3.1–3.4 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-055; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 54 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource and capacity budgets, performance and recovery decisions, connection-pooling review input and agentic development and verification efficiency follow-up from Sections 3.1–3.4.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.3 approved; Sections 3.4–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds remain pending.
+**Status:** Sections 3.1–3.4 approved; Sections 3.5–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization and detailed operational policies remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -2914,7 +2914,183 @@ Proceed to Section 3.4 — Availability and reliability, using SYS-QA-040 as the
 
 ### 3.4 Availability and reliability
 
-*Pending:* Define expected behavior during normal operation and failures.
+**Status:** Owner-approved (2026-12-24), SYS-QA-040–SYS-QA-054. Recovery characterization, measured reference conditions, exact deadlines and detailed operational/verification policies remain pending.
+
+#### 3.4 scope and availability strategy
+
+Target recoverable single-host operation rather than uninterrupted service. Prioritize preservation of authoritative personal information, ownership and execution integrity over continued operation when safe operation cannot be established. A temporary service outage is acceptable within the V1 deployment model; it does not authorize loss of committed state, unsafe recovery or duplicate external operations. Availability is continued access to unaffected capabilities; reliability is trustworthy processing and authoritative state under normal operation and recoverable failure; recoverability is restoration of safe operation using the applicable persistent state and recovery evidence.
+
+The original Mimir architecture and operational/acceptance design provide reconciliation inputs: canonical persistence required for readiness, independent dependency degradation, durable runs/checkpoints, client-independent execution, bounded safe retry, durable background work, exclusive claims and stale-worker protection, controlled shutdown and actual backup restoration. D01-25 supersedes historical account-purge/deletion-journal/fence replay requirements; manual coordinated on-demand backup and restoration remain authoritative (Section 2.8). Local and remote inference are both first-class capabilities, with independent workload configuration and explicit owner-authorized provider selection. Do not introduce automatic provider failover or commercial high-availability infrastructure.
+
+#### 3.4 dependency criticality and failure behavior
+
+Distinguish core dependencies from dependencies required by specific capabilities and workloads. Report overall core readiness separately from capability availability. When a dependency is shared across workloads, evaluate every actually affected capability; neither blanket global unavailability nor a claim that unrelated workloads are necessarily unaffected is justified. Continue independent operations only where mandatory information, ownership, authorization, persistence and other required dependencies remain established.
+
+| Failure condition | Required or permitted behavior |
+|---|---|
+| Canonical persistence unavailable or incompatible | Core application not ready; no new durable operations accepted, no unsafe authenticated activity, preserve unresolved execution evidence and reconcile in-flight work once persistence returns. Readiness and restricted diagnostics remain distinguishable from successful application operations. |
+| Managed-memory retrieval unavailable | Explicit degraded context MAY be used under SYS-FR-061 if memory is optional and required context, ownership and integrity can be established. Distinguish empty successful retrieval from failure. |
+| Memory ingestion unavailable | Preserve durable pending obligations, applicable owner order and unresolved evidence; constrain new work under approved capacity policy; recover or reconcile safely rather than silently lose work. |
+| Local generative model unavailable | Affected local generation unavailable; independent capabilities remain accessible where safe. If the runtime also serves memory generation or embeddings, those affected workloads must be accounted for. |
+| Remote provider unavailable | Affected operations receive appropriate failure/degradation outcomes; other authorized routes may remain available for explicit selection. |
+| Remote allowance exhausted, rate-limited or authorization invalid | Report the applicable provider/connection restriction without implicit billing/credential substitution. Retrying requires demonstrable safety and bounded policy. |
+| Local embedding workload unavailable or incompatible | Applicable retrieval and ingestion become degraded/unavailable according to context, embedding compatibility and mutation policies; no incompatible vector mixing. |
+| Internet connectivity lost | Fully local operation remains possible when required local models and dependencies are provisioned and operational. |
+| Client connection interrupted | Accepted inference continues independently when required backend/provider capabilities remain operational; recover observation of the same run, not a new generation. |
+| Backend or host interrupted with intact persistent state | Recover durable state, reconcile unfinished work, recover committed results and last durable provisional checkpoints where applicable. |
+| Ownership, authorization or required context cannot be established | Fail closed for affected operations. |
+
+Recovery MUST use reliable durable evidence and applicable authorization, rather than assumptions based on transport status. Known safe nondispatch or rejection without side effects may permit bounded retry; confirmed completion recovers the original authoritative outcome; potentially executed external work is reconciled or explicitly reported/held as applicable; permanent failure stops retries. Absence of observed output is not evidence of nondispatch or absence of remote billing. Restore from an older backup is distinct from ordinary restart recovery; work recorded as pending at the backup point may have executed afterwards (SYS-FR-135).
+
+#### SYS-QA-040 — Single-host availability and recovery characterization
+
+- **Requirement:** Mimir MUST establish representative availability and recovery expectations for its supported single-host deployments, including normal operation, planned maintenance, dependency interruption and unexpected service termination.
+- **Applicability:** All supported V1 deployment configurations.
+- **Rationale:** Establish realistic expectations for a personal self-hosted application without requiring high-availability infrastructure.
+- **Allocation:** Deployment architecture, operational resilience and system verification (SYS-FR-138–SYS-FR-142, SYS-FR-148–SYS-FR-150, SYS-QA-001, SYS-QA-026).
+- **Verification:** Measure startup readiness, service interruption, dependency recovery and restoration behavior under documented reference conditions, including Sections 3.1–3.3 profiles and applicable isolated failure cases. Formal uptime commitments are not required in V1.
+
+#### SYS-QA-041 — Capability-aware service readiness
+
+- **Requirement:** Mimir MUST distinguish process liveness, core application readiness and the availability of independently supported system capabilities. Mimir MUST NOT advertise core readiness when required canonical persistence, configuration compatibility or safe operation cannot be established.
+- **Applicability:** Deployment startup, service restarts, dependency failures and recovery.
+- **Rationale:** A running backend process is not necessarily a functioning or safely usable application.
+- **Allocation:** Service lifecycle management and operational observability (SYS-FR-139, SYS-FR-141–SYS-FR-142, SYS-FR-148–SYS-FR-150).
+- **Verification:** Exercise normal startup, invalid configuration, incompatible persistence schemas, unavailable canonical persistence and optional dependency failures. Verify distinct liveness (process health), core readiness (safe provision of core capabilities) and affected capability availability/degradation. Ordinary health checks MUST NOT require potentially billable remote model generation; do not infer full provider compatibility solely from process health.
+
+#### SYS-QA-042 — Dependency failure containment
+
+- **Requirement:** Mimir MUST contain supporting dependency failures within their affected capability boundaries wherever safe continued operation of independent capabilities is possible.
+- **Applicability:** Canonical persistence, managed-memory providers, embedding runtimes and local and remote inference providers.
+- **Rationale:** Prevent an independently supporting dependency from unnecessarily making the entire application unavailable.
+- **Allocation:** System decomposition, provider integration and operational resilience (SYS-FR-030–SYS-FR-033, SYS-FR-041–SYS-FR-042, SYS-FR-061, SYS-FR-080, SYS-FR-150, SYS-QA-029–SYS-QA-031).
+- **Verification:** Independently interrupt applicable dependencies. Verify affected capabilities report unavailability or applicable degradation, independently operable capabilities continue safely, authoritative information remains intact, and no unauthorized provider fallback or unsafe degradation occurs. Exercise shared runtime/dependency failure affecting multiple workloads.
+
+#### SYS-QA-043 — Internet-independent local operation
+
+- **Requirement:** Mimir MUST remain capable of providing its approved fully local functionality when internet connectivity and remote inference services are unavailable, provided the required local models and supporting dependencies have been provisioned and are operational.
+- **Applicability:** Fully local deployment and user workload configurations.
+- **Rationale:** Preserve the local-first product direction and independence from third-party service availability (D01-10, D01-14).
+- **Allocation:** Inference architecture, managed-memory integration and deployment architecture (SYS-FR-004, SYS-FR-031–SYS-FR-032, SYS-FR-042–SYS-FR-043, SYS-FR-068, SYS-FR-071–SYS-FR-072, SYS-FR-144–SYS-FR-145).
+- **Verification:** Disable external network access in a correctly provisioned deployment and exercise Mimir authentication, conversation management, local conversational and standalone inference, local memory generation, semantic retrieval and asynchronous memory ingestion. Verify no dependency on remote inference authorization or external model calls for these local capabilities. Initial software installation and model acquisition need not occur without internet access.
+
+#### SYS-QA-044 — Explicit degraded-context behavior
+
+- **Requirement:** Mimir MUST distinguish successful memory retrieval with no relevant results from unavailable or unsuccessful memory retrieval. Where optional managed memory is unavailable, Mimir MAY continue inference with explicitly degraded context, according to the approved context-management policies.
+- **Applicability:** Conversational and standalone inference involving managed-memory retrieval.
+- **Rationale:** An unavailable memory system should not unnecessarily prevent conversation, but the user must not be misled into believing the assistant has successfully consulted its memories.
+- **Allocation:** Context management, managed-memory integration and execution diagnostics (SYS-FR-049, SYS-FR-052, SYS-FR-060–SYS-FR-062, SYS-FR-066, SYS-FR-072, SYS-FR-075, SYS-FR-080).
+- **Verification:** Exercise empty successful retrieval, retrieval timeout, unavailable embeddings, incompatible memory configuration and ownership/integrity failure. Verify optional memory failure produces appropriate degradation information while unavailable mandatory context or inability to establish ownership/integrity prevents unsafe inference. No degradation policy authorizes incompatible embedding reuse.
+
+#### SYS-QA-045 — Bounded failure detection and response
+
+- **Requirement:** Mimir MUST apply explicitly bounded waiting and failure-handling policies to supporting dependency operations. Dependency delays MUST NOT cause unrelated application operations to wait indefinitely or become permanently unavailable.
+- **Applicability:** Database operations, model-provider requests, managed-memory interactions, connection acquisition and applicable background processing.
+- **Rationale:** A slow or unresponsive dependency can be as disruptive as a completely unavailable dependency.
+- **Allocation:** Provider integration, persistence integration, execution coordination and deployment configuration (SYS-FR-046, SYS-FR-061, SYS-FR-088, SYS-FR-097, SYS-FR-100, SYS-FR-150, SYS-QA-010, SYS-QA-020, SYS-QA-034, SYS-QA-037).
+- **Verification:** Inject unresponsive dependencies, connection interruptions and controlled timeout conditions. Verify observable outcomes, bounded resource retention and continued independent operation where safe and capacity permits. Establish workload-specific deadlines in subsequent design, not a universal timeout; distinguish timeouts from confirmed cancellation, nondispatch or external completion.
+
+#### SYS-QA-046 — Controlled dependency recovery
+
+- **Requirement:** Mimir MUST support controlled restoration of affected capabilities following recoverable dependency interruptions without unnecessarily requiring a complete application restart. Restoration of dependency availability MUST NOT bypass authorization, compatibility or execution-reconciliation requirements.
+- **Applicability:** Temporary supporting-service failures, network interruptions and recoverable connection failures.
+- **Rationale:** Recover normal functionality from ordinary failures while avoiding unnecessary operator intervention.
+- **Allocation:** Provider integration, connection lifecycle management and operational resilience (SYS-FR-040–SYS-FR-041, SYS-FR-075, SYS-FR-096–SYS-FR-102, SYS-FR-148–SYS-FR-150, SYS-QA-020).
+- **Verification:** Interrupt and subsequently restore representative dependencies. Verify affected capabilities recover safely, stale connections are handled, authorization/configuration/compatibility is revalidated as applicable, and unresolved external operations follow their approved policies. This requirement does not imply automatic regeneration of previously failed inference requests.
+
+#### SYS-QA-047 — Client and transport interruption resilience
+
+- **Requirement:** Mimir MUST preserve accepted inference execution independently of temporary client interruption and MUST support recovery of authoritative execution observations without initiating duplicate inference.
+- **Applicability:** Client termination, connection loss, streaming interruption and subsequent reattachment.
+- **Rationale:** A client is an observer and authorized controller of execution, not the owner of the execution lifecycle.
+- **Allocation:** Execution management and canonical client interfaces (SYS-FR-085–SYS-FR-086, SYS-FR-090–SYS-FR-095, SYS-FR-118–SYS-FR-120, SYS-FR-124–SYS-FR-127, SYS-QA-036).
+- **Verification:** Interrupt clients during accepted inference, restore connection and recover status or streaming observation. Verify continued execution where backend/provider remain operational, no implicit cancellation, no new inference on reattachment and retrievable authoritative terminal outcomes within supported retention. Apply coherent snapshot/live semantics; do not require a durable replay of every historical streaming event.
+
+#### SYS-QA-048 — Durable restart recovery
+
+- **Requirement:** Mimir MUST recover its authoritative persistent application state following ordinary service restart or unexpected process interruption. Recovery MUST preserve committed canonical information, valid session semantics, accepted operation identities and necessary unresolved execution evidence.
+- **Applicability:** Backend restarts, supporting-service restarts and host interruptions where persistent storage remains intact.
+- **Rationale:** Ordinary process failure must not result in loss of authoritative personal information or ambiguous reconstruction of application state.
+- **Allocation:** Canonical persistence, authentication, managed-memory persistence and operational recovery (SYS-FR-006–SYS-FR-010, SYS-FR-021, SYS-FR-065, SYS-FR-082–SYS-FR-086, SYS-FR-091–SYS-FR-093, SYS-FR-096, SYS-FR-123–SYS-FR-127, SYS-FR-148).
+- **Verification:** Interrupt and restart at representative boundaries before durable acceptance, after acceptance before provider dispatch, during provisional output, during authoritative finalization and after finalization before acknowledgement. Verify recovery of authoritative committed state and valid nonrevoked sessions under their existing expiry/renewal policies, accepted operation identities, and absence of duplicate committed outcomes or unsafe replay. For interrupted runs recover the last available durable provisional checkpoint, disclose any loss of uncheckpointed output, and keep provisional state distinct from successful completion. No durable preservation of every streamed token or automatic regeneration is implied. Storage-loss/older-backup recovery is addressed separately under SYS-QA-052.
+
+#### SYS-QA-049 — Safe retry and external execution ambiguity
+
+- **Requirement:** Mimir MUST perform automatic retries only under explicitly bounded circumstances in which repeating the operation is demonstrably safe. Mimir MUST preserve uncertainty when an external operation may already have executed and MUST NOT infer safe retry merely from the absence of a successful response.
+- **Applicability:** Local and remote inference, managed-memory mutations and applicable external operations.
+- **Rationale:** Prevent unintended duplicate generation, billing, memory mutations and conflicting authoritative outcomes.
+- **Allocation:** Inference integration, execution management and background-work reconciliation (SYS-FR-041, SYS-FR-046, SYS-FR-070, SYS-FR-084, SYS-FR-086, SYS-FR-096–SYS-FR-100, SYS-FR-127).
+- **Verification:** Inject confirmed safe pre-dispatch failure, confirmed retryable rejection without external side effects, permanent configuration/authorization failure, throttling, response loss and ambiguous external execution including cases with no observed output. Verify bounded safe retry, no automatic provider substitution, recovery of an existing authoritative completed outcome, appropriate permanent-failure handling and reconciliation or truthful uncertainty for possibly executed work. Exact retry counts, deadlines and backoff remain downstream; lack of output alone is insufficient evidence of safe retry.
+
+#### SYS-QA-050 — Reliable asynchronous memory processing
+
+- **Requirement:** Mimir MUST preserve and recover durable managed-memory ingestion obligations across recoverable application, worker and supporting-dependency failures. Memory processing MUST NOT be represented as successful unless the applicable processing outcome has been established.
+- **Applicability:** Eligible committed-turn ingestion, memory consolidation and background processing.
+- **Rationale:** Managed memory is Mimir's primary differentiating capability and must not silently lose processing obligations.
+- **Allocation:** Managed-memory integration, durable background coordination and execution recovery (SYS-FR-067–SYS-FR-071, SYS-FR-080, SYS-FR-092, SYS-FR-098–SYS-FR-102, SYS-FR-127, SYS-QA-018, SYS-QA-033–SYS-QA-035).
+- **Verification:** Interrupt processing before invocation, during mutation and after a potentially completed mutation whose acknowledgement is lost. Verify durable recovery, per-owner order, protection against stale-worker commits, bounded demonstrably safe retry, preservation of unresolved evidence and independent progress for eligible unrelated users where capacity permits. A held or unresolved operation is not reported as successful; durable tracking and reconciliation do not imply exactly-once external mutations.
+
+#### SYS-QA-051 — Controlled shutdown and planned maintenance
+
+- **Requirement:** Mimir MUST support controlled shutdown and planned maintenance procedures that stop applicable new work, preserve durable state and safely resolve or retain unfinished execution obligations.
+- **Applicability:** Service shutdown, application upgrades, dependency maintenance, backup preparation and authorized operational maintenance.
+- **Rationale:** Planned lifecycle operations should not unnecessarily create interrupted or ambiguous execution outcomes.
+- **Allocation:** Deployment lifecycle, execution coordination and operational resilience (SYS-FR-103, SYS-FR-130, SYS-FR-140–SYS-FR-142, SYS-FR-148, SYS-FR-153–SYS-FR-155).
+- **Verification:** Initiate controlled shutdown during interactive inference and memory processing; exercise compatible maintenance/quiescence. Verify restrictions on applicable new acceptance and dispatch, appropriate execution reconciliation, preserved state and safe restart. Establish detailed grace period and cancellation policies later; do not wait indefinitely for nonresponsive providers or imply that a cancel request proves provider cessation.
+
+#### SYS-QA-052 — Verified backup-based recoverability
+
+- **Requirement:** Mimir MUST demonstrate that a valid coordinated backup can be restored into a functioning, consistent and safely usable deployment. Recovery MUST preserve the applicable canonical application state, managed-memory state, ownership boundaries and required execution-reconciliation evidence at the selected recovery point.
+- **Applicability:** Authorized on-demand backup and controlled restoration.
+- **Rationale:** A backup is valuable only if it can actually be restored.
+- **Allocation:** Data lifecycle management, deployment architecture and operational resilience (SYS-FR-081, SYS-FR-130–SYS-FR-135, SYS-FR-137, SYS-FR-154–SYS-FR-155).
+- **Verification:** Create a representative coordinated protected backup and restore into an isolated environment. Validate required backup completeness, integrity and compatibility, user identities/ownership, histories and inherited branches, managed-memory persistence/retrieval, configuration and embedding compatibility, restored authorization integrity and accepted-operation/ingestion reconciliation. Exercise invalid or incomplete restore rejection and potentially executed work after the selected recovery point; a restored pending status does not prove an operation was never executed. Do not advertise inconsistent restore as ready, reinstate invalid sessions/credentials or blindly replay external work. Recovery from original host/storage loss is limited by the available valid backup; no promise of recovery of changes after its recovery point.
+
+#### SYS-QA-053 — Observable unresolved failures and authorized reconciliation
+
+- **Requirement:** Mimir MUST expose sufficient information for authorized operators to identify unresolved failures, distinguish recoverable and permanent conditions, and perform supported reconciliation without relying on undocumented internal state changes.
+- **Applicability:** Uncertain inference outcomes, unresolved memory mutations, dependency incompatibility, failed recovery and applicable operational failures.
+- **Rationale:** Not all failures can or should be resolved automatically.
+- **Allocation:** Operational diagnostics, restricted maintenance and recovery procedures (SYS-FR-070, SYS-FR-080, SYS-FR-093, SYS-FR-096–SYS-FR-100, SYS-FR-127, SYS-FR-147, SYS-FR-150–SYS-FR-155).
+- **Verification:** Establish representative unresolved conditions and verify authorized operators can identify affected operations, understand failure classification and use documented, authorized reconciliation where supported. Preserve uncertainty and evidence when safe resolution cannot be established; normal recovery MUST NOT require blind production database record changes or direct manipulation of managed-memory provider storage. Preserve ownership, least privilege and diagnostic confidentiality.
+
+#### SYS-QA-054 — Reproducible fault and recovery verification
+
+- **Requirement:** Mimir MUST support independently executable, reproducible verification of representative dependency failures, service interruptions and recovery scenarios. Reliability verification MUST establish observable recovery outcomes and preserve evidence of unresolved or unsuccessful recovery.
+- **Applicability:** Development verification, integration milestones and release acceptance.
+- **Rationale:** Reliability must be demonstrated through controlled failure testing rather than inferred from successful normal-operation tests.
+- **Allocation:** Verification infrastructure, operational resilience and implementation governance (SYS-QA-001, SYS-QA-013, SYS-QA-026, Sections 3.9 and 13).
+- **Verification:** Exercise approved fault scenarios using deterministic providers and real persistence where required, and actual restoration and applicable explicitly authorized real-provider recovery/compatibility scenarios at designated release gates. Record injected failure, affected state, recovery behavior, elapsed time and authoritative result, including unsuccessful and unresolved outcomes. Reuse relevant performance, concurrency and resource-efficiency scenarios/evidence where applicable; adhere to Section 3.1 selective execution and mandatory verification rules.
+
+#### 3.4 reliability measurements and verification strategy
+
+Extend Sections 3.1–3.3 measurement and invocation policies rather than creating an independently exhaustive duplicate suite. Establish repeatable fault injection and recovery scenarios in isolated verification environments; no continual synthetic outage/recovery workloads in production. Characterize startup-to-readiness duration, dependency failure detection and recovery duration, unresolved execution count, ingestion backlog depth/age, retry counts and failure classifications, backup restoration duration and recovered-state validation outcomes. Record reference deployment, configuration, precise failure stimulus and scope, response, elapsed time, outcome and limitations. No universal numerical timeouts, uptime, RPO or RTO targets are established here; supported deadlines and practical measured expectations are later design/verification work.
+
+The following are recommended verification-tier design inputs, not finalized implementation-governance policies. Sections 3.9 and 13 MUST revisit precise coverage, selection/escalation, mandatory gates and evidence reuse consistent with the approved development-efficiency follow-up.
+
+| Proposed tier | Scope | Intended cadence |
+|---|---|---|
+| 1 — Targeted failure tests | Fast deterministic affected-component tests; failure classification, retry decisions and state transitions. | Applicable implementation tasks. |
+| 2 — Integration fault scenarios | Real persistence, worker interruption, connection failure, concurrent state transitions and restart recovery. | Select by impacted requirements and risks, with broader integration milestones. |
+| 3 — Deployment recovery verification | Installation recovery, actual backup restoration and applicable real-provider interruption/compatibility. | Designated integration and release milestones, and when impact warrants. |
+
+Do not require a full restore drill for every unrelated metadata change; changes to persistence transactions, recovery, authorization, shared execution or managed-memory integration may require broader verification. This guidance does not authorize weakening current repository gates, fabricating evidence or omitting verification of affected requirements. Ordinary CI MUST NOT silently incur provider charges or consume personal subscription allowance; applicable real-provider evidence is explicitly authorized and bounded under Section 3.1.
+
+#### 3.4 V1 exclusions, downstream decisions and closure
+
+Multi-node high availability, automatic database failover, active-active or active-passive clusters, distributed storage replication, automatic cross-provider inference failover, exactly-once guarantees for external provider mutations, automated disaster-recovery orchestration, scheduled backup/retention automation, point-in-time recovery, mandatory dedicated monitoring infrastructure and formal uptime, RPO and RTO commitments remain deferred or excluded. Actual validated on-demand restore, durable persistence, safe execution recovery and user isolation remain required; D01-25 excludes destructive deletion-fence/journal replay.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Authoritative persistence integrity, atomicity, snapshot/restore consistency and safe recovery boundaries | Sections 3.5, 7–8, 11, 13 and backend SDD. |
+| Dependency criticality, provider-specific limits, safe capability degradation and connection recovery | Sections 5–6, 9–11 and backend SDD. |
+| Workload deadlines, safe retry/backoff, exclusive claims, restart recovery, shutdown grace periods and reconciliation | Sections 5–7, 10–11 and backend SDD. |
+| Readiness/dependency measurements, authorized diagnostics, failure classification and runbooks | Sections 3.10, 8, 10–11 and backend SDD/deployment specifications. |
+| Reproducible selective failure verification, restore drills, reference conditions and recovery characterization | Sections 3.9, 3.13, 13 and backend SDD/implementation governance. |
+
+All fifteen requirements SYS-QA-040–SYS-QA-054 are approved with no additional owner considerations. No implementation or reliability evidence is established by this approval. Precise timeout, retry, recovery and verification-tier policies and measured reference results remain pending. Preserve the approved benchmark, resource, concurrency and development-efficiency policies in Sections 3.1–3.3.
+
+Proceed to Section 3.5 — Data integrity and durability, using SYS-QA-055 as the next unassigned quality identifier.
 
 ### 3.5 Data integrity and durability
 
