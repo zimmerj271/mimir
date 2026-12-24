@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-24 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.9 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.10 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Sections 3.10–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Sections 3.11–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.10 — Observability, using finalized Sections 1–2, approved Sections 3.1–3.9 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-141; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 140 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, SRP, maintainability and extension compatibility obligations, and approved testability, targeted risk-based verification, progressive context and structured evidence/engineering efficiency policies from Sections 3.1–3.9. Address privacy-preserving operational visibility, passive instrumentation, bounded diagnostics and correlation without requiring heavy monitoring infrastructure.
+**Current next action:** Develop Section 3.11 — Portability and deployability, using finalized Sections 1–2, approved Sections 3.1–3.10 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-158; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 157 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, SRP, maintainability and extension compatibility obligations, approved testability and engineering efficiency policies, and lightweight privacy-preserving observability obligations from Sections 3.1–3.10. Address simple single-host installation, supported platform and inference compatibility, persistence portability, upgrades, validated configuration and recovery without speculative distributed infrastructure.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.9 approved; Sections 3.10–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, and detailed testability realization, test selection, invocation/evidence governance and efficiency characterization remain pending.
+**Status:** Sections 3.1–3.10 approved; Sections 3.11–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, detailed testability realization, test selection, invocation/evidence governance and efficiency characterization, and detailed observability instrumentation, retention and verification remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -4325,7 +4325,242 @@ Proceed to Section 3.10 — Observability, using SYS-QA-141 as the next unassign
 
 ### 3.10 Observability
 
-*Pending:* Define required system visibility and diagnostic outcomes.
+**Status:** Owner-approved (2026-12-24), SYS-QA-141–SYS-QA-157. Detailed event, diagnostic, metric and trace schemas, instrumentation allocation, supported measurements, retention/resource configuration, technology selections, operator interfaces and verification evidence remain pending downstream design.
+
+#### 3.10 scope and observability strategy
+
+Provide comprehensive, locally consumable operational visibility appropriate to a modest single-host deployment. The original Mimir architecture, operational contract and telemetry brief T38 are reconciliation inputs: structured JSON logs, request/run/job correlation, OpenTelemetry-compatible instrumentation, process liveness and core readiness, restricted dependency diagnostics, bounded metric labels, local log rotation, lightweight operator inspection and optional monitoring infrastructure. Expand to first-class local and remote inference, independently configured model/memory workloads, durable asynchronous ingestion and explicit provider/usage provenance. Preserve approved Sections 1–2 and 3.1–3.9, especially authoritative information ownership, non-destructive user-data lifecycle, privacy protection, SRP, bounded resource use, actual-enforcement verification and selective benchmark invocation.
+
+| Information category | Ownership and purpose |
+|---|---|
+| Authoritative application state | Canonical accepted operations, conversation persistence, execution outcomes, durable ingestion obligations and required unresolved recovery evidence. |
+| Operational telemetry | Structured logs, aggregated measurements, timing/correlation/traces and dependency/resource observations used to understand system behavior; derived information, not a competing authority. |
+| User-facing diagnostics | Authorized owner-scoped execution status, meaningful errors, provider provenance, working-context degradation and relevant memory-processing information. |
+
+A log or metric indication of success does not establish a durable authoritative outcome. Loss of ordinary diagnostic telemetry does not invalidate canonical execution or permit unsafe replay. Preserve durable evidence needed for unresolved operations and memory ingestion separately from ordinary bounded telemetry. Instrument relevant component boundaries with consistent representations, redaction, correlation and bounded collection; make operational inspection available locally without requiring a separate monitoring platform. Optional future integrations require separate approval, not default external export.
+
+#### SYS-QA-141 — Authoritative and diagnostic information separation
+
+- **Requirement:** Mimir MUST preserve a clear distinction between authoritative application state and derived operational telemetry. The loss, expiration or unavailability of ordinary diagnostic information MUST NOT invalidate authoritative application outcomes or eliminate evidence required for unresolved execution recovery.
+- **Applicability:** Execution state, managed-memory ingestion, logs, metrics, traces and diagnostic records.
+- **Rationale:** Prevent observability mechanisms from becoming competing sources of operational truth (SYS-FR-086, SYS-FR-093, SYS-FR-122, SYS-FR-125–SYS-FR-128, SYS-QA-055, SYS-QA-063).
+- **Allocation:** Data architecture, execution management and observability architecture.
+- **Verification:** Disable, expire or interrupt applicable diagnostic collection and verify that authoritative execution outcomes, persistent information and required recovery evidence remain intact.
+
+For example, a worker metric indicating ingestion execution does not replace the application's authoritative ingestion obligation and observed/resolved outcome evidence.
+
+#### SYS-QA-142 — Consistent structured operational events
+
+- **Requirement:** Mimir MUST produce consistently structured operational events containing sufficient nonsecret information to identify the responsible component, event type, relevant outcome and applicable diagnostic context. Operational events MUST be interpretable independently of their human-readable message text.
+- **Applicability:** Application components, provider integrations, execution workers and deployment operations.
+- **Rationale:** Enable efficient programmatic diagnosis and consistent interpretation across system components (SYS-FR-151, SYS-QA-086, SYS-QA-096).
+- **Allocation:** Logging conventions and component instrumentation.
+- **Verification:** Exercise representative operational successes, failures and lifecycle events; verify their structured representations and consistency against approved event conventions.
+
+Structured JSON logging remains the preferred candidate. Illustrative fields: timestamp, severity, component, normalized event/outcome/error category, relevant run/job correlation identifiers and elapsed duration. These are candidate representations, not approved schemas or a requirement to retain payloads. Apply privacy protection, bounded field definitions and lifecycle-specific retention.
+
+#### SYS-QA-143 — Cross-component operational correlation
+
+- **Requirement:** Mimir MUST provide consistent correlation mechanisms for related operational events across synchronous requests, durable execution, asynchronous work and provider integrations. Correlation MUST preserve applicable identity and authorization boundaries.
+- **Applicability:** Client requests, accepted operations, inference runs, managed-memory ingestion, background jobs and provider calls.
+- **Rationale:** Enable reconstruction of relevant operational behavior spanning multiple components and execution boundaries (SYS-FR-047, SYS-FR-062, SYS-FR-070, SYS-FR-084–SYS-FR-085, SYS-FR-098, SYS-FR-151).
+- **Allocation:** Client interface, execution management, provider integration and instrumentation.
+- **Verification:** Trace representative inference and asynchronous memory-processing workflows and verify that related events can be associated without exposing unauthorized information.
+
+Illustrative flow: request identity -> accepted operation/run identity -> provider attempt correlation -> applicable committed turn/revision association -> durable ingestion job/source-run association. Preserve applicable durable correlation across asynchronous boundaries and restarts; do not rely exclusively on in-memory tracing context. Exact identity representations and access rules remain downstream. Correlation is not an authorization credential, competing execution ledger or indefinite per-event replay requirement.
+
+#### SYS-QA-144 — Capability-aware operational health visibility
+
+- **Requirement:** Mimir MUST expose operational health information that distinguishes process liveness, core application readiness and the availability or degradation of independently supported capabilities. Health information MUST distinguish observed availability from unknown or unverified conditions.
+- **Applicability:** Backend service, canonical database, local inference, remote inference, managed memory and relevant supporting dependencies.
+- **Rationale:** Provide truthful operational visibility without implying that a running process or reachable provider guarantees successful execution (SYS-FR-149–SYS-FR-150, SYS-QA-041–SYS-QA-045).
+- **Allocation:** Service lifecycle management and dependency diagnostics.
+- **Verification:** Exercise normal startup, dependency failure, invalid configuration, recovery and unavailable or stale health information; verify appropriate visibility of affected capabilities.
+
+Retain distinction between process health, core readiness (compatible persistence/configuration and safe operation) and affected capability status. Illustrative conditions include available, unavailable, degraded, unknown or not recently verified; exact status representations, freshness and check policies remain downstream. A local runtime outage need not disable authorized history retrieval; memory degradation and mandatory/ownership failures follow SYS-FR-061 and SYS-QA-044. Ordinary health inspection must not incur remote charges or consume personal subscription capacity through synthetic model invocation. Do not imply verified remote access, quota or model compatibility solely from reachability.
+
+#### SYS-QA-145 — Execution and workload coordination observability
+
+- **Requirement:** Mimir MUST provide sufficient visibility into inference and background workload coordination to distinguish accepted, queued, executing, interrupted, failed, cancelled and successfully finalized operations, as applicable. Operational measurements MUST expose relevant capacity saturation and waiting behavior without misrepresenting provisional or derived information as authoritative execution outcomes.
+- **Applicability:** Conversational and standalone inference, execution admission, workers, queues and streaming observation.
+- **Rationale:** Enable diagnosis of delays, resource contention, execution failures and interrupted operations (SYS-FR-086–SYS-FR-100, SYS-FR-119–SYS-FR-120, SYS-QA-031–SYS-QA-036).
+- **Allocation:** Execution management and operational metrics.
+- **Verification:** Exercise accepted workloads, queue saturation, active execution, cancellation, transport interruption and recovery; verify consistent visibility of authoritative outcomes and workload measurements.
+
+Representative signals: pending eligible work, active executions, available capacity, queue waiting age/duration, rejected admissions, stream observers/backpressure, and interrupted or unresolved obligations. Interpret according to approved lifecycle and relevant workload/deployment capacities; no new canonical states or public job-management interfaces are defined here.
+
+#### SYS-QA-146 — Managed-memory processing and freshness visibility
+
+- **Requirement:** Mimir MUST expose sufficient operational information to determine whether managed-memory ingestion is pending, progressing, completed, degraded, failed or awaiting reconciliation. Observable memory-processing status MUST distinguish successfully completed processing without a memory change from unavailable, incomplete or unsuccessful processing.
+- **Applicability:** Asynchronous memory ingestion, retrieval, provider-managed consolidation and memory-processing coordination.
+- **Rationale:** Enable diagnosis of the system's principal differentiating capability without assuming synchronous memory consistency (SYS-FR-068–SYS-FR-070, SYS-FR-080, SYS-QA-050, SYS-QA-066).
+- **Allocation:** Managed-memory integration, execution coordination and operational diagnostics.
+- **Verification:** Exercise successful ingestion, no-change ingestion, delayed processing, empty retrieval, retrieval unavailability and ambiguous provider outcomes; verify accurate representation of these conditions.
+
+Conversation completion is independent of subsequent memory processing. Potential observations include pending ingestion count, oldest pending obligation age, processing duration, retry and reconciliation counts, retrieval availability and degraded-context occurrences. Progress/freshness visibility concerns observed provider-processing/obligation state; do not infer semantic freshness, completeness or correctness of all memories from an empty queue. No application-owned memory engine, additional canonical memory records or standalone end-user job-management interface.
+
+#### SYS-QA-147 — Working-context diagnostic visibility
+
+- **Requirement:** Mimir MUST provide meaningful, owner-scoped diagnostic visibility into working-context construction, including applicable context policy, source selection, budget consumption, omission and degradation information. Context diagnostics MUST NOT require additional persistent copies of complete prompts or managed-memory contents.
+- **Applicability:** Conversational and standalone context assembly and provider request preparation.
+- **Rationale:** Enable understanding of context behavior and memory retrieval effectiveness without compromising privacy or duplicating authoritative information (SYS-FR-048–SYS-FR-062, SYS-QA-064, SYS-QA-085–SYS-QA-086).
+- **Allocation:** Context management and execution diagnostics.
+- **Verification:** Exercise normal, constrained, degraded and unsuccessful context assembly; verify accurate diagnostic representation of applicable source selection, budget decisions and omissions.
+
+Candidate information: authorized selected source identities/categories, policy and model/configuration identities, token counting method and estimated consumption, omitted optional context and reason, degradation and unavailable information. Distinguish actual measurements from estimates. Preserve approved exclusions on additional full assembled prompt retention, raw memory or transcript logging, and any cross-owner diagnostic access. Exact diagnostic representation and retention remain downstream.
+
+#### SYS-QA-148 — Attributable execution performance instrumentation
+
+- **Requirement:** Mimir MUST instrument architecturally significant performance boundaries with consistent timing and correlation information. Measurements MUST distinguish application processing, scheduling, dependency calls, model execution and applicable output delivery rather than attributing all elapsed time to a single component.
+- **Applicability:** Resource access, inference execution, context assembly, managed-memory processing and streaming.
+- **Rationale:** Enable accurate diagnosis of performance bottlenecks and support the approved benchmark strategy (SYS-QA-001–SYS-QA-012, SYS-QA-137).
+- **Allocation:** Component instrumentation and performance observability.
+- **Verification:** Exercise controlled dependency delays and representative workflows; verify that measured timings correspond to the applicable stages and can be correlated with end-to-end outcomes.
+
+Use the approved Section 3.1 measurement boundaries: durable acceptance, eligibility/capacity wait and eligible-to-dispatch delay, context preparation and relevant dependency timing, provider dispatch to first available output, subsequent generation, normalized delivery, and durable finalization. Distinguish user-visible first output and terminal completion. Example first-output breakdown: acceptance + queue/wait + context + provider dispatch-to-output + delivery for a sequential scenario; do not double count overlapping work or attribute remote/provider performance to application overhead. Asynchronous ingestion timing is independent. Passive observations of actual workflows complement but do not substitute for controlled, selectively invoked benchmark evidence; no new numerical target here.
+
+#### SYS-QA-149 — Workload and deployment resource visibility
+
+- **Requirement:** Mimir MUST provide lightweight visibility into resource consumption and capacity conditions relevant to its supported deployment and workloads. Resource observations MUST identify applicable measurement boundaries and explicitly distinguish unavailable or unsupported measurements.
+- **Applicability:** Backend processes, local inference runtime, managed-memory processing, persistence and deployment resources.
+- **Rationale:** Support efficient configuration, capacity assessment and diagnosis of resource saturation (SYS-FR-145, SYS-FR-152, SYS-QA-013–SYS-QA-025, SYS-QA-031–SYS-QA-037).
+- **Allocation:** Operational observability and deployment resource management.
+- **Verification:** Exercise representative idle, interactive and concurrent workload conditions and verify meaningful observations of available resource and capacity measurements.
+
+Representative categories: available process/deployment CPU and RAM utilization, local accelerator utilization/memory where supported, storage free capacity/growth/pressure, applicable DB pool utilization, worker and execution capacity, queue backlog/age and stream observer/backpressure conditions. Identify local/backend, dependency and host measurement scope where observable; no requirement to observe remote compute/memory or unsupported accelerator data, nor to implement comprehensive host-monitoring agent infrastructure. Exact sampling/configuration, availability and resource budgets remain downstream.
+
+#### SYS-QA-150 — Inference usage and provider provenance visibility
+
+- **Requirement:** Mimir MUST preserve meaningful visibility into the model, provider connection, workload category and reliably available usage information associated with inference operations. Actual provider-reported measurements, application estimates and unavailable information MUST be distinguishable.
+- **Applicability:** Local and remote conversational inference, standalone inference and applicable memory-generation and embedding workloads.
+- **Rationale:** Enable users to understand inference usage, workload placement and operational behavior without introducing a centralized billing system (SYS-FR-037–SYS-FR-043, SYS-FR-047, SYS-FR-062, SYS-QA-012, SYS-QA-023, SYS-QA-079).
+- **Allocation:** Model inference, provider integration and owner-scoped execution diagnostics.
+- **Verification:** Exercise providers and models with different usage-reporting capabilities; verify correct provenance, owner isolation and truthful representation of actual, estimated and unavailable measurements.
+
+Examples: selected model identity, user-authorized provider connection identity/route (local, subscription-backed where feasible, or usage-based), workload category, provider-reported input/output token counts when supplied, application input count estimates and explicit unknown/unavailable data. Do not fabricate subscription quota, remaining entitlement, exact charges or unobservable provider resource use; no central chargeback, billing engine, provider-account monitoring or cross-user spending dashboard. Distinguish product runtime usage from development-agent token characterization in SYS-QA-140.
+
+#### SYS-QA-151 — Actionable failure and recovery diagnostics
+
+- **Requirement:** Mimir MUST produce sufficiently actionable diagnostics for architecturally significant failures and unresolved operational conditions. Diagnostics MUST distinguish relevant failure classifications, affected capabilities and available authorized recovery paths without presenting uncertain outcomes as resolved.
+- **Applicability:** Authentication, persistence, inference, memory processing, dependency failures and recovery.
+- **Rationale:** Enable effective troubleshooting and safe reconciliation without requiring direct undocumented manipulation of internal state (SYS-FR-046, SYS-FR-061, SYS-FR-070, SYS-FR-100, SYS-FR-121, SYS-FR-127, SYS-FR-150–SYS-FR-155, SYS-QA-049–SYS-QA-053).
+- **Allocation:** Error classification, operational diagnostics and recovery architecture.
+- **Verification:** Exercise representative configuration, provider, persistence and lifecycle failures; verify that the appropriate audience can identify affected behavior and applicable recovery options.
+
+Examples: unsupported capability, rejected provider authorization (reauthorization where applicable), exhausted quota (selected route affected, no implicit fallback), unavailable memory retrieval (applicable context degradation), ambiguous provider mutation (reconciliation required, no blind retry), persistence unavailable (core readiness affected), incompatible schema (supported maintenance/recovery procedure). Normalize external errors without exposing raw payloads or concealing uncertain outcomes. No new error codes or recovery operations are authorized here.
+
+#### SYS-QA-152 — Audience-scoped diagnostic access and privacy
+
+- **Requirement:** Mimir MUST restrict operational and user-facing diagnostic information according to its intended audience and applicable authorization. Telemetry and diagnostics MUST preserve approved confidentiality, credential protection, owner isolation and local-only operating boundaries.
+- **Applicability:** Health information, structured logs, metrics, traces, user-scoped execution diagnostics and administrative inspection.
+- **Rationale:** Prevent diagnostic mechanisms from bypassing security boundaries or becoming unintended sources of personal information disclosure (SYS-FR-001, SYS-FR-043, SYS-FR-062, SYS-FR-147, SYS-FR-151, SYS-QA-076, SYS-QA-083, SYS-QA-086–SYS-QA-087).
+- **Allocation:** Security architecture, operational observability and administrative interfaces.
+- **Verification:** Exercise diagnostic access under different user and operator authorizations; inspect successful and failed operations for sensitive or cross-user information disclosure and unauthorized external transfer.
+
+| Audience | Appropriate visibility subject to authorization |
+|---|---|
+| Ordinary user | Own execution status, provider provenance, applicable context degradation, memory-processing availability and actionable error information. |
+| Authorized deployment operator | Aggregate health/resource/workload observations and restricted operational diagnostics necessary for administration. |
+| Infrastructure administrator | Underlying host/service inspection within approved trusted-host assumption. |
+
+Ordinary logs, traces, metrics and errors exclude passwords, bearer/session credentials, API keys, other sensitive secrets, raw prompts, transcripts and memory record contents. No additional complete assembled-prompt retention for diagnostic purposes; the canonical archive and required protected execution data follow their separate policies. No default external telemetry export. Explicit local-only operating restrictions remain enforced; optional integrations require separate approval.
+
+#### SYS-QA-153 — Bounded telemetry detail and cardinality
+
+- **Requirement:** Mimir MUST bound the dimensionality, collection volume and computational overhead of operational telemetry. Unbounded resource identifiers or arbitrarily varying user-controlled values MUST NOT create uncontrolled metric series or diagnostic storage growth.
+- **Applicability:** Log events, metric dimensions, traces, diagnostic buffers and instrumented workflows.
+- **Rationale:** Preserve lightweight observability in a modest single-host deployment (SYS-QA-016, SYS-QA-019–SYS-QA-025, SYS-QA-086).
+- **Allocation:** Instrumentation design and operational resource configuration.
+- **Verification:** Exercise representative high-volume and high-cardinality workloads; verify bounded telemetry resource consumption and appropriate handling of detailed identifiers.
+
+Prefer bounded dimensions such as workload/operation type, normalized outcome and compatible bounded provider category. Retain request, run and job identifiers (and conversation/user identity only where authorized and necessary) in appropriately protected correlation diagnostics rather than using them as aggregate metric dimensions. No UUID-based or arbitrary user-controlled high-cardinality metric labels. No per-token persistent tracing. Exact dimension allowlists, sampling, buffering, rate and size bounds require downstream design.
+
+#### SYS-QA-154 — Bounded diagnostic lifecycle and retention
+
+- **Requirement:** Mimir MUST establish bounded retention and resource-management policies for ordinary operational telemetry and diagnostic information. Diagnostic cleanup MUST preserve authoritative information and operational evidence required for active or unresolved execution, reconciliation and approved recovery obligations.
+- **Applicability:** Logs, retained traces, metric history, resolved operational diagnostics and temporary diagnostic artifacts.
+- **Rationale:** Prevent unbounded storage growth without compromising necessary recovery evidence (D01-25, SYS-FR-122–SYS-FR-128, SYS-QA-021–SYS-QA-022, SYS-QA-068).
+- **Allocation:** Observability architecture, data lifecycle and maintenance.
+- **Verification:** Exercise diagnostic rotation, expiration and storage limits; verify that eligible diagnostic content is removed without affecting protected canonical information or unresolved operational evidence.
+
+Prefer bounded local log rotation and independently appropriate retention for ordinary logs, retained metrics/traces and eligible resolved diagnostic artifacts. Preserve seven-day standalone terminal-result policy, 30-day resolved operation recovery and additional 30-day known-expiry policy, active/unresolved recovery evidence until safely resolved, required provenance, non-destructive canonical archive and provider-owned memory lifecycle under Section 2.8. Do not assign arbitrary new periods, maximum file sizes or sampling rates here; ordinary diagnostic retention does not authorize destructive canonical user-data deletion.
+
+#### SYS-QA-155 — Observability failure containment
+
+- **Requirement:** Mimir MUST contain failures of nonessential telemetry collection, storage or export mechanisms such that they do not unnecessarily prevent independently usable application capabilities. Observability failures MUST NOT authorize loss of mandatory durable operational evidence or uncontrolled resource consumption.
+- **Applicability:** Logging sinks, metrics collection, tracing, diagnostic buffers and optional telemetry integrations.
+- **Rationale:** Prevent observability infrastructure from becoming an unnecessary availability dependency (SYS-QA-022, SYS-QA-025, SYS-QA-042, SYS-QA-048, SYS-QA-089).
+- **Allocation:** Operational instrumentation and resilience architecture.
+- **Verification:** Exercise unavailable diagnostic sinks, exhausted diagnostic capacity and optional collector failure; verify bounded behavior and preservation of authoritative state and required operational evidence.
+
+Optional telemetry failure need not prevent valid execution. Inability to establish durable acceptance/outcome or required recovery evidence is an application integrity/availability failure, not a dispensable diagnostic failure. Preserve approved fail-closed, bounded storage and unresolved recovery policies.
+
+#### SYS-QA-156 — Lightweight operational inspection and lifecycle visibility
+
+- **Requirement:** Mimir MUST provide authorized, lightweight mechanisms through which operators can inspect service status, dependency conditions, applicable configuration compatibility and significant deployment lifecycle outcomes. Ordinary operational inspection MUST NOT require a dedicated enterprise observability platform or introduce unintended mutating operations.
+- **Applicability:** Installation, startup, shutdown, upgrade, maintenance, backup, restoration and ongoing deployment operation.
+- **Rationale:** Support practical single-host administration and diagnosis using proportionate infrastructure (D01-24, SYS-FR-139–SYS-FR-155, SYS-QA-051–SYS-QA-053).
+- **Allocation:** Deployment architecture, administrative interfaces and observability.
+- **Verification:** Exercise representative supported deployment and failure states; verify that authorized operators can obtain meaningful diagnostic information without additional monitoring infrastructure or unintended state changes.
+
+Historical/candidate read-only operations: status (service and capability status), doctor (compatibility/configuration diagnosis), logs (inspect protected structured events), metrics (inspect supported measurements). These are illustrative operations, not approved command names, separate admin CLI implementation or public APIs. Keep authorized mutating backup/restore/reconciliation/maintenance distinct from read-only inspection. Significant lifecycle outcomes and compatibility/recovery status must be observable while preserving privilege, authorization and approved backup/recovery procedures.
+
+#### SYS-QA-157 — Reproducible observability verification
+
+- **Requirement:** Mimir MUST support independent verification of the accuracy, confidentiality, completeness and bounded operational overhead of required observability mechanisms. Verification MUST establish that diagnostic representations correspond to the applicable authoritative behavior and measurement boundaries.
+- **Applicability:** Logging, metric collection, tracing, dependency health, execution diagnostics and operational inspection.
+- **Rationale:** Prevent misleading, incomplete or disproportionately expensive instrumentation (SYS-QA-001, SYS-QA-025, SYS-QA-054, SYS-QA-090, SYS-QA-122–SYS-QA-140).
+- **Allocation:** Observability architecture and verification framework.
+- **Verification:** Exercise representative successful, degraded, failed and concurrent operations; verify applicable diagnostic outcomes, correlation, sensitive-data exclusion, bounded collection and consistency with authoritative state.
+
+Use targeted risk-based verification under Section 3.9, controlled timings and fault conditions, actual dependencies where required, and applicable idle/mixed workload characterization. No indiscriminate full-suite or billable synthetic monitoring invocation.
+
+#### 3.10 telemetry and responsibility allocation strategy
+
+| Mechanism | Intended role | V1 direction |
+|---|---|---|
+| Structured logs | Explain significant discrete events. | Locally accessible and bounded; structured JSON candidate. |
+| Metrics | Aggregate meaningful workload behavior and resource/capacity measurements. | Lightweight required visibility for applicable measurements; bounded dimensions. |
+| Correlation and tracing | Associate synchronous/asynchronous work across allocated boundaries. | Meaningful correlation required; retained/exported tracing details and implementation pending. |
+
+Candidate metric families: request counts/outcomes/duration, admission and queue/active work, inference first output/completion, memory backlog/age/duration/failure/reconciliation, active observers/backpressure/disconnects, applicable persistence timing/pool utilization, supported resource utilization/storage and interrupted/reconciliation counts. Instrument meaningful boundaries, not every method call or individual record. Retain historical OpenTelemetry-compatible instrumentation as a preferred technology candidate subject to Section 9. No mandatory Prometheus, Grafana, Loki, Jaeger or OpenTelemetry Collector infrastructure, or other centralized monitoring stack. No external export by default; any optional future integration requires separate approval and compliance with privacy/local-only restrictions.
+
+Apply SYS-QA-091 SRP: responsible execution component determines execution outcomes; context component determines source/budget/omission decisions; memory integration interprets provider outcomes; each responsible component emits meaningful observations at its own allocated boundary. Consistent instrumentation mechanisms own representation, collection, redaction and applicable export; deployment/operations owns authorized configuration and retention. Do not introduce a central service that independently interprets all domain behavior or duplicates component responsibilities. Detailed instrumentation dependencies, interfaces and configuration remain for Sections 5–6 and backend SDD.
+
+#### 3.10 illustrative observability scenarios
+
+| Representative scenario | Expected observation |
+|---|---|
+| Remote inference takes longer than normal. | Distinguish observed queue, context, provider and delivery timing. |
+| Local runtime unavailable. | Affected local capability identified; independent archive access remains available where safe. |
+| Memory ingestion backlog grows. | Applicable pending count, oldest obligation age and processing conditions visible. |
+| Ambiguous memory mutation. | Durable unresolved state and authorized reconciliation diagnostics. |
+| No relevant memories retrieved. | Successful empty retrieval distinguished from unavailable/degraded retrieval. |
+| Provider reports no usage. | Explicit unavailable information or separately identified appropriate estimate. |
+| Database capacity exhausted. | Applicable pool/persistence pressure where measurable. |
+| Provider error contains private content. | Safe normalized classification without unnecessary payload. |
+| Optional telemetry sink fails. | Bounded failure containment; preserve authoritative state and independent capabilities. |
+
+These scenarios elaborate SYS-QA-141–SYS-QA-157; they do not define actual measured results, new API fields, mandatory dashboards or additional functional requirements.
+
+#### 3.10 exclusions and downstream decisions
+
+No mandatory centralized observability stack, monitoring web application, external export by default, additional complete assembled prompt diagnostic capture, indefinite ordinary metric/log/trace retention, per-token persistent tracing, scheduled/continual synthetic production benchmarks, synthetic billable remote health checks, enterprise alerting/incident-management infrastructure or centralized billing/provider entitlement monitoring. Preserve approved passive instrumentation, bounded authorized operational cleanup, appropriate lightweight local health inspection and explicitly invoked verification. No implementation or dependency selection is authorized.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Instrumentation responsibilities, interfaces and component integration | Sections 5–6 and backend SDD. |
+| Authoritative versus diagnostic information and lifecycle classification | Section 7 and backend SDD. |
+| Diagnostic access, field redaction and credential/content protection | Section 8 and backend SDD. |
+| Selected logging/metrics/tracing technologies and optional evolution | Sections 9, 12. |
+| Local telemetry topology, resource budgets and configuration | Sections 9–10, backend SDD. |
+| Service health, lifecycle, recovery and diagnostic retention/inspection | Section 11 and backend SDD. |
+| Performance definitions, observation scope, characterized targets | Sections 3.1–3.3, 3.13, 13. |
+| Reproducible observability verification/conformance and exact schemas | Section 13 and backend SDD/implementation governance. |
+
+All seventeen requirements SYS-QA-141–SYS-QA-157 are owner-approved without additional considerations. Use locally consumable, structured, correlated and proportionately instrumented observability without requiring enterprise monitoring. Exact event/metric/tracing schemas, measurements, resource bounds, retention, operator commands, technology choices and verification evidence remain downstream decisions. Preserve approved Sections 1–2 and 3.1–3.9, D01-25, SRP, controlled verification and privacy restrictions.
+
+Proceed to Section 3.11 — Portability and deployability, using SYS-QA-158 as the next unassigned quality identifier.
 
 ### 3.11 Portability and deployability
 
