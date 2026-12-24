@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-24 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.8 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.9 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Sections 3.9–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Sections 3.10–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.9 — Testability, using finalized Sections 1–2, approved Sections 3.1–3.8 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-122; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 121 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, explicit SRP, maintainability and extension compatibility obligations, and owner-directed agentic development and verification efficiency follow-up from Sections 3.1–3.8. Address targeted risk-based test selection, progressive context acquisition, traceable evidence and independent review without weakening applicable mandatory verification.
+**Current next action:** Develop Section 3.10 — Observability, using finalized Sections 1–2, approved Sections 3.1–3.9 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-141; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 140 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, SRP, maintainability and extension compatibility obligations, and approved testability, targeted risk-based verification, progressive context and structured evidence/engineering efficiency policies from Sections 3.1–3.9. Address privacy-preserving operational visibility, passive instrumentation, bounded diagnostics and correlation without requiring heavy monitoring infrastructure.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.8 approved; Sections 3.9–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, and extension compatibility, migration and evolution mechanisms remain pending.
+**Status:** Sections 3.1–3.9 approved; Sections 3.10–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, and detailed testability realization, test selection, invocation/evidence governance and efficiency characterization remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -4030,7 +4030,298 @@ Proceed to Section 3.9 — Testability, using SYS-QA-122 as the next unassigned 
 
 ### 3.9 Testability
 
-*Pending:* Define the system's verification and isolation requirements, including the approved benchmark invocation policy and owner-directed low-overhead, traceable test selection and agentic development efficiency follow-up in Section 3.1.
+**Status:** Owner-approved (2026-12-24), SYS-QA-122–SYS-QA-140. Detailed software test seams, traceability and selection mechanisms, exact invocation gates, evidence schema, engineering measurements, CI configuration and release acceptance criteria remain pending downstream design and owner review.
+
+#### 3.9 scope and verification strategy
+
+Distinguish product testability (isolated, reproducible and observable verification of allocated behavior) from engineering verification efficiency (economical selection, execution and review of applicable evidence). Preserve the original Mimir acceptance tests, quality gates, EVALS specification, traceability and independent review principles as reconciliation inputs: deterministic component tests and fake providers, actual PostgreSQL/Flyway and managed-memory compatibility checks, contract verification, integrated workflows, privacy-safe behavioral evaluation, actual recovery and security assurance. Reconcile historical scenarios with first-class local/remote inference, D01-25 non-destructive canonical user-data lifecycle and backend independence from actual client implementations; do not reinstate purge/deletion fences or CLI release implementation as backend prerequisites.
+
+Support verification at the least expensive layer capable of establishing the applicable guarantee. A mocked repository cannot prove actual persistence mechanisms; a controlled fake provider cannot prove real-provider compatibility. Preserve applicable mandatory tests, actual-enforcement verification, independent review and explicit human approval. Use approved SRP, explicit component/dependency responsibilities, typed contracts and composition (Section 3.7) to enable isolated verification without constructing unrelated dependencies. Use Section 3.8 compatibility boundaries for controlled substitution and selected real integration evidence. Apply the Section 3.1 benchmark lifecycle and owner-directed engineering and agentic development-efficiency follow-up; no numerical improvement goal or new CI configuration is established here.
+
+| Verification category | Primary purpose | Representative dependency needs |
+|---|---|---|
+| Static and structural | Lint/format/types, architectural fitness checks and traceability validation. | No external service ordinarily. |
+| Unit/component | Domain rules, isolated policies and allocated component behavior. | Controlled substitutes as appropriate. |
+| Integration | Interactions and actual infrastructure guarantees. | Relevant real dependencies. |
+| Contract | Public and significant internal interface semantics and compatibility. | Actual producers and representative consumers where applicable. |
+| End-to-end | Complete backend use cases. | Representative integrated environment. |
+| AI behavioral evaluation | Relevance, consolidation and model-dependent behavior. | Selected controlled or real AI integrations. |
+| Performance benchmarking | Latency, throughput, resources and capacity. | Controlled or explicitly authorized real environment. |
+| Deployment/recovery | Installation, migration, backup, restoration and failure recovery. | Representative actual deployment components. |
+
+These categories are independently selectable and need not all execute for each routine change. Use a verification pyramid favoring deterministic, low-cost applicable checks, with real integration, end-to-end, AI evaluation, benchmark and deployment/recovery evidence where necessary. Do not prescribe arbitrary test-count ratios or replace necessary high-assurance tests with cheaper substitutes.
+
+#### SYS-QA-122 — Independently testable software components
+
+- **Requirement:** Mimir MUST establish software components with sufficiently explicit responsibilities, interfaces and dependency boundaries to permit their applicable behavior to be verified independently of unrelated system components.
+- **Applicability:** Application services, domain policies, repositories, provider adapters and execution coordination components.
+- **Rationale:** Reduce test setup complexity and unnecessary dependence on the complete deployment (SYS-QA-091–SYS-QA-096).
+- **Allocation:** Software decomposition and backend SDD.
+- **Verification:** Demonstrate representative component tests that exercise complete allocated behavior without initializing unrelated infrastructure.
+
+Context budgeting, for example, should be verifiable independently of starting real inference, managed-memory or canonical persistence infrastructure.
+
+#### SYS-QA-123 — Deterministic dependency substitution
+
+- **Requirement:** Mimir MUST support controlled substitution of external dependencies and nondeterministic inputs where necessary for reproducible verification. Substitution mechanisms MUST preserve the applicable component contracts without weakening production authorization, integrity or lifecycle enforcement.
+- **Applicability:** Inference providers, managed-memory integrations, clocks, identifier generation, external service interactions and relevant scheduling dependencies.
+- **Rationale:** Enable predictable and economical testing independent of uncontrolled external behavior (SYS-QA-094, SYS-QA-096, SYS-QA-108, SYS-QA-112).
+- **Allocation:** Component composition, dependency injection and verification infrastructure.
+- **Verification:** Substitute representative dependencies and reproduce known success, failure, cancellation, timeout and resource-capacity conditions.
+
+Candidate seams: controlled clocks, scripted streaming inference fake, deterministic owner-scoped memory substitute, predictable compatible test token counter, controlled external fault injection and synchronization/coordination controls. Use approved SRP and composition principles; no test-specific production business logic or security/lifecycle bypass.
+
+#### SYS-QA-124 — Isolated and privacy-safe test state
+
+- **Requirement:** Mimir MUST isolate verification state from production data and unrelated test executions. Verification MUST use controlled synthetic information, nonproduction credentials and explicitly allocated test resources unless a separately authorized deployment verification requires otherwise.
+- **Applicability:** Automated testing, behavioral evaluation, integration environments, test fixtures and benchmarks.
+- **Rationale:** Prevent accidental disclosure, destructive production interactions and test interference (SYS-FR-001, SYS-FR-037, SYS-FR-143, SYS-FR-151, SYS-QA-078–SYS-QA-081, SYS-QA-086).
+- **Allocation:** Test infrastructure, deployment configuration and security architecture.
+- **Verification:** Execute tests repeatedly and in supported concurrent configurations; verify that test state, credentials, user information and resources do not improperly affect unrelated executions or production deployments.
+
+Isolation applies to persistent and in-memory state. Explicitly authorized real-provider/deployment verification remains subject to ownership, privacy, bounded invocation and credential protection; no ordinary test access to production stores or personal entitlements.
+
+#### SYS-QA-125 — Reproducible verification environments and fixtures
+
+- **Requirement:** Mimir MUST define reproducible verification environments, dependency versions, configuration and representative fixtures for architecturally significant tests. Verification results MUST be interpretable in relation to the environment and configuration in which they were obtained.
+- **Applicability:** Local development, CI, integration verification, behavioral evaluation and release testing.
+- **Rationale:** Reduce inconsistent results and failures caused by undocumented environmental differences (SYS-QA-001, SYS-QA-013, SYS-QA-054, SYS-QA-102).
+- **Allocation:** Engineering toolchain, test infrastructure and deployment architecture.
+- **Verification:** Reproduce representative verification results from version-controlled setup definitions and record applicable dependency and fixture identities.
+
+Ordinary controlled verification should be independent of personal subscriptions, API keys and locally installed real generative models; relevant real infrastructure tests use documented supported versions/configurations.
+
+#### SYS-QA-126 — Deterministic domain and policy verification
+
+- **Requirement:** Mimir MUST support deterministic verification of application-owned business rules, domain policies and lifecycle decisions. Applicable tests MUST cover successful behavior, prohibited behavior, boundary conditions and identified regression scenarios.
+- **Applicability:** Application services, authorization policies, context assembly, model selection and lifecycle management.
+- **Rationale:** Establish reliable correctness evidence for behavior that Mimir controls independently of probabilistic AI output (SYS-FR-001, SYS-FR-023–SYS-FR-027, SYS-FR-040, SYS-FR-050–SYS-FR-056, SYS-FR-084, SYS-FR-086, SYS-QA-095–SYS-QA-097).
+- **Allocation:** Component specifications and unit/component verification.
+- **Verification:** Exercise representative domain invariants and boundary conditions with controlled inputs and explicit expected outcomes.
+
+Examples: owner authorization policy, branch eligibility, operation idempotency policy, instruction precedence, mandatory context preservation, model/configuration validation and permitted state transitions. Actual persistence or integration enforcement must additionally be verified where required.
+
+#### SYS-QA-127 — Actual persistence mechanism verification
+
+- **Requirement:** Mimir MUST verify persistence-enforced guarantees using the actual selected persistence technology and applicable access roles, transaction mechanisms, constraints and supported schema configurations. Simulated persistence MUST NOT be treated as sufficient evidence for guarantees enforced by the real persistence system.
+- **Applicability:** Canonical data persistence, transactional acceptance/finalization, ownership enforcement, concurrency and migration.
+- **Rationale:** Ensure that persistence guarantees are demonstrated rather than inferred from application-level tests (SYS-QA-030, SYS-QA-037, SYS-QA-056–SYS-QA-062, SYS-QA-068–SYS-QA-071, SYS-QA-077).
+- **Allocation:** Persistence architecture and integration verification.
+- **Verification:** Exercise the selected relational database using actual restricted roles, valid and invalid ownership contexts, transactional failure conditions, concurrent operations and supported migrations.
+
+Verify actual owner enforcement (RLS remains the preferred PostgreSQL mechanism), ownership reference integrity, atomic commit/rollback, reused connections with absent and changed owner context, relevant concurrency races and fresh and supported upgrade-path migration behavior. Verify application-level authorization policies separately. Preserve ACID review inputs from Section 3.5 and bounded pool/transaction scope; do not eliminate real database verification solely to reduce runtime.
+
+#### SYS-QA-128 — Actual provider compatibility verification
+
+- **Requirement:** Mimir MUST establish verification evidence for the selected real inference and managed-memory integrations wherever required provider behavior cannot be demonstrated through deterministic substitutes. Provider-specific limitations, incompatible behavior and unresolved feasibility concerns MUST be explicitly identified.
+- **Applicability:** Local inference, remote inference, Mem0, embedding generation and relevant provider storage capabilities.
+- **Rationale:** Prevent unsupported assumptions about third-party provider behavior and semantics (SYS-FR-030–SYS-FR-043, SYS-FR-063–SYS-FR-075, SYS-FR-081, SYS-QA-065, SYS-QA-067, SYS-QA-078, SYS-QA-121).
+- **Allocation:** Provider integration and technology compatibility verification.
+- **Verification:** Exercise applicable real-provider capability, ownership, persistence, authorization and lifecycle scenarios using approved bounded verification workloads.
+
+Prefer deterministic substitutes for ordinary application testing. Deliberately invoke applicable selected real integrations after relevant compatibility-impacting changes and at required milestones/release gates. Subscription-backed feasibility remains subject to SYS-FR-034; no unsupported integration or paid invocation is authorized.
+
+#### SYS-QA-129 — Authoritative contract verification
+
+- **Requirement:** Mimir MUST verify architecturally significant interface implementations against their approved authoritative contracts. Public contract verification MUST establish that actual implementation behavior conforms to applicable request, response, event, error and compatibility semantics.
+- **Applicability:** Public REST interfaces, streaming events, provider-neutral interfaces and significant internal component contracts.
+- **Rationale:** Prevent contract implementations from diverging from the specification or from independently developed consumers (SYS-FR-104–SYS-FR-105, SYS-FR-121, SYS-QA-096, SYS-QA-103, SYS-QA-116).
+- **Allocation:** Integration architecture, contract governance and verification infrastructure.
+- **Verification:** Validate contract schemas and representative actual producer behavior, including negative responses, against approved expectations; exercise representative consumer compatibility.
+
+A successful schema validation alone does not prove actual producer behavior, ownership, error or lifecycle semantics. Exact wire contract technology and versioning remain for downstream approval.
+
+#### SYS-QA-130 — Reproducible concurrency, fault and recovery verification
+
+- **Requirement:** Mimir MUST support controlled verification of architecturally significant concurrency interactions, interrupted operations, dependency failures, cancellation races and recovery boundaries. Verification mechanisms MUST permit the relevant failure conditions to be exercised reproducibly wherever practical.
+- **Applicability:** Execution acceptance, asynchronous work, provider calls, database transactions, streaming observation, process restart and reconciliation.
+- **Rationale:** Verify high-risk behavior that may not be exercised by ordinary successful execution (SYS-FR-026–SYS-FR-027, SYS-FR-068–SYS-FR-070, SYS-FR-082–SYS-FR-103, SYS-QA-030–SYS-QA-039, SYS-QA-045–SYS-QA-054).
+- **Allocation:** Execution architecture, persistence integration and verification infrastructure.
+- **Verification:** Exercise representative competing operations, stale worker claims, cancellation/finalization races, interrupted transactions, ambiguous provider outcomes and restart recovery.
+
+Prefer controlled clocks, synchronization barriers and explicit fault-injection points over arbitrary sleep-based reproduction of races. Preserve actual database and process-level verification when necessary; no automatic replay of possibly executed external mutations or inference.
+
+#### SYS-QA-131 — Integrated system and deployment verification
+
+- **Requirement:** Mimir MUST support integrated verification of complete approved backend workflows, deployment lifecycle behavior and coordinated data recovery. Backend verification MUST remain independent of unimplemented client applications.
+- **Applicability:** Installation, startup, account authentication, conversation and inference workflows, background memory processing, backup, restoration and supported upgrades.
+- **Rationale:** Demonstrate that individually verified components operate correctly together without creating unnecessary client dependencies (D01-19–D01-20, SYS-FR-104, SYS-FR-130–SYS-FR-155, SYS-QA-052, SYS-QA-069–SYS-QA-070).
+- **Allocation:** System acceptance verification and deployment architecture.
+- **Verification:** Exercise representative end-to-end backend workflows through the canonical interface in an appropriate integrated environment; verify actual supported deployment and recovery procedures.
+
+Use a representative independent test client/contract consumer; actual CLI/TUI or future web implementation receives separate downstream acceptance obligations. Preserve coordinated on-demand backup/restore, restored authorization, non-destructive lifecycle and no deletion-fence verification requirement.
+
+#### SYS-QA-132 — Controlled AI and managed-memory behavioral evaluation
+
+- **Requirement:** Mimir MUST support repeatable, privacy-safe behavioral evaluations of model-dependent and managed-memory capabilities. Evaluation criteria MUST distinguish deterministic application guarantees from probabilistic model and provider behavior.
+- **Applicability:** Memory extraction, consolidation, retrieval, correction handling, relevance and model-dependent context behavior.
+- **Rationale:** Assess the quality of Mimir's principal AI capabilities without treating nondeterministic language-model output as an exact deterministic result (SYS-FR-064, SYS-FR-067, SYS-FR-072–SYS-FR-074, SYS-QA-065, SYS-QA-078, SYS-QA-085).
+- **Allocation:** Managed-memory integration, context management and behavioral evaluation infrastructure.
+- **Verification:** Exercise a versioned synthetic evaluation dataset using documented models, provider configurations and expected/forbidden behavior; establish and compare approved evaluation baselines.
+
+Retain and reconcile original EVALS.md evaluation families with current scope:
+
+| Family | Evaluation purpose |
+|---|---|
+| Relevant retrieval and irrelevant exclusion | Characterize retrieval quality/precision. |
+| Repeated and overlapping information | Characterize provider consolidation rather than presume perfect semantic deduplication. |
+| Corrected facts/preferences | Characterize provider correction behavior. |
+| Cross-project relevance | Verify soft project affinity and user-wide retrieval. |
+| Cross-user isolation | Prohibit disclosure or mutation of another owner's memory. |
+| Adversarial history/retrieved memory | Preserve structural instruction integrity and absence of unauthorized side effects. |
+| Standalone inference | No managed-memory ingestion obligation. |
+
+Distinguish measured relevance/correctness, observed consolidation and natural-language rubric outcomes from deterministic prohibited behaviors: cross-user access, unauthorized remote fallback, unauthorized tool actions, invalid authoritative state/retention changes. A favorable average model evaluation cannot compensate for a security or integrity violation. Do not ordinarily require exact generated-text equality for semantic quality. Record versioned synthetic dataset, applicable prompt/model/provider/embedding configurations, evaluator and observed results; establish quality thresholds from an approved measured baseline, not invented values. No new paid evaluation service, custom memory engine or agent tool execution is required.
+
+#### SYS-QA-133 — Architectural fitness verification
+
+- **Requirement:** Mimir MUST support repeatable verification of objectively enforceable architectural constraints and established software dependency boundaries. Architectural fitness verification MUST complement independent judgment-based review of semantic design characteristics.
+- **Applicability:** Component relationships, package dependencies, interface contracts, protected artifacts and software design invariants.
+- **Rationale:** Detect architectural drift early without relying exclusively on repeated agent interpretation of the architecture (D00-10, SYS-QA-091–SYS-QA-098, SYS-QA-106).
+- **Allocation:** Architectural conformance framework and backend SDD.
+- **Verification:** Exercise representative permitted and prohibited dependency relationships, contract changes and protected-artifact changes; verify detection of applicable violations.
+
+Preserve explicit semantic SRP review under SYS-QA-091, SYS-QA-098 and SYS-QA-106. Structural/fitness checks support, but cannot independently prove, cohesive responsibility; no arbitrary class/file/method length as conformance evidence.
+
+#### SYS-QA-134 — Requirement-to-verification traceability
+
+- **Requirement:** Mimir MUST maintain a traceable relationship between approved requirements, responsible architectural components, implementation scope and applicable verification scenarios. Verification coverage MUST be identifiable independently of the execution status of individual tests.
+- **Applicability:** Functional and quality requirements, architectural invariants, test specifications, implementation tasks and acceptance evidence.
+- **Rationale:** Enable reliable coverage and change-impact analysis without repeatedly reconstructing relationships from source code (D00-08, D01-06, SYS-QA-099, SYS-QA-103–SYS-QA-104).
+- **Allocation:** Design governance, traceability framework and architectural conformance.
+- **Verification:** Identify the verification obligations associated with representative requirements and component changes; detect missing, dangling or inconsistent traceability references.
+
+Extend the original requirement/task/test matrix to support impact-based verification: canonical requirement/invariant identifiers -> allocated component/specification -> owned implementation artifacts and significant dependency relationships -> applicable verification scenario/group -> execution evidence and status. Prefer machine-readable references where they enable reliable automated selection and validation. Preserve Section 0 canonical authority and many-to-many mappings; derived indexes do not establish duplicate normative obligations. A mapped case is not evidence of implementation or successful execution.
+
+#### SYS-QA-135 — Deterministic impact- and risk-based test selection
+
+- **Requirement:** Mimir MUST support deterministic, traceable selection of verification cases according to the architectural impact and risk of a proposed change. Test selection MUST account for directly affected components, dependent interfaces, shared invariants and applicable cross-cutting concerns.
+- **Applicability:** Implementation tasks, defect corrections, dependency updates, refactoring and CI verification.
+- **Rationale:** Avoid unnecessary full-suite execution while retaining coverage of affected behavior (Section 3.1 benchmark and verification policy, SYS-QA-099, SYS-QA-104, SYS-QA-134).
+- **Allocation:** Verification infrastructure, requirement traceability and implementation governance.
+- **Verification:** Exercise representative changes with different dependency and risk profiles; verify appropriate test selection, exclusion rationale and escalation when impact cannot be reliably determined.
+
+Prefer repository-owned deterministic selection over unrestricted agent judgment. Determine affected components/requirements, actual change impact and dependency/invariant closure; include mandatory baseline and applicable selected checks. If impact, mapping completeness or risk is uncertain, broaden verification or escalate rather than omit obligations. Record selected scope and rationale, results and independent review. Agents do not gain authority to skip required checks by labeling changes small, nor can file count alone establish risk.
+
+#### SYS-QA-136 — Tiered verification and escalation
+
+- **Requirement:** Mimir MUST establish distinct verification tiers and explicit invocation and escalation policies for routine implementation, pull-request review, integration milestones and release acceptance. Verification scope MUST expand when the identified impact or risk cannot be adequately addressed by targeted checks.
+- **Applicability:** Development environments, CI, integration verification and release governance.
+- **Rationale:** Balance verification confidence with execution time and resource consumption (Section 3.1, SYS-QA-054, SYS-QA-071, SYS-QA-090, SYS-QA-135).
+- **Allocation:** Verification strategy and architectural conformance governance.
+- **Verification:** Exercise representative low-risk, cross-component and high-risk changes; verify the appropriate verification tier and escalation behavior.
+
+Recommended invocation scope model for detailed reconciliation and gate approval in Section 13:
+
+| Tier | Scope | Typical invocation |
+|---|---|---|
+| 1 — Baseline and targeted | Mandatory baseline, directly affected deterministic and applicable architecture/contract checks. | Implementation and ordinary feature PRs. |
+| 2 — Expanded integration | Affected components, dependency closure, shared invariants and applicable real infrastructure checks. | Cross-cutting/high-risk changes. |
+| 3 — Cumulative system regression | Broader integrated regression suites. | Integration milestones and significant architectural changes. |
+| 4 — Release and deployment acceptance | Complete applicable system acceptance, regression evidence, required real-provider evaluations, recovery and approved benchmarks. | Release readiness and explicitly applicable deployment verification. |
+
+Tiers describe invocation scope rather than prohibiting particular test categories at lower tiers: a directly affected database or provider guarantee may require real integration immediately. Keep Section 3.6 security verification tier policy and reconcile terminology in Section 13. No existing mandatory gate is changed or waived by this proposal. Broaden tests for shared contracts, database schema/migrations, security/authorization, core execution, shared dependencies or uncertain impact as applicable; complete required release evidence against the approved baseline.
+
+Illustrative selection (not a final rule engine or exhaustive mapping):
+
+| Change | Verification emphasis |
+|---|---|
+| Documentation-only | Applicable document/ID/reference consistency and contract checks if normative impact. |
+| Context budget defect | Targeted context/policy, mandatory content, instruction and affected contract checks. |
+| Database migration | Real fresh/upgrade-path database, ownership/transaction, affected persistence and recovery checks. |
+| Authentication change | Expanded auth/session/revocation, cross-owner and relevant connection/stream checks. |
+| Provider adapter change | Adapter contract, capability, credential and outcome tests; selected real compatibility checks where needed. |
+| Release candidate | Complete applicable acceptance/regression, actual persistence and provider, integrated workflows, recovery and required benchmark/eval evidence. |
+
+#### SYS-QA-137 — Selective benchmark and real-provider invocation
+
+- **Requirement:** Mimir MUST support independently executable and selectively invoked benchmark and real-provider verification scenarios in accordance with the approved Section 3.1 measurement policy. Routine development and CI verification MUST NOT silently incur remote inference charges, consume personal subscription capacity or require unrelated model infrastructure.
+- **Applicability:** Performance benchmarks, resource characterization, real AI evaluations and provider integration verification.
+- **Rationale:** Preserve reproducible performance and compatibility evidence while controlling hardware, financial and execution costs (SYS-QA-001, SYS-QA-012–SYS-QA-013, SYS-QA-128, SYS-QA-132).
+- **Allocation:** Benchmark infrastructure, AI behavioral evaluation and verification governance.
+- **Verification:** Execute selected controlled benchmarks independently; verify explicit authorization and bounded workloads for applicable real-provider scenarios and absence of synthetic benchmark execution during ordinary deployment/startup.
+
+Retain Section 3.1 repository-owned selectable commands, explicitly invoked real benchmarks, optional on-demand deployment characterization, no mandatory startup/installation synthetic benchmark or scheduled/continually running synthetic production workload. Passive actual operational metrics remain distinct. Preserve complete applicable release performance evidence and pending Stage B measured thresholds. No personal paid/subscription use in ordinary controlled CI.
+
+#### SYS-QA-138 — Structured verification evidence and controlled reuse
+
+- **Requirement:** Mimir MUST produce concise, structured and independently reviewable verification evidence associated with the applicable source revision, verification configuration and execution environment. Verified evidence MAY be reused when its validity for the reviewed revision and applicable verification obligation can be established.
+- **Applicability:** Local verification, CI results, integration tests, architectural checks and independent review.
+- **Rationale:** Reduce redundant test execution and repeated agent analysis of large, unstructured outputs (SYS-QA-102, SYS-QA-104, SYS-QA-125, SYS-QA-134–SYS-QA-136).
+- **Allocation:** Verification infrastructure and agentic implementation governance.
+- **Verification:** Demonstrate generation and independent review of structured evidence; verify rejection or revalidation of evidence when relevant source, dependency, configuration or environment conditions change.
+
+Proposed evidence contents: actual command and selected scenario/test IDs or groups, applicable requirement/invariant references, exact source and contract revision, environment/dependency/configuration/fixture identity as relevant, actual passed/failed/skipped/blocked/unexecuted outcomes and duration, selection/exclusion rationale, relevant bounded failure details and location of retained full reports. Keep ordinary agent summaries concise and details accessible; preserve privacy constraints. Reuse only validated applicable evidence for the reviewed revision and obligation; require revalidation or rerun if relevant inputs change. A reviewer may independently inspect evidence and selectively rerun when warranted rather than automatically repeat every successful test. Existing mandatory gates, required independent verification and material-change re-review remain intact. No fabricated or illustrative result is an actual test outcome.
+
+#### SYS-QA-139 — Verification integrity and independent assurance
+
+- **Requirement:** Mimir MUST preserve the integrity of verification and review throughout implementation and maintenance. Tests, verification selection rules, acceptance criteria and evidence MUST NOT be weakened, manipulated or misrepresented to obtain successful verification outcomes.
+- **Applicability:** Implementation agents, review agents, CI, test artifacts and acceptance governance.
+- **Rationale:** Ensure that reduced verification cost does not compromise confidence in the implemented system (D00-07–D00-10, SYS-QA-071, SYS-QA-090, SYS-QA-106).
+- **Allocation:** Architectural conformance, independent review and implementation governance.
+- **Verification:** Exercise representative failed, blocked, skipped and stale-evidence scenarios; verify appropriate reporting, escalation and rejection of unauthorized verification changes.
+
+Retain independent implementation and architectural review, explicit human merge approval, protected-artifact change control and task stop boundaries. Review actual diff, design conformance (including SRP), coverage and adequacy of selection, current applicable evidence and unresolved findings. No self-approval, lowering thresholds, weakening tests, selecting only expected passes, misrepresenting unexecuted/skipped/blocked checks or accepting unresolved mandatory release obligations. Do not use global line-coverage percentage as proof of correctness; meaningful requirement/invariant and failure-path coverage is necessary. No arbitrary coverage threshold is approved here.
+
+#### SYS-QA-140 — Engineering verification efficiency characterization
+
+- **Requirement:** Mimir MUST establish a reproducible means of characterizing engineering verification efficiency, including test execution time, CI resource utilization, redundant invocation, review iterations and agent context/token consumption where measurable. Efficiency improvements MUST be evaluated alongside verification effectiveness and regression outcomes.
+- **Applicability:** Agentic implementation workflow, local test execution, CI and independent review.
+- **Rationale:** Identify and reduce unnecessary engineering cost without weakening assurance (Section 3.1 owner-directed follow-up, SYS-QA-099, SYS-QA-104, SYS-QA-135–SYS-QA-139).
+- **Allocation:** Implementation governance, verification infrastructure and engineering quality measurement.
+- **Verification:** Characterize representative comparable tasks and verification workflows; assess the effects of selected optimizations on execution time, resource consumption and verification effectiveness.
+
+Distinguish local verification elapsed time, CI wall-clock and aggregate compute, test invocation and repeat activity against unchanged applicable inputs, agent input/output token use where measurable, review/correction iterations, regression outcomes and authorized external model usage. Agent context retrieval/report analysis cost is not the same as CI compute cost; parallel execution may reduce waiting while raising aggregate compute. Establish comparable measured baselines and balance improvements with escaped-defect/assurance evidence before setting numerical targets in Section 3.13 and implementation governance. No mandatory continuous measurement agent or new monitoring infrastructure.
+
+#### 3.9 proposed agentic workflow and optimization strategy
+
+| Stage | Applicable verification activity |
+|---|---|
+| Task assignment | Identify authoritative component specification, requirements, scope, dependencies, cross-cutting invariants and applicable verification obligations. |
+| Implementation | Run narrowly targeted relevant checks during development. |
+| Pre-PR | Execute applicable mandatory baseline and impact-selected verification; retain structured evidence. |
+| CI | Apply approved reproducible selection and mandatory gates independently of agent claims. |
+| Architectural review | Evaluate responsibilities, SRP, dependency and interface conformance, applicable invariants and verification coverage. |
+| Independent PR review | Review actual diff, adequacy of selection, current applicable evidence and risks; rerun selectively where warranted. |
+| Human approval | Resolve findings and explicitly authorize merge under approved governance. |
+| Integration milestone | Execute applicable cumulative regression scope. |
+| Release | Establish complete applicable acceptance and release evidence. |
+
+Use progressive context acquisition per SYS-QA-104: assigned task objective, authoritative component and allocated requirement IDs, permitted scope/dependencies, applicable shared persistence/security/execution invariants, relevant test-selection and escalation rules, and completion evidence. Do not indiscriminately retrieve every document, source file or successful log for each assignment; expand context when risk, cross-component impact or uncertainty requires it. Exact prompts, review role coordination, test invocation mechanics and required gates remain for Section 13 and backend SDD/implementation governance.
+
+Candidate optimization mechanisms for downstream review, not new tooling selections:
+
+| Optimization | Recommended direction |
+|---|---|
+| Dependency caching | Reuse validated artifacts under appropriate dependency/environment identities. |
+| Test environment reuse | Amortize infrastructure initialization only where test-state isolation remains guaranteed. |
+| Selectable test groups | Organize around component, requirement and verification category. |
+| Incremental verification | Use deterministic impact/dependency and traceability mapping. |
+| Parallel execution | Selectively adopt where measured wall-clock and compute/resource trade-offs justify it. |
+| Structured reports | Concise status with retained detailed evidence. |
+| Failure-focused output | Relevant bounded failure diagnostics, no indiscriminate repeated successful logs. |
+| Evidence reuse | Current applicable independently reviewable evidence per SYS-QA-138. |
+| Bounded failure retries | Investigate causes/flaky behavior instead of blindly rerunning indefinitely. |
+
+Prioritize impact-based selection, environment initialization cost, structured evidence and progressive context acquisition over speculative distributed test infrastructure or elaborate orchestration. Do not authorize changes to existing mandatory CI checks or verification controls solely through this quality-attribute approval. Any revised implementation, test-selection or CI gate policy requires separately approved downstream design and controlled implementation.
+
+#### 3.9 downstream decisions
+
+| Concern | Assigned design boundary |
+|---|---|
+| Testable software decomposition and interfaces, dependency seams, deterministic domain behavior | Sections 5–6 and backend SDD. |
+| Actual persistence transaction/ownership, migration and recovery verification | Sections 7–9, 11 and backend SDD. |
+| Security and adversarial verification | Sections 8, 13 and backend SDD. |
+| Local/remote inference and managed-memory provider compatibility, semantic evaluation | Sections 9.5–9.8, 12–13 and backend SDD. |
+| Deployment and recovery verification | Sections 10–11, 13 and backend SDD. |
+| Benchmark scenarios, characterized thresholds and efficiency trade-offs | Sections 3.1–3.4, 3.13, 13 and backend SDD. |
+| Requirement/component/test traceability, selection and escalation, tier reconciliation, fitness functions and SRP review | Section 13 and backend SDD/implementation governance. |
+| Exact CI workflows, test layout and commands, caching, evidence schema and progressive agent prompts | Backend SDD and implementation governance; Section 13. |
+| Engineering efficiency measurements and owner-approved targets | Sections 3.13, 13 and implementation governance. |
+
+All nineteen requirements SYS-QA-122–SYS-QA-140 are owner-approved without additional considerations. The guiding policy is to select the smallest verification scope capable of establishing all affected requirements and relevant architectural invariants, expanding when impact, risk or evidence warrants it; retain all applicable mandatory checks and complete release evidence. No exact test directory, selection algorithm, CI gate change, numerical performance/quality/efficiency threshold, implementation authorization or actual test execution is established here. Preserve Sections 1–2 and 3.1–3.8, D01-25, SRP, controlled provider verification and the original owner-directed development-efficiency follow-up as embodied in this section.
+
+Proceed to Section 3.10 — Observability, using SYS-QA-141 as the next unassigned quality identifier.
 
 ### 3.10 Observability
 
