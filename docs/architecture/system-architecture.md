@@ -3,12 +3,12 @@
 | Attribute | Value |
 |---|---|
 | Intended repository location | `docs/architecture/system-architecture.md` |
-| Date | 2026-12-24 |
+| Date | 2026-12-25 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.10 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.11 quality requirements and benchmark policy approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Sections 3.11–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Sections 3.12–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.11 — Portability and deployability, using finalized Sections 1–2, approved Sections 3.1–3.10 and original Mimir design as reconciliation inputs. Continue quality attribute identifiers at SYS-QA-158; assign SYS-CON identifiers when establishing mandatory system constraints. Apply Section 0 requirement and quality scenario templates and obtain owner approval of proposed constraints, thresholds and trade-offs. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 157 approved quality requirements. Carry forward benchmark lifecycle, pending reference environment, resource/capacity, performance and recovery decisions, connection-pooling and ACID/transaction-guarantee review inputs, security and provider isolation review inputs, SRP, maintainability and extension compatibility obligations, approved testability and engineering efficiency policies, and lightweight privacy-preserving observability obligations from Sections 3.1–3.10. Address simple single-host installation, supported platform and inference compatibility, persistence portability, upgrades, validated configuration and recovery without speculative distributed infrastructure.
+**Current next action:** Develop Section 3.12 — Architectural constraints, using finalized Sections 1–2, approved Sections 3.1–3.11 and original Mimir design as reconciliation inputs. Assign SYS-CON-001 as the first mandatory system constraint identifier. Consolidate binding system constraints and their drivers; distinguish approved product, scope, trust, lifecycle, provider/composition, deployment and governance constraints from candidate technology selections and pending measured targets. Apply Section 0 significant requirement conventions and obtain owner approval. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 174 approved quality requirements. Carry forward benchmark and reference environment decisions, capacity and recovery characterization, transaction/provider guarantees, security and SRP/conformance, extension boundaries, targeted verification and engineering efficiency, lightweight observability, supported deployment and hardware feasibility, controlled portability and upgrades. No unstated implementation obligations or technology decisions; retain Section 3.13 prioritization and downstream architectural realization.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.10 approved; Sections 3.11–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, detailed testability realization, test selection, invocation/evidence governance and efficiency characterization, and detailed observability instrumentation, retention and verification remain pending.
+**Status:** Sections 3.1–3.11 approved; Sections 3.12–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, detailed testability realization, test selection, invocation/evidence governance and efficiency characterization, detailed observability instrumentation, retention and verification, and supported deployment environments, runtime/hardware compatibility, packaging, installation, portability, upgrades and deployment verification remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -4564,7 +4564,231 @@ Proceed to Section 3.11 — Portability and deployability, using SYS-QA-158 as t
 
 ### 3.11 Portability and deployability
 
-*Pending:* Define supported environment characteristics and installation expectations.
+**Status:** Approved (SYS-QA-158–SYS-QA-174; owner review 2026-12-25). Supported deployment matrix, selected packaging/runtime placement, hardware and dependency compatibility evidence, exact installation/configuration, supported transfer and upgrade paths, and deployment verification procedures remain downstream decisions.
+
+#### Scope and reconciliation
+
+The original Mimir design targeted Linux/macOS, a simple single-host container-oriented deployment with PostgreSQL, Flyway, Qdrant, Mem0 and Ollama, with allowance for host-native local inference. Retain the intent of repeatable self-hosting without making historical technology selections, hardware expectations, installation commands or the completed client application automatic new acceptance obligations. V1 backend installation and verification MUST be independent of completed CLI and web clients. A hybrid deployment with remote inference and a local managed-memory subsystem, or a deployment providing fully local operation on suitable hardware, must remain consistent with the approved product objectives, isolation, persistence and recovery requirements.
+
+Use D01-22–D01-24, SYS-FR-030–SYS-FR-043, SYS-FR-063–SYS-FR-081, SYS-FR-122–SYS-FR-155 and the approved quality requirements as the controlling baseline. Portability concerns the supported environment, application behavior and validated transfer of required state, not unrestricted compatibility with every OS, CPU, accelerator, storage engine, model or provider. No additional infrastructure is required solely to accommodate possible future cloud hosting.
+
+The platform support strategy below is a candidate for formal Section 10.1 disposition, not an approved or verified compatibility matrix:
+
+| Environment | Intended evaluation direction |
+|---|---|
+| Linux x86-64 | Initial reference development/deployment environment; characterize actual supported configurations. |
+| macOS ARM64 (Apple Silicon) | Intended V1 portability target consistent with eventual Mac mini self-hosting; validate actual supported configurations, runtime placement and inference capabilities, subject to feasibility and owner disposition. |
+| Linux ARM64 | Possible later support according to demonstrated compatibility. |
+| Intel macOS | Not an initial evaluation priority. |
+| Native Windows | Deferred. |
+| WSL | Possible development environment; development compatibility does not establish supported production hosting. |
+| Cloud/distributed hosting | Future architectural evolution, not a V1 deployment profile. |
+
+If representative hardware or required dependencies cannot be validated, record the evidence gap and obtain explicit owner disposition of the supported target or its deferral. Do not label an unverified candidate as supported. Do not infer quantitative minimum hardware specifications, exact model capacity or operating system/dependency versions from this table.
+
+#### SYS-QA-158 — Explicit supported deployment environment matrix
+
+- **Requirement:** Mimir MUST define and maintain an explicit, verified matrix of supported deployment environments identifying applicable operating system, processor architecture, runtime and dependency prerequisites, and supported workload capabilities and limitations. Unsupported or unverified configurations MUST NOT be represented as supported.
+- **Applicability:** V1 installation, deployment packaging, persistence, managed-memory integration, local/remote inference and applicable workload profiles.
+- **Rationale:** Establish credible portability and a reproducible deployment/verification boundary rather than assuming uniform platform or hardware support (SYS-FR-138–SYS-FR-145, SYS-QA-001, SYS-QA-013, SYS-QA-026).
+- **Allocation:** Deployment architecture and compatibility verification.
+- **Verification:** Exercise representative supported configurations and inspect recorded compatibility evidence, prerequisite definitions and limitations; distinguish verified support, unverified candidates and unsupported combinations.
+
+Section 10.1 establishes the approved matrix, including supported OS/architecture combinations, applicable container and host runtimes, dependency compatibility, workload profiles and material limitations. Resource characterization under Sections 3.1–3.3 informs hardware requirements. A build or dependency declaration alone is not evidence of actual supported operation. Candidate Linux and Apple Silicon targets remain subject to verification and explicit owner disposition.
+
+#### SYS-QA-159 — Platform-independent application behavior
+
+- **Requirement:** Mimir MUST preserve its approved application behavior, canonical client contracts, security boundaries and persistence guarantees across supported deployment environments. Platform-specific implementation and runtime differences MUST be isolated within appropriate infrastructure and deployment boundaries.
+- **Applicability:** Backend application components, clients' canonical interface, persistence, inference, memory integration and operating environment adapters.
+- **Rationale:** Avoid separate platform-specific application architectures and inconsistent semantics (SYS-FR-104–SYS-FR-121, SYS-QA-092–SYS-QA-096, SYS-QA-107–SYS-QA-116).
+- **Allocation:** Component architecture, infrastructure adapters and deployment configuration.
+- **Verification:** Run representative functional, contract, isolation and integrity verification on supported environments; review platform-specific dependencies and verify that approved application semantics do not change with deployment placement.
+
+Execution performance, available hardware resources, model/runtime compatibility and provider capabilities may differ by environment. Capability inspection and validated configuration must represent those differences truthfully. Do not promise equivalent model outputs or performance, or introduce OS-specific behavior within application policies merely to accommodate runtime placement.
+
+#### SYS-QA-160 — Platform-appropriate local inference placement
+
+- **Requirement:** Mimir MUST accommodate validated platform-appropriate placement of its local inference runtime, including containerized or host-native operation where supported, without changing its provider-neutral application architecture or approved security boundaries.
+- **Applicability:** Local inference integration, local model workloads, runtime connectivity and deployment topology.
+- **Rationale:** Enable efficient use of supported hardware and future self-hosting without coupling application semantics to a particular runtime placement (SYS-FR-030–SYS-FR-032, SYS-FR-042, SYS-FR-144, SYS-QA-017, SYS-QA-108).
+- **Allocation:** Inference provider adapters, deployment topology and environment configuration.
+- **Verification:** Exercise supported runtime placement configurations and verify connectivity, model discovery and actual inference, capability and failure reporting, isolation and applicable local-only operation.
+
+Containerized local inference on Linux where supported and host-native local runtime on Apple Silicon to evaluate Metal acceleration are candidate placements. Backend and persistence/memory infrastructure may remain container-oriented. Keep runtime connections private to approved deployment boundaries; host-native placement must not require client-facing LAN or public exposure. Evaluate supported container-to-host connectivity and runtime bindings in Section 10. Neither containerization of every runtime nor a specific desktop container product is an application architecture constraint.
+
+#### SYS-QA-161 — Verified hardware compatibility and acceleration
+
+- **Requirement:** Mimir MUST characterize actual local inference and associated model-workload compatibility with the supported hardware and runtime configurations, including supported acceleration where applicable. Acceleration and usable workload capacity MUST NOT be inferred solely from the presence of accelerator hardware.
+- **Applicability:** CPU, memory, storage, supported GPU/accelerator resources, local runtime and configured conversational, extraction and embedding models.
+- **Rationale:** Prevent misleading deployment expectations and permit informed workload and resource configuration (SYS-QA-013–SYS-QA-017, SYS-QA-026, SYS-QA-149).
+- **Allocation:** Local runtime integration, deployment compatibility and resource characterization.
+- **Verification:** Execute representative explicitly invoked local workloads on actual supported configurations; record applicable runtime/device placement, resource and compatibility observations and unsupported or unavailable measurements.
+
+A detected accelerator is not proof that a selected runtime/model uses it, fits available resources or performs satisfactorily. Actual runtime observations and controlled benchmark evidence are distinct from hardware inventory. No universal GPU/NPU support, mandatory accelerator, fixed quantitative minimum, independent GPU scheduler or performance equivalence across hardware is established here. Apply the selective characterization policy of Sections 3.1, 3.2 and 3.9; no continual synthetic tests.
+
+#### SYS-QA-162 — Independent workload deployment profiles
+
+- **Requirement:** Mimir MUST support independently configured deployment profiles for its local and remote inference, managed-memory generation and embedding workloads, preserving provider capability validation, owner authorization and explicit local-only operation where selected. A deployment MUST NOT require unnecessary local model resources solely to support workloads configured for remote execution.
+- **Applicability:** Conversational and standalone inference, managed-memory extraction/consolidation, embedding and retrieval workloads, local runtime resources and remote provider connections.
+- **Rationale:** Permit practical V1 hybrid operation on modest hardware while preserving fully local operation as a first-class capability (SYS-FR-030–SYS-FR-043, SYS-FR-071, SYS-FR-075, SYS-QA-015–SYS-QA-018, SYS-QA-111).
+- **Allocation:** Workload configuration, inference and memory adapters, deployment profiles and resource management.
+- **Verification:** Exercise supported independently configured workload combinations, compatibility validation, resource provisioning and failure isolation; verify that fully local configurations operate without remote inference or other required external service calls.
+
+Illustrative profiles (subject to actual provider/model compatibility and Section 10 configuration): A — remote conversational inference, local memory generation and local embeddings; B — remote conversational inference and separately configured/authorized remote memory generation, local embeddings; C — fully local inference, memory generation and embeddings. Profile B is contingent on actual integration feasibility and applicable owner provider boundaries; no cross-user credentials or implicit paid fallback. Do not require a large local conversational model merely because a local embedding runtime is needed. Resource characterization and approved consistency constraints on embedding configuration remain applicable.
+
+#### SYS-QA-163 — Reproducible deployment packaging
+
+- **Requirement:** Mimir MUST provide a version-controlled, reproducible deployment definition identifying applicable deployable software, dependencies, runtime configuration requirements and compatible versions. Supported deployments MUST NOT depend on undocumented manual assembly, implicit mutable dependency selection or unrecorded host-specific modifications.
+- **Applicability:** Backend packaging, persistence/memory dependencies, inference runtime integration, schema migration tooling and deployment definitions.
+- **Rationale:** Enable repeatable single-host installation, environment verification and controlled upgrades (SYS-FR-138–SYS-FR-142, SYS-QA-102, SYS-QA-125).
+- **Allocation:** Build/package management, deployment definitions and configuration.
+- **Verification:** Reproduce representative deployments from controlled revisions and recorded dependency/configuration inputs; verify intended artifacts and compatible versions are used and prerequisites are explicitly represented.
+
+Container-oriented packaging and Compose remain the original deployment mechanism candidates, to be resolved in Sections 9–10. Container engine selection and approved host-native prerequisites remain downstream. Do not mandate Kubernetes, Terraform or distributed orchestration for reproducible V1 deployment. A pinned version is not itself evidence of compatibility; verify actual supported configurations.
+
+#### SYS-QA-164 — Repeatable installation and prerequisite validation
+
+- **Requirement:** Mimir MUST provide a repeatable installation procedure for supported environments that validates required prerequisites and configuration, explicitly reports incompatibilities or missing resources, and distinguishes successful installation, core service readiness and relevant workload capability availability.
+- **Applicability:** Fresh installation, repeated installation, prerequisite checking, dependency startup and explicit model provisioning.
+- **Rationale:** Enable predictable backend deployment without undocumented corrective steps or misleading readiness claims (SYS-FR-138–SYS-FR-144, SYS-FR-149–SYS-FR-150, SYS-QA-041, SYS-QA-144).
+- **Allocation:** Installation tooling, validation, deployment lifecycle and health inspection.
+- **Verification:** Exercise fresh and repeated supported installations and missing/incompatible prerequisites; verify meaningful failure reporting, safe repeatability, preservation of existing state and appropriate readiness/capability information.
+
+Include explicit provisioning of necessary software, dependencies, secrets and model resources according to the selected profile. Verify backend functionality independently of completed user-facing clients. A running service does not establish model availability, remote entitlement or acceptable performance. Do not invoke expensive synthetic benchmarks or billable model tests as routine installation or readiness checks.
+
+#### SYS-QA-165 — Maintainable deployment configuration and secret provisioning
+
+- **Requirement:** Mimir MUST separate portable deployment definitions from validated environment-specific configuration and protected secret provisioning. Configuration and secret handling MUST support reproducible deployment and authorized environment changes without exposing secrets, weakening isolation or implicitly transferring user-owned remote provider credentials.
+- **Applicability:** Deployment parameters, dependency endpoints, resource and model policies, deployment secrets and user-specific provider connections.
+- **Rationale:** Preserve portability, clarity of configuration ownership and credential/authorization separation (SYS-FR-036–SYS-FR-037, SYS-FR-142–SYS-FR-145, SYS-QA-079–SYS-QA-080, SYS-QA-101).
+- **Allocation:** Deployment configuration, secret management, account/provider connection management and validation.
+- **Verification:** Instantiate controlled deployment profiles with different validated environment values; inspect versioned artifacts and secret-handling paths; exercise missing or invalid settings and verify applicable isolation and sensitive-data protection.
+
+Record required configuration schema, defaults and environment-specific inputs with appropriate ownership. Keep deployment secrets distinct from per-user credentials, and protect required encryption/recovery material for authorized restoration. Do not include live secrets in version-controlled deployment definitions, test fixtures, logs or ordinary portable templates. Environment transfer follows approved backup/restore and authorization integrity policies, not arbitrary copying or sharing of credentials.
+
+#### SYS-QA-166 — Controlled model resource provisioning
+
+- **Requirement:** Mimir MUST support explicit provisioning and validation of model resources required by selected workload profiles, including applicable model identities, availability and compatibility. Missing or incompatible resources MUST be reported without silently substituting models or implicitly downloading substantial resources during ordinary operation.
+- **Applicability:** Local inference and memory/embedding models, runtime model storage, model configuration and deployment setup.
+- **Rationale:** Bound resource consumption, establish repeatable model availability and preserve model/embedding compatibility (SYS-FR-038–SYS-FR-042, SYS-FR-075, SYS-FR-144, SYS-QA-017, SYS-QA-067).
+- **Allocation:** Runtime/model provisioning, workload configuration and capability validation.
+- **Verification:** Exercise explicit provisioning, model presence/absence, incompatible model or embedding settings and normal operation with provisioned resources; verify actionable capability reporting and absence of unrequested model substitution or downloads.
+
+Treat reproducible software/model resources separately from durable user and provider state. Model acquisition and updates are explicit operator-controlled actions; required current embedding/index configuration compatibility and controlled evolution obligations remain applicable. No automatic provider switching, runtime download requirement for every available model, or arbitrary index regeneration.
+
+#### SYS-QA-167 — Internet-independent operation after provisioning
+
+- **Requirement:** Mimir MUST support startup and operation of its fully local deployment profile without internet connectivity after required compatible software, model resources and local dependencies have been provisioned. Required local operation MUST NOT depend on remote authentication, model generation, memory processing, external telemetry or network-based runtime checks.
+- **Applicability:** Fully local startup, application authentication, canonical persistence, local inference, managed-memory processing, embeddings and operational inspection.
+- **Rationale:** Preserve the approved local-first direction and privacy guarantees independently of remote provider availability (SYS-FR-004, SYS-FR-032, SYS-QA-043, SYS-QA-083).
+- **Allocation:** Deployment lifecycle, local provider configuration, dependency readiness and network boundaries.
+- **Verification:** Provision a supported local configuration, remove external connectivity, then exercise startup, authentication, conversational/standalone local inference, applicable memory processing/retrieval and operational workflows; verify no required external service access or hidden fallback.
+
+Initial installation may explicitly acquire software and models through authorized channels; explicit updates may use internet connectivity. V1 does not require a fully air-gapped installation distribution or every optional remote capability to remain available offline. Keep remote failures isolated from independent local capabilities.
+
+#### SYS-QA-168 — Separation of deployable software and durable state
+
+- **Requirement:** Mimir MUST distinguish replaceable deployment/software artifacts and provisionable model resources from durable canonical application state, provider-managed state and required recovery information. Ordinary supported reinstallation, software replacement and removal procedures MUST preserve durable state and its applicable protections.
+- **Applicability:** Backend software, migration artifacts, runtime/model resources, durable databases, provider-owned persistence and required configuration/recovery material.
+- **Rationale:** Enable safe repeatable deployment and recovery under the approved non-destructive V1 lifecycle (D01-25, SYS-FR-123, SYS-FR-130–SYS-FR-137, SYS-FR-140–SYS-FR-141, SYS-QA-068–SYS-QA-070).
+- **Allocation:** Persistent storage topology, packaging and deployment lifecycle.
+- **Verification:** Populate representative durable conversation and memory state and retained execution evidence; exercise supported software reinstallation/replacement and removal lifecycle; verify complete required persistence, isolation and recoverability.
+
+Explicitly identify durable storage and lifecycle ownership rather than relying on transient container filesystems or unrecorded host locations. Preserve provider-specific required state, applicable compatible configuration, authorization protection and unresolved obligations. Do not conflate replaceable software resources or bounded approved operational cleanup with destructive user-data removal. Normal deployment commands must not implicitly wipe durable data.
+
+#### SYS-QA-169 — Controlled cross-environment data portability
+
+- **Requirement:** Mimir MUST support controlled transfer of required durable application and managed-memory state between explicitly supported compatible source and target deployment environments. Transfers MUST preserve or validate applicable data identity, integrity, confidentiality, authorization, provider compatibility and recoverability before normal operation resumes.
+- **Applicability:** Supported host/environment migration, canonical persistence, provider-managed state, required recovery and compatibility metadata, and protected configuration.
+- **Rationale:** Enable migration to future suitable self-hosting hardware without dependence on the initial host (SYS-FR-081, SYS-FR-130–SYS-FR-137, SYS-QA-052, SYS-QA-069–SYS-QA-070, SYS-QA-113–SYS-QA-114).
+- **Allocation:** Backup/restoration, data portability, deployment topology and migration verification.
+- **Verification:** Exercise representative approved source/target transfers using coordinated backup/restoration or an approved migration mechanism; validate completeness, compatibility, authorized access, canonical and provider state and recovery of outstanding obligations before accepting the target as operational.
+
+A Linux-to-Apple-Silicon migration using a coordinated, protected, on-demand backup and validated restoration is a candidate scenario subject to supported configuration evidence and Section 10.1 disposition. Validate required schemas, provider-owned data, configuration/embedding metadata, necessary encryption/recovery material and restored authorization. Preserve approved invalidation of restored sessions, credential/connection revalidation and ambiguous execution/ingestion recovery controls. No universal raw volume-copy compatibility, live cross-host transfer, arbitrary provider-state conversion or automatic archive replay is implied.
+
+#### SYS-QA-170 — Controlled and recoverable deployment upgrades
+
+- **Requirement:** Mimir MUST provide controlled and recoverable upgrade procedures for supported software, schema and dependency transitions. Upgrade compatibility, prerequisites, required protection of durable state, validation and recovery procedures MUST be explicit, including failure handling before normal operation resumes.
+- **Applicability:** Backend releases, database and memory-provider dependencies, schema migrations, runtime upgrades and compatible model-resource transitions.
+- **Rationale:** Avoid silent state corruption, unsupported upgrade combinations or irrecoverable deployment failures (SYS-FR-137, SYS-FR-140–SYS-FR-141, SYS-FR-154, SYS-QA-052, SYS-QA-070, SYS-QA-117).
+- **Allocation:** Release and migration management, backup/restoration, dependency compatibility and deployment lifecycle.
+- **Verification:** Exercise representative fresh installation, supported upgrade and induced upgrade failure; validate resulting state, compatibility, appropriate failure containment and the documented recovery procedure.
+
+Retain forward-only schema evolution as the original candidate approach; resolve technology and exact migration policies in Sections 7, 9–11 and backend SDD. Define supported source/target versions and compatibility boundaries, including explicit treatment of major dependency/provider transitions. Recovery may require controlled restoration from a compatible backup and prior software; do not assume arbitrary in-place rollback, automatic downgrade, or zero-downtime migration.
+
+#### SYS-QA-171 — Safe deployment lifecycle and isolation
+
+- **Requirement:** Mimir MUST preserve approved network, security, persistence and execution lifecycle boundaries during supported installation, startup, operation, shutdown, maintenance, upgrade and restoration. Deployment topology and lifecycle procedures MUST prevent unintended exposure of supporting infrastructure or ordinary lifecycle operations that compromise durable accepted work.
+- **Applicability:** Backend, canonical persistence, managed-memory and local inference dependencies, runtime placement, service configuration and operator lifecycle controls.
+- **Rationale:** Ensure that platform or lifecycle differences do not weaken the single-host loopback-only security model or durable execution and recovery obligations (D01-22, D01-24, SYS-FR-103, SYS-FR-147–SYS-FR-150, SYS-QA-048, SYS-QA-051, SYS-QA-073, SYS-QA-088).
+- **Allocation:** Deployment topology, network/security configuration, service lifecycle and recovery.
+- **Verification:** Exercise supported lifecycle transitions, network isolation and dependency/runtime placement; verify loopback-only client-facing inbound access, restricted infrastructure connectivity, compatible startup/readiness and preservation of execution and recovery evidence.
+
+Use approved core readiness and capability-aware reporting, controlled shutdown, authorized maintenance and validated restoration. Host-native runtime or container-to-host communication must preserve private service boundaries. Explicit remote outbound inference remains distinct from inbound exposure. No LAN/public ingress, shared credentials, implicit relaxation of persistence protection or bypass of restored authorization checks.
+
+#### SYS-QA-172 — Proportionate deployment infrastructure
+
+- **Requirement:** Mimir MUST use a proportionate single-host V1 deployment architecture whose required deployable units and supporting infrastructure are justified by approved capabilities, security, persistence, recovery and resource needs. Additional deployment or coordination infrastructure MUST NOT be required solely to anticipate future distributed hosting or agentic extensions.
+- **Applicability:** Backend service, relational persistence, memory integration/indexing, local inference runtime, migration mechanisms and supporting deployment infrastructure.
+- **Rationale:** Retain economical self-hosting, operational simplicity and independently replaceable components without unnecessary infrastructure overhead (D01-23–D01-24, SYS-QA-014, SYS-QA-025, SYS-QA-027, SYS-QA-100, SYS-QA-118).
+- **Allocation:** System decomposition, technology selection and deployment architecture.
+- **Verification:** Review the deployable unit and dependency inventory against actual allocated requirements, and exercise representative single-host installation, operation and recovery; review resource and operational overhead against approved characterization policy.
+
+The illustrative inventory is Mimir backend, relational persistence (PostgreSQL candidate), Mem0 integration, vector storage as required by the validated memory provider (Qdrant candidate), local inference runtime (Ollama candidate) and a schema migration mechanism (Flyway candidate). This is not a fixed count of processes or containers. Mem0 placement is determined by its integration and ownership design, not an assumed independent mandatory service. No mandatory external connection pooler, separate message broker, vault, service mesh, full-stack monitoring system, Kubernetes cluster or cloud provisioning framework; justify any proposed new dependency against actual need and obtain applicable owner approval. Preserve real isolation and durability guarantees rather than removing necessary controls in the name of simplicity.
+
+#### SYS-QA-173 — Operational documentation and deployment comprehensibility
+
+- **Requirement:** Mimir MUST maintain authoritative, task-oriented operational documentation identifying supported deployment prerequisites, configuration ownership, installation, model provisioning, service operation, upgrades, backup/restoration, supported environment migration and failure recovery procedures. Documentation MUST enable an authorized operator and bounded implementation/review agents to identify applicable procedures and their prerequisites, outcomes and limitations.
+- **Applicability:** Supported deployment environments, runtime and dependency configuration, installation/maintenance tooling and operating procedures.
+- **Rationale:** Enable repeatable operation and independent verification without relying on undocumented operator knowledge or excessive agent context (SYS-FR-155, SYS-QA-103–SYS-QA-104, SYS-QA-139).
+- **Allocation:** Operations and deployment documentation, architecture/SDD traceability and release governance.
+- **Verification:** Review documentation against configured and implemented procedures; execute representative documented operator workflows in supported verification environments; verify relevant constraints, actionable errors and recovery guidance.
+
+Use modular, discoverable runbooks with explicit prerequisites, commands or canonical tooling references, expected outcomes, evidence and authorized recovery steps. Distinguish confirmed procedures from candidate or unsupported options. Update affected runbooks with relevant deployment changes. Do not require exhaustive tutorials or duplicate canonical configuration/contracts.
+
+#### SYS-QA-174 — Reproducible deployment compatibility verification
+
+- **Requirement:** Mimir MUST provide reproducible verification of its supported deployment combinations and lifecycle procedures using appropriate actual operating environments, dependencies and runtime configurations. Compatibility evidence MUST identify the applicable platform, versions, workload profile and exercised behavior, and MUST distinguish actual verification from unsupported or unverified claims.
+- **Applicability:** Supported environment matrix, packaging, installation, local/runtime integration, model provisioning, upgrade, restore, network isolation and deployment documentation.
+- **Rationale:** Establish demonstrable portability and lifecycle reliability without making every routine code change incur the full platform/benchmark matrix (SYS-QA-125, SYS-QA-127–SYS-QA-131, SYS-QA-134–SYS-QA-140).
+- **Allocation:** Deployment verification, controlled release evidence and architectural conformance.
+- **Verification:** Execute selected installation and deployment smoke workflows, actual runtime/provider checks, configuration validation, supported upgrade/restore and relevant end-to-end scenarios on applicable environments; review coverage, documented limitations and traceable evidence for release support claims.
+
+Apply Section 3.9 impact- and risk-based selection and escalation. A packaging/configuration change selects affected build/install/smoke and validation checks; a runtime or model integration change selects relevant actual workload compatibility checks; a migration change selects applicable persistence, upgrade and restoration checks. Complete applicable supported-platform verification at release gates, with targeted invocations and valid exact-scope evidence reuse according to approved policy. A cross-compiled image, simulated hardware or successful source build alone does not establish actual deployment/workload compatibility. Real-provider invocation and benchmarks remain explicitly controlled and selectively invoked.
+
+#### 3.11 illustrative deployment and portability scenarios
+
+| Representative scenario | Expected response |
+|---|---|
+| Linux installation with remote chat and local memory/embeddings | Provision and validate required profile dependencies, not an unused large local conversational model. |
+| Apple Silicon self-hosting | Candidate supported backend/persistence placement with validated appropriate local runtime and actual inference compatibility; document any limitations or unresolved support. |
+| Fully local profile after provisioning, internet unavailable | Startup and applicable local functionality remain available; no external dependency or fallback required. |
+| Model resource absent | Affected capability is reported as unavailable or invalid, with explicit provisioning guidance. |
+| Reinstall or replace software | Preserve classified durable data, provider state and required recovery information. |
+| Transfer to a compatible new host | Controlled protected transfer and validated restoration, access and state checks before operation. |
+| Dependency upgrade fails | Contain failure, report actionable state and use documented compatible recovery. |
+| Unverified host or accelerator | Report limitation; no claim of supported performance or acceleration. |
+
+These scenarios illustrate approved requirements, not actual verification results, a supported matrix, final technology selections or new functional obligations.
+
+#### 3.11 exclusions and downstream decisions
+
+No native Windows V1 support, universal operating system/processor/accelerator/model or persistence-engine support, air-gapped installation bundle, arbitrary lossless provider migration, live cross-host migration, automated infrastructure failover, zero-downtime upgrades, mandatory cloud provisioning or Kubernetes, required LAN/public access, or completed CLI/web prerequisite for backend installation. Future cloud/family hosting would require explicit reconsideration of security, network, operational, deployment and provider boundaries; changing a packaging definition alone is not sufficient.
+
+| Concern | Assigned design boundary |
+|---|---|
+| Packaging/runtime and dependency selection | Sections 9 and 10; scope and rationale in Section 9.9. |
+| Supported environment matrix, CPU architecture and actual feasibility | Section 10.1; explicit owner disposition of unverified targets. |
+| Runtime placement, deployable units, network and persistence topology | Sections 10.2–10.5; Sections 7–8 and backend SDD. |
+| Workload profiles, hardware acceleration and characterized resource bounds | Sections 10.6–10.7, 3.1–3.3 and 13. |
+| Configuration, isolation, secret provisioning and lifecycle | Sections 10.8–10.10, 8 and backend SDD. |
+| Installation, supported upgrades, controlled transfer and restoration | Sections 7, 10–11, particularly 11.6–11.7, and backend SDD. |
+| Future deployment evolution | Section 12.5, with approved V1 exclusions preserved. |
+| Supported-platform verification, selection and acceptance evidence | Section 13 and backend SDD/implementation governance. |
+
+All seventeen requirements SYS-QA-158–SYS-QA-174 are owner-approved without additional considerations. The V1 architecture retains simple single-host, independently configurable hybrid and fully local operation, validated platform-appropriate runtime placement, protected and portable durable state, controlled installation/upgrades/recovery and independently verifiable backend deployment. The exact supported platform matrix, hardware and dependency versions, technology selection, packaging and runtime placement, configuration/schema, migration and recovery mechanisms, runbooks, and compatibility evidence remain downstream. Preserve approved Sections 1–2 and 3.1–3.10, D01-25, provider substitution boundaries, SRP and controlled verification. These approvals do not authorize implementation or imply actual environment compatibility.
+
+Proceed to Section 3.12 — Architectural constraints, assigning SYS-CON-001 as the first mandatory system constraint identifier.
 
 ### 3.12 Architectural constraints
 
