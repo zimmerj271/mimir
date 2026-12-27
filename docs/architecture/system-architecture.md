@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-27 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Section 4.1 system context approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.2 system context and human actors approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Sections 4.2–4.6 and 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Sections 4.3–4.6 and 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 4.2 — Human actors, using finalized Sections 1–2, approved Section 3, approved Section 4.1 (D01-39–D01-44) and original Mimir design as reconciliation inputs. Establish human actor relationships, responsibilities and authority boundaries while distinguishing personal-user identity and usage profiles from deployment administration and external provider entitlements. Preserve foundational multi-user isolation, individually owned remote credentials, local-only operation, administrator-provisioned accounts, restricted administration and loopback-only ingress, D01-25 and backend-independent client design. Obtain owner review; defer detailed authentication, role/permission enforcement, interfaces and deployment mechanisms to their allocated sections. Preserve 150 active functional requirements, five deferred identifiers, 174 approved quality requirements, 23 approved constraints and approved trade-off policies. Carry forward Sections 4.3–4.6 context decisions and pending feasibility, realization and verification. No unapproved account roles, technology choices or implementation scope.
+**Current next action:** Develop Section 4.3 — External systems, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.2 (D01-39–D01-51) and original Mimir design as reconciliation inputs. Establish the logical inventory and classification of external systems and dependency roles, distinguishing self-hosted supporting dependencies, optional owner-authorized remote provider services, external authorization/entitlement relationships and environmental resources. Preserve independent inference and managed-memory boundaries, canonical information ownership, local-only operation, single-host loopback scope, human actor and trust distinctions, D01-25 and backend-independent client design. Obtain owner review; do not assume every logical dependency is a separate deployable unit or select specific technology/configuration before its allocated design. Preserve 150 active functional requirements, five deferred identifiers, 174 approved quality requirements, 23 approved constraints and approved trade-off policies; carry forward Sections 4.4–4.6 and pending feasibility, realization and verification.
 
 
 ## 1. Purpose, Vision and Scope
@@ -5518,7 +5518,7 @@ Proceed to Section 4 — System Context and Boundaries, beginning with Section 4
 
 ## 4. System Context and Boundaries
 
-**Status:** Section 4.1 approved; Sections 4.2–4.6 pending design and owner review.
+**Status:** Sections 4.1–4.2 approved; Sections 4.3–4.6 pending design and owner review.
 
 *Section responsibility (authoring guidance, not normative design):* Define Mimir in relation to users, external systems and its operating environment.
 
@@ -5759,7 +5759,247 @@ Proceed to Section 4.2 — Human actors, deriving actor relationships, responsib
 
 ### 4.2 Human actors
 
-*Pending:* Identify actors and their system-level relationships.
+**Status:** Approved (D01-45–D01-51; owner review 2026-12-27). Human actor responsibilities, authority and trust relationships are approved at the system-context level. Authentication, permissions, administrative mechanisms, interfaces and physical realization remain downstream.
+
+#### Reconciliation with the original design
+
+Preserve the original private, administrator-provisioned, multi-user model, while refining actor and identity boundaries to accommodate independent local and remote inference.
+
+| Original design | Revised V1 disposition |
+|---|---|
+| Administrator-provisioned accounts | Retained. |
+| Public account registration disabled | Retained. |
+| Independent user authentication | Retained. |
+| Private conversations and managed memories | Retained. |
+| Administrative account deletion | Deferred under D01-25. |
+| Local infrastructure administration | Retained. |
+| External provider identities | Expanded to support individually authorized remote provider connections. |
+| Shared local inference resources | Retained, subject to deployment resource policies. |
+| Family members accessing Mimir remotely | Deferred beyond V1. |
+
+Avoid introducing an elaborate enterprise identity/authorization framework merely to distinguish ordinary users and operators. Define explicit system-level authority boundaries; detailed security enforcement and technology selection are downstream. Preserve Sections 1–3 and 4.1.
+
+#### Human actor model
+
+```mermaid
+flowchart TD
+    U["Personal user: owns and uses personal information and assistant capabilities"]
+    A["Deployment administrator: operates and maintains the deployment"]
+    U --> M["Mimir backend: enforces applicable authority"]
+    A --> M
+```
+
+Two primary human runtime actors represent different responsibilities, not necessarily different people. An individual may be both deployment administrator and personal user; their own ordinary conversation interactions remain subject to the same personal-resource authorization model as other users.
+
+| Actor or contextual role | Classification | V1 status |
+|---|---|---|
+| Personal user | Primary runtime actor | Required |
+| Deployment administrator | Primary runtime actor | Required |
+| Host operator | Operating-environment role | Required trust assumption |
+| Remote provider account holder | Personal-user contextual role | Supported |
+| Local-only user | Personal-user usage profile | Supported |
+| Future remotely connected family member | Future deployment scenario | Deferred |
+| Design owner | Engineering governance role | Outside runtime architecture |
+
+These classifications do not establish separate Mimir account types or permission groups for each row.
+
+#### Personal user
+
+**Purpose:** An individually identified person who uses Mimir as their personal AI assistant and owns the application information associated with their account.
+
+| Functional domain | Personal-user authority |
+|---|---|
+| Account | Authenticate, inspect and modify supported personal preferences, change password and revoke sessions. |
+| Projects | Create, inspect and manage owned projects, including deletion of empty projects. |
+| Conversations | Create, continue, branch, archive, restore and inspect owned conversations. |
+| Inference | Select authorized models, initiate inference, observe execution and request cancellation. |
+| Managed memory | Benefit from automatic memory processing and browse owned managed-memory records. |
+| Provider connections | Configure, authorize, inspect, disable and remove individually owned remote provider connections. |
+| Data retrieval | Retrieve owned canonical history and browse applicable owned memories. |
+| Diagnostics | Inspect applicable status, errors and provenance associated with their own operations. |
+
+Preserve applicable requirements and access restrictions throughout. Personal users must not acquire authority to access another user's protected resources or credentials; perform deployment-wide administration; change global security or resource policies; directly mutate provider-managed memories; permanently delete canonical conversation history, managed memories or persistent user accounts in V1; or bypass Mimir's canonical interfaces to access underlying infrastructure for application operations. Application-resource ownership does not imply unrestricted access to storage or provider mechanisms.
+
+| Personal-user usage profile | Identity and model access |
+|---|---|
+| Local-only user | Mimir account credentials; locally hosted models; no required external provider account; access to canonical conversation and managed-memory capabilities on a suitable supported deployment. |
+| Remote-inference user | Same Mimir identity model; independently authorized remote connection; own subscription or API billing; unchanged canonical conversation and memory ownership. |
+
+A person may alternate between supported usage profiles without another Mimir account or migration of personal information. Respect applicable model capabilities, deployment policies and explicit provider selection; no automatic provider or billable fallback.
+
+#### Deployment administrator
+
+**Purpose:** An explicitly authorized operator responsible for establishing and maintaining a safe, functioning Mimir deployment. This actor has operational responsibilities rather than ownership of every user's personal information.
+
+| Responsibility | Authorized operational scope |
+|---|---|
+| Installation | Install and validate a supported deployment. |
+| Configuration | Configure infrastructure, enabled provider capabilities and deployment secrets. |
+| Account provisioning | Establish initial and additional private Mimir accounts. |
+| Account lifecycle | Disable and reactivate accounts. |
+| Password recovery | Perform authorized administrative password reset. |
+| Local model management | Provision and configure supported local model resources. |
+| Workload management | Establish deployment-wide resource and concurrency policies. |
+| Service lifecycle | Perform controlled startup, shutdown and restart. |
+| Operational inspection | Inspect health, dependency availability and applicable operational diagnostics. |
+| Maintenance | Perform approved cleanup and controlled reconciliation. |
+| Recovery | Initiate coordinated backup, restoration and supported migration. |
+| Upgrades | Apply authorized software and persistence upgrades. |
+
+These responsibilities allocate the already approved Section 2.9 requirements; they do not authorize additional administrative functionality.
+
+**Administrative limitations:** Deployment administrators must not automatically receive application-level authority to browse every user's private conversation or managed-memory contents; retrieve another user's provider credentials; invoke inference using another user's subscription; impersonate a personal user through an administrative application feature; directly rewrite committed conversation history; perform permanent account or managed-memory purges in V1; or blindly replay uncertain executions or memory-processing operations. Authorized maintenance and recovery responsibilities remain subject to approved information protection, integrity, retention and reconciliation policies. Do not conflate trusted host privileges with ordinary administrative application permissions.
+
+| Deployment administrator controls | Personal user controls |
+|---|---|
+| Enabled provider integrations | Selection among authorized providers |
+| Deployment-wide local-only restrictions | Personal inference preferences |
+| Available local models | Selection among available models |
+| Resource and concurrency limits | Requests within those limits |
+| Supported workload policies | Permitted individual workload preferences |
+| Deployment secrets | Individually owned provider authorization |
+
+Deployment-wide restrictions take precedence over conflicting personal preferences (SYS-FR-145). E.g., an enabled local-only deployment policy cannot be bypassed by a configured remote connection; permitting a remote provider at deployment level does not authorize using a user's credentials. Preserve owner-scoped remote authorization and applicable independent workload configuration.
+
+#### Host operator versus application administrator
+
+```mermaid
+flowchart TD
+    subgraph HOST["Host operating environment: trusted operator with applicable OS and infrastructure privileges"]
+        subgraph APP["Mimir application security boundary"]
+            U["Personal-user authority: owner-scoped resources"]
+            A["Administrative authority: restricted operational capabilities"]
+        end
+    end
+```
+
+Application authorization and operating-system privileges are distinct trust concerns. A person with unrestricted administrative access to the host may technically be capable of inspecting files, databases, process memory or deployment secrets. Mimir V1 does not claim comprehensive protection against a malicious or compromised privileged host operator. This trust assumption must not justify unnecessary privileges in the application.
+
+| Principle | Architectural implication |
+|---|---|
+| Trusted host operation | Rely on appropriate host security and authorized infrastructure management. |
+| Restricted application administration | Limit administrative capabilities to explicitly allocated responsibilities. |
+| Private user information | Ordinary application operations remain subject to user ownership and authorization. |
+| Protected recovery | Backups and restoration preserve confidentiality and access boundaries. |
+
+No decision here mandates a privileged local command, administrative application interface or separate administrative authentication mechanism. Define the mechanisms in Sections 8, 10 and 11.
+
+#### Identity and entitlement boundaries
+
+A human individual may possess multiple independently authorized identities. Their contexts must not be assumed interchangeable.
+
+| Identity context | Authority |
+|---|---|
+| Mimir account | Owned projects, conversations, memories and authorized application operations. |
+| Host operating-system identity | Host and infrastructure access according to operating-system privileges. |
+| External provider identity | Authorized remote model capabilities and applicable subscription or billing entitlements. |
+
+Illustrative initial multi-user installation:
+
+| Concern | Personal user A (also authorized deployment administrator) | Personal user B (family member) |
+|---|---|---|
+| Mimir account | Independent | Independent |
+| Conversations | User A's own | User B's own |
+| Managed memory | User A's own | User B's own |
+| Local inference runtime | Shared deployment resource | Shared deployment resource |
+| Remote provider authorization | User A's own subscription or other authorized connection | User B's independently authorized connection, if desired |
+| Deployment administration | Explicitly authorized | Not implied by ordinary user status |
+
+Either user may use the local model runtime without a remote provider account. Remote inference requires the applicable user's own authorization. This scenario remains subject to the loopback-only V1 boundary; it does not authorize LAN access from separate devices.
+
+#### Account lifecycle and actor relationships
+
+```mermaid
+stateDiagram-v2
+    [*] --> Active: Authorized provisioning
+    Active --> Disabled: Administrator disables
+    Disabled --> Active: Administrator reactivates
+    note right of Disabled
+        Persistent information retained
+        Authenticated access revoked
+        Execution controls applied
+    end note
+```
+
+Conceptual lifecycle, not a final state-machine or persistence specification. Administrative password recovery does not disclose an existing password or automatically establish a valid session; the affected user must authenticate under approved credential/session policies. Account reactivation does not restore previously revoked sessions or automatically regenerate interrupted inference work. Preserve D01-25 and SYS-FR-003–SYS-FR-011, SYS-FR-101 and SYS-FR-146, including durable obligations and safe reconciliation of held work. No permanent account purge.
+
+#### D01-45 — Human actor classification
+
+**Decision:** Mimir V1 MUST distinguish personal users and deployment administrators as its primary human runtime actors. Local-only use, remote inference and external provider account ownership represent contextual usage profiles rather than additional mandatory Mimir account types.
+
+**Rationale:** Establish a clear actor model without introducing unnecessary identity-management complexity.
+
+**Traceability:** D01-11, D01-13, D01-41.
+
+#### D01-46 — Personal-user resource authority
+
+**Decision:** Personal users MUST exercise authority only over their own resources and explicitly authorized application operations. Personal-resource ownership MUST NOT imply deployment-administration authority or direct unrestricted access to underlying infrastructure.
+
+**Rationale:** Preserve consistent owner isolation independently of client behavior and deployment size.
+
+**Traceability:** SYS-FR-001, SYS-QA-076, SYS-CON-006, SYS-CON-020.
+
+#### D01-47 — Restricted deployment-administrator authority
+
+**Decision:** Deployment administrators MUST have explicitly authorized access to the operational capabilities required to provision, configure, maintain and recover Mimir. Administrative authority MUST NOT automatically confer unrestricted application-level access to private user information or provider credentials.
+
+**Rationale:** Support practical self-hosting without compromising application-level privacy.
+
+**Traceability:** SYS-FR-138–SYS-FR-155, SYS-QA-087.
+
+#### D01-48 — Separation of administrative and host trust contexts
+
+**Decision:** The architecture MUST distinguish restricted application-administration authority from privileged access to the underlying host. A human individual MAY perform both personal-user and administrative responsibilities, but each interaction MUST be governed by its applicable authorization boundary.
+
+Mimir V1 does not claim comprehensive protection against a compromised or malicious privileged host operator.
+
+**Rationale:** Establish a realistic self-hosted security model without treating host trust as unrestricted application authority.
+
+**Traceability:** SYS-FR-147, SYS-QA-072, SYS-QA-087, SYS-CON-006–SYS-CON-007.
+
+#### D01-49 — Independent provider identity and entitlement ownership
+
+**Decision:** External provider identities, credentials and entitlements MUST remain distinct from Mimir and host identities. Remote provider authorization MUST belong to the applicable personal user and MUST NOT establish Mimir authentication or administrative authority.
+
+Deployment-wide provider configuration MUST NOT authorize the use of another user's remote connection.
+
+**Rationale:** Preserve independent user billing, inference choice and fully local operation.
+
+**Traceability:** D01-13, SYS-FR-004, SYS-FR-013, SYS-FR-036–SYS-FR-043, SYS-CON-005.
+
+#### D01-50 — Private account provisioning and lifecycle authority
+
+**Decision:** Mimir V1 MUST use authorized administrative account provisioning and restricted account lifecycle management. Public self-registration MUST NOT be supported. Administrative account disablement, reactivation and password recovery MUST preserve the approved non-destructive lifecycle and session and execution-control obligations.
+
+**Rationale:** Support a private multi-user installation without public identity-management or destructive account-purge infrastructure.
+
+**Traceability:** D01-25, SYS-FR-003, SYS-FR-010–SYS-FR-011, SYS-FR-101, SYS-FR-146.
+
+#### D01-51 — Deferred and non-runtime actor boundaries
+
+**Decision:** Future remotely connected users and future agentic capabilities MUST NOT expand the V1 actor or access model. Design owners, implementation agents, orchestration agents and architectural review agents belong to engineering governance, not the operational human actor model of Mimir.
+
+**Rationale:** Prevent conflation of the agentic software development framework with Mimir's own future agentic capabilities.
+
+A family member using the current deployment locally remains an ordinary personal user. Future remote family access requires separate architectural approval.
+
+**Traceability:** D01-09–D01-10, D01-20, D01-22, SYS-CON-001.
+
+#### 4.2 downstream decisions and closure
+
+| Concern | Design section |
+|---|---|
+| Authentication mechanisms and credential protection | Section 8 |
+| Detailed application roles and permission enforcement | Section 8 |
+| Administrative authentication mechanism | Sections 8, 10 and 11 |
+| Provider authorization protocols | Sections 6, 8 and 9 |
+| Database-level authorization enforcement | Sections 7 and 8 |
+| Account and session data representations | Section 7 and backend SDD |
+| Administrative command and interface specifications | Sections 6 and 11 |
+
+Do not select RBAC, ABAC or a particular authorization implementation solely from this actor model. All seven decisions D01-45–D01-51 are owner-approved without additional considerations. The approved actor model establishes authority and responsibility boundaries, not a final authentication, role/permission or infrastructure mechanism or implementation authorization. Preserve all earlier approved requirements, constraints and decisions.
+
+Proceed to Section 4.3 — External systems, establishing the inventory and architectural classification of Mimir's external dependencies using the approved context and human actor boundaries.
 
 ### 4.3 External systems
 
