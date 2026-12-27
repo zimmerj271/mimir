@@ -3,12 +3,12 @@
 | Attribute | Value |
 |---|---|
 | Intended repository location | `docs/architecture/system-architecture.md` |
-| Date | 2026-12-25 |
+| Date | 2026-12-27 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.11 quality requirements and benchmark policy approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.12 quality requirements, benchmark policy and architectural constraints approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Sections 3.12–3.13 and 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 and Sections 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.12 — Architectural constraints, using finalized Sections 1–2, approved Sections 3.1–3.11 and original Mimir design as reconciliation inputs. Assign SYS-CON-001 as the first mandatory system constraint identifier. Consolidate binding system constraints and their drivers; distinguish approved product, scope, trust, lifecycle, provider/composition, deployment and governance constraints from candidate technology selections and pending measured targets. Apply Section 0 significant requirement conventions and obtain owner approval. Preserve 150 active functional requirements and five deferred identifiers under D01-25, and 174 approved quality requirements. Carry forward benchmark and reference environment decisions, capacity and recovery characterization, transaction/provider guarantees, security and SRP/conformance, extension boundaries, targeted verification and engineering efficiency, lightweight observability, supported deployment and hardware feasibility, controlled portability and upgrades. No unstated implementation obligations or technology decisions; retain Section 3.13 prioritization and downstream architectural realization.
+**Current next action:** Develop Section 3.13 — Quality attribute prioritization and trade-offs, using finalized Sections 1–2, approved Sections 3.1–3.12 and original Mimir design as reconciliation inputs. Reconcile competing architectural drivers, including memory-centric usefulness, security, isolation, data integrity, durability and reliability versus responsiveness, resource and model-token efficiency; extensibility and maintainability versus proportionate V1 complexity; and engineering verification/agent-token efficiency versus assurance. Distinguish mandatory constraints and existing acceptance obligations from optimization preferences, trade-off decisions and pending measured thresholds. Preserve 150 active functional requirements, five deferred identifiers under D01-25, 174 approved quality requirements and 23 approved architectural constraints. Obtain owner approval of prioritization and trade-off policy before completing Section 3; carry forward unresolved characterization, feasibility and detailed realization decisions to subsequent sections. No unapproved numerical thresholds, technology selections or constraint waivers.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.11 approved; Sections 3.12–3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, detailed testability realization, test selection, invocation/evidence governance and efficiency characterization, detailed observability instrumentation, retention and verification, and supported deployment environments, runtime/hardware compatibility, packaging, installation, portability, upgrades and deployment verification remain pending.
+**Status:** Sections 3.1–3.12 approved; Section 3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, detailed testability realization, test selection, invocation/evidence governance and efficiency characterization, detailed observability instrumentation, retention and verification, and supported deployment environments, runtime/hardware compatibility, packaging, installation, portability, upgrades and deployment verification, architectural constraint realization and conformance evidence, and quality attribute prioritization and trade-offs remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -4792,7 +4792,397 @@ Proceed to Section 3.12 — Architectural constraints, assigning SYS-CON-001 as 
 
 ### 3.12 Architectural constraints
 
-*Pending:* Identify mandatory system constraints and their drivers.
+**Status:** Approved (SYS-CON-001–SYS-CON-023; owner review 2026-12-27). These constraints consolidate approved architectural boundaries, with explicit traceability to their drivers. Detailed component allocation, enforcement mechanisms, technology selections, quantitative thresholds and conformance evidence remain downstream.
+
+#### Scope and reconciliation
+
+Architectural constraints establish mandatory boundaries within which the functional and quality requirements MUST be satisfied. A solution that satisfies an individual functional requirement while violating an approved architectural constraint is not conformant, even where its functional tests pass. Constraints MUST NOT be weakened or waived through implementation discretion; changes require applicable architectural change control under Section 0 and Phase 0 governance.
+
+These SYS-CON identifiers are system-level constraints, not replacements for, or independent competing specifications of, the underlying SYS-FR and SYS-QA requirements. Preserve applicability, qualifications and approved dispositions in those requirements; cross-reference them when implementing and verifying constraints. Section 13 will establish the detailed allocation and traceability relationships. No new functionality, technology selection, numerical limit or implementation authorization follows from consolidating these constraints.
+
+| Specification category | Role | Illustration |
+|---|---|---|
+| SYS-FR | Functional requirement | Support conversation branching. |
+| SYS-QA | Quality attribute requirement | Preserve committed history. |
+| SYS-CON | Mandatory architectural constraint | Do not modify committed historical messages in place. |
+| SYS-ARCH | Architectural structural requirement | Allocate responsibilities to defined components. |
+| SYS-INV | System invariant | At most one nonterminal inference execution per conversation. |
+
+The SYS-ARCH and SYS-INV illustrations are not newly assigned identifiers.
+
+Retain original Mimir design intent where consistent with the revised approved baseline; reconcile the original single-host local-only topology with first-class local and remote inference, while retaining loopback-only client ingress. Preserve per-user isolation, immutable conversation revisions, asynchronous memory ingestion, independent review and human merge authorization. Retain OOP-first and composition-first design direction with explicit SRP enforcement, and the revised targeted risk-based verification policies. Original deletion fences and cross-store user-data purge mechanisms are superseded by D01-25. Historical PostgreSQL 18, Flyway and Ollama remain technology candidates; Mem0 is the selected initial managed-memory provider subject to compatibility verification. Do not elevate particular languages, versions, frameworks, storage representations or deployment tooling to approved selections by implication.
+
+#### Product and deployment boundaries
+
+#### SYS-CON-001 — Mandatory V1 scope boundaries
+
+- **Requirement:** Mimir V1 MUST remain within the approved product capabilities and explicit exclusions. Implementation MUST NOT introduce deferred capabilities or infrastructure solely in anticipation of future requirements.
+- **Applicability:** All system components, integrations and implementation deliverables.
+- **Rationale:** Prevent scope creep and speculative development.
+- **Allocation:** System architecture, downstream SDDs and implementation governance.
+- **Verification:** Review component responsibilities, dependencies and implementation changes against the approved V1 scope.
+- **Traceability:** D01-09, D01-19–D01-20, D01-24–D01-25, SYS-QA-119–SYS-QA-120.
+
+Prohibited premature implementation includes agent harnesses and skill execution, autonomous agent workflows and MCP integrations, general-purpose RAG and document ingestion, multimodal interaction, cloud-hosted family services, and advanced custom memory-management capabilities. Retain all approved Section 1 exclusions. Architectural accommodation of future extensions remains permitted; implementing those extensions does not.
+
+#### SYS-CON-002 — Single-host and proportionate infrastructure
+
+- **Requirement:** Mimir V1 MUST operate as a self-contained, single-host deployment. Required infrastructure MUST be justified by approved architectural requirements.
+- **Applicability:** Deployment topology, persistence, execution coordination and supporting infrastructure.
+- **Rationale:** Minimize operational complexity and infrastructure resource consumption.
+- **Allocation:** Technology and deployment architecture.
+- **Verification:** Verify that the complete backend deployment can operate on one supported host without distributed coordination infrastructure.
+- **Traceability:** D01-24, SYS-QA-014, SYS-QA-027, SYS-QA-100, SYS-QA-172.
+
+| Permitted architectural direction | Excluded V1 direction |
+|---|---|
+| Multiple cooperating local processes | Distributed application clusters |
+| Local containers and host-native runtimes | Kubernetes orchestration |
+| Bounded application-managed connection pools | Unjustified external database poolers |
+| Durable database-backed work coordination | Unjustified distributed message brokers |
+| Lightweight operational telemetry | Mandatory enterprise monitoring stacks |
+
+Single-host deployment does not require every component to run within the same process or container. The table illustrates permitted directions rather than approving specific mechanisms or dependencies.
+
+#### SYS-CON-003 — Loopback-only client ingress
+
+- **Requirement:** Mimir V1 MUST restrict client-facing inbound network access to the deployment host's loopback interface. Supporting infrastructure MUST remain within approved private communication boundaries.
+- **Applicability:** Backend endpoints, databases, memory services, inference runtimes and administrative interfaces.
+- **Rationale:** Limit the system's externally accessible attack surface.
+- **Allocation:** Network and deployment security architecture.
+- **Verification:** Inspect network bindings and exercise access from authorized local and unauthorized external network locations.
+- **Traceability:** D01-22, SYS-QA-073, SYS-QA-160, SYS-QA-171.
+
+Outbound communication with selected authorized remote inference providers remains permitted. Loopback-only ingress does not mean local-only inference.
+
+#### SYS-CON-004 — First-class local and remote inference
+
+- **Requirement:** Mimir MUST support both local and remote inference as first-class capabilities through the same application architecture. Fully local operation MUST NOT require remote provider credentials, remote model execution or internet connectivity after provisioning.
+- **Applicability:** Conversational inference, standalone inference, memory generation and embedding workloads.
+- **Rationale:** Preserve data sovereignty, hardware flexibility and inference independence.
+- **Allocation:** Inference integration, managed-memory integration and deployment profiles.
+- **Verification:** Demonstrate representative hybrid and fully local operating profiles, including fully local operation without internet connectivity.
+- **Traceability:** D01-10, D01-12, D01-14, SYS-FR-030–SYS-FR-035, SYS-FR-042, SYS-QA-167.
+
+Neither local nor remote inference may be implemented as an architecturally secondary path. Subscription-backed inference remains subject to officially authorized integration feasibility. Usage-based remote inference remains a required V1 capability. Preserve the applicable workload capability and configuration limitations in Sections 2.3, 2.5 and 3.11; no assumption of equal provider behavior or identical performance.
+
+#### Security, identity and trust boundaries
+
+#### SYS-CON-005 — User-owned remote provider authorization
+
+- **Requirement:** Remote inference MUST execute through the owning user's configured and authorized provider connection. Mimir MUST NOT implicitly share provider credentials, transfer data to an alternative provider, or switch billing arrangements following provider failure or quota exhaustion.
+- **Applicability:** All remote model workloads.
+- **Rationale:** Preserve individual provider ownership, privacy and cost control.
+- **Allocation:** Provider connection management, model selection and inference execution.
+- **Verification:** Exercise multiple user-owned provider connections, revoked credentials, exhausted usage allowances and provider failures.
+- **Traceability:** D01-12–D01-13, SYS-FR-013, SYS-FR-036–SYS-FR-043.
+
+A user's selection of their authorized remote provider establishes the applicable data-transfer boundary. No additional per-request data-transfer consent mechanism is required. The owner-scoped applicable information, selected connection, authorization and explicit fallback boundaries in Section 2.3 remain binding.
+
+#### SYS-CON-006 — Mandatory multi-user isolation
+
+- **Requirement:** All user-owned resources and operations MUST remain within authenticated ownership and authorization boundaries. Authorization MUST be enforced by the backend and applicable persistence and provider boundaries, independently of client behavior.
+- **Applicability:** Users, projects, conversations, messages, memories, provider connections, executions and operational evidence.
+- **Rationale:** Establish multi-user isolation as a foundational architectural property.
+- **Allocation:** Identity, authorization, persistence, memory integration and execution management.
+- **Verification:** Attempt unauthorized discovery, retrieval, mutation and execution using valid resource identifiers belonging to another user.
+- **Traceability:** D01-11, SYS-FR-001–SYS-FR-004, SYS-FR-013, SYS-QA-074–SYS-QA-078, SYS-QA-087.
+
+Client-side filtering, trusting a user-supplied ownership identifier, assuming loopback access establishes identity and assuming administrators have unrestricted application-level access to private user resources are not acceptable substitutes for authorization enforcement. Mimir authentication remains independent of external provider identity.
+
+#### SYS-CON-007 — Protected information and credential boundaries
+
+- **Requirement:** Credentials, deployment secrets, personal information and diagnostic information MUST be handled within their approved confidentiality and access boundaries. Operational convenience MUST NOT justify exposing protected information through configuration, logging, telemetry or unrestricted administrative interfaces.
+- **Applicability:** Persistent storage, external communications, operational diagnostics, backups and deployment configuration.
+- **Rationale:** Prevent disclosure through secondary system mechanisms.
+- **Allocation:** Security architecture, configuration management, persistence and observability.
+- **Verification:** Inspect protected storage and operational outputs, exercise restricted access and verify applicable communications and backup protection.
+- **Traceability:** SYS-QA-079–SYS-QA-086, SYS-QA-152–SYS-QA-154, SYS-QA-165.
+
+No new encryption technology selection; define the applicable mechanisms in Sections 8 and 9.
+
+#### Information architecture and provider boundaries
+
+#### SYS-CON-008 — Independent provider substitution boundaries
+
+- **Requirement:** Inference providers and managed-memory providers MUST be independently replaceable through their respective explicit, provider-neutral integration boundaries. Provider-specific objects, SDK dependencies and internal storage representations MUST NOT become mandatory dependencies of core application behavior or public client contracts.
+- **Applicability:** Local inference, remote inference and managed-memory integration.
+- **Rationale:** Preserve composability and independent technological evolution.
+- **Allocation:** Component architecture and provider integration contracts.
+- **Verification:** Review dependency relationships and demonstrate provider substitution through representative compatible implementations or controlled substitutes.
+- **Traceability:** D01-23, SYS-FR-030, SYS-FR-063, SYS-QA-093, SYS-QA-108–SYS-QA-114.
+
+```mermaid
+flowchart TD
+    A["Mimir application components: conversation, context and execution management"]
+    A --> I["Inference boundary"]
+    A --> M["Managed-memory boundary"]
+    I --> IA["Local and remote adapters"]
+    M --> MA["Managed-memory adapters"]
+    IA --> IP["Ollama, OpenAI or other compatible providers"]
+    MA --> MP["Mem0 or future compatible memory framework"]
+```
+
+Conceptual dependency boundaries, not a final component or interface specification or approval of the candidate providers. Independently replaceable does not mean providers must implement a shared generic abstraction, support hot swapping or offer identical capabilities.
+
+#### SYS-CON-009 — Explicit and non-overlapping information authority
+
+- **Requirement:** Each architecturally significant category of information MUST have an explicitly designated authoritative owner. Mimir MUST NOT establish competing authoritative representations or duplicate provider-owned memory-management responsibilities.
+- **Applicability:** Conversation archives, managed memories, working context and execution state.
+- **Rationale:** Prevent consistency problems arising from competing sources of truth.
+- **Allocation:** Information architecture and component responsibility allocation.
+- **Verification:** Review information ownership mappings and verify that changes to authoritative state occur through the responsible component or provider boundary.
+- **Traceability:** D01-17, SYS-FR-064–SYS-FR-065, SYS-QA-055, SYS-QA-065–SYS-QA-066.
+
+| Information category | Authoritative owner |
+|---|---|
+| Conversation archive | Mimir |
+| Execution lifecycle | Mimir |
+| User identity and authorization | Mimir |
+| Managed memories | Managed-memory provider |
+| Working-context assembly | Mimir |
+| Provider-specific model execution | Selected inference provider |
+
+Mem0 remains the selected initial memory provider, subject to feasibility verification. Mimir must not implement a parallel custom memory engine or bypass Mem0's encapsulated ownership of managed-memory persistence and mutation. Provider-specific generation behavior does not make the provider authoritative for the Mimir execution lifecycle or canonical result.
+
+#### SYS-CON-010 — Immutable committed conversation history
+
+- **Requirement:** Committed canonical conversation content MUST NOT be modified in place. Historical message editing, assistant response regeneration and conversation branching MUST preserve previously committed history and exact inherited history semantics.
+- **Applicability:** Canonical user and assistant messages and branch histories.
+- **Rationale:** Preserve historical fidelity, provenance and consistency.
+- **Allocation:** Conversation management and canonical persistence.
+- **Verification:** Exercise editing, regeneration and nested branching; verify that original committed histories remain unchanged.
+- **Traceability:** SYS-FR-020–SYS-FR-025, SYS-QA-057–SYS-QA-059.
+
+No specific database schema or revision identifier structure is mandated; these remain downstream information architecture and SDD decisions.
+
+#### SYS-CON-011 — Non-destructive V1 user-data lifecycle
+
+- **Requirement:** Mimir V1 MUST NOT implement application-level permanent deletion of canonical conversation history, persistent user accounts and their associated persistent data, or individual managed-memory records.
+- **Applicability:** Conversation archives, persistent user accounts and managed memories.
+- **Rationale:** Avoid unnecessary cross-store deletion, purge and consistency management in V1.
+- **Allocation:** Data lifecycle, administration and managed-memory integration.
+- **Verification:** Review interfaces and persistence operations for prohibited destructive functionality and validate reversible lifecycle operations.
+- **Traceability:** D01-25, SYS-FR-022, SYS-FR-029, SYS-FR-076, SYS-QA-068.
+
+Conversation archiving/restoration, account disablement/reactivation, provider-managed memory correction/consolidation, empty-project deletion, credential removal/session revocation and approved operational-state expiration/cleanup remain permitted. This constraint must not be interpreted as requiring an immutable managed-memory provider. Preserve D01-25 in full, including the five deferred functional requirement identifiers.
+
+#### SYS-CON-012 — Controlled working-context and instruction boundaries
+
+- **Requirement:** Working context MUST be assembled according to approved ownership, instruction precedence, model capability and context-budget policies. Untrusted conversation or memory content MUST NOT acquire privileged instruction or execution authority.
+- **Applicability:** Conversational inference, standalone inference and applicable memory-model workloads.
+- **Rationale:** Preserve context integrity and prevent untrusted AI content from bypassing application policy.
+- **Allocation:** Context management, inference integration and security architecture.
+- **Verification:** Exercise conflicting instructions, untrusted retrieved memories, unauthorized sources and insufficient context capacity.
+- **Traceability:** SYS-FR-048–SYS-FR-062, SYS-QA-064, SYS-QA-085.
+
+Retrieved memory cannot override higher-priority application instructions. Mandatory input cannot be silently discarded. Model output cannot itself authorize privileged system operations. Missing optional context must be handled according to the approved degradation policy.
+
+#### SYS-CON-013 — Standalone inference isolation
+
+- **Requirement:** Standalone inference MUST NOT create persistent conversation history or managed-memory ingestion obligations. It MUST use the canonical execution architecture and retain only the approved bounded operational state.
+- **Applicability:** Authenticated one-shot inference.
+- **Rationale:** Preserve explicit separation between temporary inference and durable conversational knowledge.
+- **Allocation:** Execution management, context management and data lifecycle.
+- **Verification:** Complete, interrupt, cancel and recover standalone executions while verifying that no conversation archive or memory-ingestion records are created.
+- **Traceability:** D01-18, SYS-FR-053, SYS-FR-067, SYS-FR-082, SYS-FR-124.
+
+Standalone inference may retrieve authorized existing memories. It is not equivalent to zero-retention or incognito inference.
+
+#### Execution, integrity and operational boundaries
+
+#### SYS-CON-014 — Durable and transactional execution integrity
+
+- **Requirement:** Execution acceptance and successful finalization MUST preserve their approved atomic consistency boundaries. Provisional output, transport acknowledgement or provider-reported completion MUST NOT independently constitute authoritative successful execution.
+- **Applicability:** Conversational and standalone inference.
+- **Rationale:** Prevent inconsistent execution state, orphaned messages and lost memory-processing obligations.
+- **Allocation:** Execution management and canonical persistence.
+- **Verification:** Inject failures and concurrent execution attempts at acceptance and finalization boundaries.
+- **Traceability:** SYS-FR-083–SYS-FR-086, SYS-FR-091–SYS-FR-092, SYS-QA-060–SYS-QA-063.
+
+For successful eligible conversational inference, the canonical assistant message, successful terminal execution state and durable memory-ingestion obligation MUST commit or roll back together within the one approved atomic canonical persistence boundary. This retains Section 3.5 ACID/transaction-guarantee policy. Transactional correctness is mandatory within the canonical consistency boundary; a distributed ACID transaction spanning Mimir and Mem0 is not required. Exact realization remains downstream; preserve the applicable accepted-operation and standalone finalization obligations.
+
+#### SYS-CON-015 — Explicit execution and concurrency boundaries
+
+- **Requirement:** Concurrent operations MUST preserve the approved conversation, execution and managed-memory ownership invariants. Execution claims MUST prevent stale or competing workers from establishing duplicate authoritative results.
+- **Applicability:** Inference scheduling, conversation mutations, background work and memory processing.
+- **Rationale:** Preserve integrity under concurrent usage without unnecessarily serializing independent workloads.
+- **Allocation:** Execution coordination and persistence.
+- **Verification:** Exercise concurrent submissions, competing execution claims, expired worker ownership and concurrent memory processing.
+- **Traceability:** SYS-FR-026, SYS-FR-069, SYS-FR-087–SYS-FR-088, SYS-FR-099, SYS-QA-030–SYS-QA-037.
+
+| Resource | Concurrency constraint |
+|---|---|
+| Individual conversation | At most one nonterminal inference execution. |
+| Independent conversations | May execute concurrently within approved capacity limits. |
+| Standalone executions | May execute independently within capacity limits. |
+| Individual user's managed-memory mutations | Consistent ordering and no conflicting concurrent mutations. |
+| Different users' managed-memory mutations | May proceed concurrently within approved capacity limits. |
+
+Exact locking, transaction, claim and worker-coordination mechanisms remain downstream decisions.
+
+#### SYS-CON-016 — Asynchronous managed-memory ingestion
+
+- **Requirement:** Managed-memory ingestion MUST be durably coordinated and executed independently of conversational response completion. Only eligible committed conversational turns may create new ingestion obligations.
+- **Applicability:** Conversation finalization, background processing and managed-memory integration.
+- **Rationale:** Preserve responsive conversational interaction while ensuring reliable memory processing.
+- **Allocation:** Execution management and managed-memory processing.
+- **Verification:** Complete an eligible conversation turn while memory processing is delayed or unavailable; verify durable ingestion evidence and subsequent recoverability.
+- **Traceability:** D01-17, SYS-FR-067–SYS-FR-071, SYS-FR-092, SYS-QA-050, SYS-QA-066.
+
+```mermaid
+flowchart TD
+    C["Commit completed conversation turn including durable ingestion obligation"]
+    C --> R["Conversation complete; authoritative result available to client"]
+    C --> B["Background memory extraction and consolidation"]
+    B --> M["Provider-managed memory outcome"]
+```
+
+Memory processing does not block successful conversation completion. Provider-managed memory may therefore be eventually consistent with recently completed conversations. A successful provider outcome may include no memory change; retain the approved eligibility, ordering, reconciliation and availability policies.
+
+#### SYS-CON-017 — Safe external side-effect reconciliation
+
+- **Requirement:** Mimir MUST NOT automatically repeat externally executed operations when their prior outcome is ambiguous and repetition could duplicate generation, charges or managed-memory mutations. Unresolved execution evidence MUST be preserved until safe disposition is established.
+- **Applicability:** Model inference, managed-memory ingestion, interrupted execution and recovery.
+- **Rationale:** Prevent unsafe replay across component and external provider boundaries.
+- **Allocation:** Execution recovery, provider integration and background reconciliation.
+- **Verification:** Simulate connection interruption, ambiguous external responses and restarted workers; verify bounded safe retries and absence of blind replay.
+- **Traceability:** SYS-FR-046, SYS-FR-070, SYS-FR-096–SYS-FR-100, SYS-QA-049–SYS-QA-050.
+
+A provider request that returned no visible output is not necessarily a request that never executed. Do not assume exactly-once execution guarantees from external providers.
+
+#### SYS-CON-018 — Bounded operational resource consumption
+
+- **Requirement:** Runtime concurrency, transient queues, connection usage, retry behavior and ordinary operational-state retention MUST be explicitly bounded. Resource limits and cleanup mechanisms MUST NOT compromise canonical data integrity or discard unresolved obligations.
+- **Applicability:** Application processes, database connections, provider integration, execution management and telemetry.
+- **Rationale:** Maintain safe and economical operation on limited single-host hardware.
+- **Allocation:** Resource management, execution coordination and operational lifecycle.
+- **Verification:** Exercise saturation, downstream dependency failure, storage pressure and cleanup eligibility.
+- **Traceability:** SYS-FR-088, SYS-FR-124–SYS-FR-128, SYS-QA-016–SYS-QA-022, SYS-QA-032–SYS-QA-033.
+
+Architectural violations include unbounded task creation, unlimited retry loops, unbounded accumulation of streaming data in memory, unrestricted database connection creation, and deleting unresolved execution records to reduce storage consumption. Specific numerical resource limits will be established through characterization and subsequent architectural decisions; preserve approved retention and safe cleanup policies.
+
+#### SYS-CON-019 — Controlled and data-preserving deployment lifecycle
+
+- **Requirement:** Installation, shutdown, upgrade, backup, restoration and supported environment migration MUST preserve approved durable information, authorization integrity and execution recovery obligations. Ordinary deployment lifecycle operations MUST NOT implicitly destroy persistent user data.
+- **Applicability:** Backend software, persistence infrastructure, managed-memory provider state and deployment configuration.
+- **Rationale:** Preserve user information independently of the software installation and hosting environment.
+- **Allocation:** Deployment, operations, persistence and recovery architecture.
+- **Verification:** Exercise representative reinstallations, upgrades and coordinated backup/restoration workflows, including failure conditions.
+- **Traceability:** SYS-FR-130–SYS-FR-141, SYS-QA-052, SYS-QA-069–SYS-QA-070, SYS-QA-168–SYS-QA-171.
+
+A restored deployment must not automatically reinstate stale session credentials, obsolete provider authorization or unsafe executable work. Coordinated on-demand backup and restoration remain the V1 scope; distributed failover, scheduled backup orchestration and point-in-time recovery remain excluded.
+
+#### Software structure and implementation governance
+
+#### SYS-CON-020 — Canonical backend and independent client boundaries
+
+- **Requirement:** Mimir MUST expose one canonical backend interface for system functionality. Clients MUST NOT independently implement authoritative conversation management, inference orchestration, authorization or managed-memory behavior.
+- **Applicability:** Current backend and future CLI/TUI, web and other compatible clients.
+- **Rationale:** Prevent duplication of application behavior across clients.
+- **Allocation:** System decomposition and integration architecture.
+- **Verification:** Review client dependencies and demonstrate backend functionality independently of completed client applications.
+- **Traceability:** D01-19, SYS-FR-104–SYS-FR-121, SYS-QA-115–SYS-QA-116.
+
+The canonical interface is shared conceptually across clients, irrespective of the languages or frameworks used by those clients. REST and SSE remain the original integration technology candidates for Section 6.
+
+#### SYS-CON-021 — Single responsibility and controlled dependency relationships
+
+- **Requirement:** Mimir MUST preserve explicit component responsibilities, approved dependency direction and the Single Responsibility Principle. Production modules and classes MUST NOT accumulate unrelated responsibilities or bypass designated architectural boundaries.
+- **Applicability:** All architectural components and backend production software.
+- **Rationale:** Prevent architectural degradation introduced by incremental agent-generated implementations.
+- **Allocation:** System decomposition, backend SDD, coding standards and architectural fitness verification.
+- **Verification:** Review component responsibility specifications, actual dependency relationships and affected production modules and classes.
+- **Traceability:** SYS-QA-091–SYS-QA-100, SYS-QA-106.
+
+| Prohibited behavior | Appropriate architectural response |
+|---|---|
+| Adding SQL execution to a transport handler | Delegate to the responsible application and persistence components. |
+| Embedding provider SDK calls throughout application services | Use the designated provider integration boundary. |
+| Creating a general-purpose manager for unrelated operations | Allocate distinct cohesive responsibilities. |
+| Duplicating authorization checks with independent policies | Use the canonical authorization mechanism. |
+| Introducing hidden global service dependencies | Use explicit, controlled component dependencies. |
+| Introducing a design pattern solely because it is available | Justify the abstraction against an actual architectural need. |
+
+This constraint does not impose one-method classes, one-class-per-file conventions or excessive abstraction. OOP-first, composition-first development remains the preferred backend direction from the original design. Concrete coding conventions and justified exceptions will be specified in the backend SDD. Preserve the explicit mandatory SRP interpretation of SYS-QA-091.
+
+#### SYS-CON-022 — Authoritative design and bounded implementation autonomy
+
+- **Requirement:** Implementation MUST conform to the approved SAD, applicable SDDs, canonical contracts and authorized architectural decisions. Agents MUST NOT resolve architectural ambiguity by inventing requirements, modifying protected designs or independently selecting unapproved architecturally significant technologies.
+- **Applicability:** Design, implementation, orchestration and review agents.
+- **Rationale:** Ensure that architectural authority remains with the approved design rather than individual implementation tasks.
+- **Allocation:** Design governance, implementation task specifications and architectural review.
+- **Verification:** Review implementation changes against their allocated design obligations, approved decisions and authorized task boundaries.
+- **Traceability:** D00-06–D00-11, D01-03, D01-05–D01-08, SYS-QA-103–SYS-QA-106.
+
+| Decision category | Agent authority |
+|---|---|
+| Local implementation detail within approved design | Permitted. |
+| Architectural choice explicitly delegated by the design | Permitted within defined constraints. |
+| Change to a requirement, public contract, protected design or approved architectural boundary | Requires applicable authorization before proceeding. |
+
+Historical technology choices alone are not authorization to adopt them under the revised architecture. Apply the approved document authority, bounded autonomy and change control provisions.
+
+#### SYS-CON-023 — Independent architectural conformance and verification integrity
+
+- **Requirement:** Implementation conformity MUST be independently reviewed and supported by traceable verification evidence. Agents MUST NOT bypass required verification, weaken acceptance criteria, misrepresent test outcomes or self-authorize integration of their implementation.
+- **Applicability:** All design changes, implementation tasks, pull requests and release acceptance.
+- **Rationale:** Preserve assurance while allowing efficient, risk-based verification.
+- **Allocation:** Architectural review, testing, CI and implementation governance.
+- **Verification:** Inspect review independence, requirement coverage, test selection rationale, current evidence and applicable human authorization.
+- **Traceability:** D00-07–D00-10, SYS-QA-106, SYS-QA-133–SYS-QA-140.
+
+The approved targeted verification strategy remains in effect. This constraint does not require running the complete test suite for every change, but it prohibits omitting required verification merely to reduce execution time or agent token consumption. Independent review and human merge approval remain mandatory.
+
+#### 3.12 Architectural enforcement strategy
+
+Architectural constraints are first-class inputs to independent architectural review. A passing functional test suite alone does not establish architecture conformance. Automated verification and semantic review are complementary; not all architectural constraints can be satisfactorily verified by automated tests.
+
+| Constraint category | Primary enforcement mechanism |
+|---|---|
+| Deployment and network boundaries | Deployment validation and integration tests |
+| User isolation | Authorization, persistence and security tests |
+| Information ownership | Architectural review and integration tests |
+| Transactional integrity | Actual persistence and fault-injection tests |
+| Provider boundaries | Dependency checks and provider contract tests |
+| Component responsibilities and SRP | Architectural fitness checks and semantic review |
+| V1 scope boundaries | Design and implementation review |
+| Implementation governance | CI, protected artifacts and independent review |
+
+For example, a fitness check can detect a prohibited import but cannot reliably establish that every class has a single coherent responsibility or reason for change. Retain independent semantic architectural review.
+
+```mermaid
+flowchart TD
+    D["Approved SAD and SDD: requirements, constraints and component specifications"]
+    D --> T["Bounded implementation task: allocated requirements and design references"]
+    T --> I["Implementation agent"]
+    I --> V["Automated verification: tests and fitness checks"]
+    I --> A["Independent review: correctness and architectural conformance"]
+    V --> H["Human approval: authorized integration"]
+    A --> H
+```
+
+This is a conceptual authorization and assurance relationship, not a final agent orchestration workflow. The exact division of responsibilities among the PR review agent, architectural review agent and orchestration agent remains for Section 13 and subsequent implementation governance review. No separate agent infrastructure or particular orchestration framework is mandated here.
+
+#### 3.12 Downstream decisions and closure
+
+| Decision | Subsequent design boundary |
+|---|---|
+| Modular monolith versus other justified component organization | Section 5 |
+| Detailed component dependencies | Section 5 |
+| REST, SSE and interface conventions | Section 6 |
+| PostgreSQL, physical schemas and transaction mechanisms | Sections 7 and 9 |
+| Row-level security and security enforcement | Section 8 |
+| Python, FastAPI, SQLAlchemy and Flyway selections | Section 9 |
+| Ollama and Mem0 integration details | Section 9 |
+| Container packaging and platform compatibility | Section 10 |
+| Specific recovery procedures | Section 11 |
+| Architectural fitness functions and review enforcement | Section 13 |
+| Class structures, design patterns and coding conventions | Backend SDD |
+
+These decisions are intentionally not established by Section 3.12. Preserve the approved V1 Mem0 direction and provider feasibility obligations. The constraints define what the architecture must protect rather than prescribing every realization mechanism.
+
+All twenty-three constraints SYS-CON-001–SYS-CON-023 are owner-approved without additional considerations. Preserve all approved Sections 1–2 and 3.1–3.11 requirements, D01-25, and Phase 0/1 governance. No implementation or technology selection is authorized by these approvals. Proceed to Section 3.13 — Quality attribute prioritization and trade-offs, establishing how competing architectural drivers are reconciled without weakening mandatory constraints or previously approved requirements.
 
 ### 3.13 Quality attribute prioritization and trade-offs
 
