@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-27 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.2 system context and human actors approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.3 system context, human actors and external systems approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Sections 4.3–4.6 and 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Sections 4.4–4.6 and 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 4.3 — External systems, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.2 (D01-39–D01-51) and original Mimir design as reconciliation inputs. Establish the logical inventory and classification of external systems and dependency roles, distinguishing self-hosted supporting dependencies, optional owner-authorized remote provider services, external authorization/entitlement relationships and environmental resources. Preserve independent inference and managed-memory boundaries, canonical information ownership, local-only operation, single-host loopback scope, human actor and trust distinctions, D01-25 and backend-independent client design. Obtain owner review; do not assume every logical dependency is a separate deployable unit or select specific technology/configuration before its allocated design. Preserve 150 active functional requirements, five deferred identifiers, 174 approved quality requirements, 23 approved constraints and approved trade-off policies; carry forward Sections 4.4–4.6 and pending feasibility, realization and verification.
+**Current next action:** Develop Section 4.4 — System boundary, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.3 (D01-39–D01-59) and original Mimir design as reconciliation inputs. Establish what Mimir owns, what it delegates to independent dependencies, what belongs to external actors/clients and the host environment, and what is outside V1 scope. Distinguish software ownership, information authority, deployment placement and trust boundaries; preserve canonical application behavior, provider-managed memory, independent inference and memory integration, local embeddings, first-class local/remote inference, user-owned authorization, loopback-only single-host operation, non-destructive lifecycle and backend-independent client design. Obtain owner review; leave detailed external dependency responsibilities and environmental assumptions to Sections 4.5–4.6 and internal decomposition, interfaces, security, technology and physical deployment decisions to their allocated sections. Preserve all approved functional requirements, quality requirements, constraints and architectural decisions. No unapproved technology selection or implementation scope.
 
 
 ## 1. Purpose, Vision and Scope
@@ -5518,7 +5518,7 @@ Proceed to Section 4 — System Context and Boundaries, beginning with Section 4
 
 ## 4. System Context and Boundaries
 
-**Status:** Sections 4.1–4.2 approved; Sections 4.3–4.6 pending design and owner review.
+**Status:** Sections 4.1–4.3 approved; Sections 4.4–4.6 pending design and owner review.
 
 *Section responsibility (authoring guidance, not normative design):* Define Mimir in relation to users, external systems and its operating environment.
 
@@ -6003,7 +6003,315 @@ Proceed to Section 4.3 — External systems, establishing the inventory and arch
 
 ### 4.3 External systems
 
-*Pending:* Identify external systems and services in the operating context.
+**Status:** Approved (D01-52–D01-59; owner review 2026-12-27). Logical dependency roles, classification, capability criticality and scope are approved. Detailed system ownership, dependency responsibilities, environmental prerequisites, integration contracts, selected technology/configuration, deployment units and feasibility evidence remain downstream.
+
+#### Reconciliation and classification
+
+Establish the canonical inventory of external systems and dependencies in Mimir's operating context, distinguishing their architectural roles from technology selections. Reconcile the original backend architecture, operational contract and approved Sections 1–3 and 4.1–4.2.
+
+| Original technology or direction | Architectural role | Revised V1 disposition |
+|---|---|---|
+| PostgreSQL 18 | Canonical relational persistence | Retained as preferred candidate. |
+| Mem0 | Managed-memory provider | Selected initial provider, subject to feasibility verification. |
+| Qdrant | Managed-memory vector persistence and retrieval | Candidate behind the memory-provider boundary. |
+| Ollama | Local model execution | Preferred initial candidate. |
+| Qwen3-Embedding-4B | Local embedding generation | Model candidate for compatibility evaluation. |
+| Flyway | Controlled database schema migrations | Candidate. |
+| Docker Compose | Single-host deployment composition | Candidate. |
+| External inference services | Remote model execution | Revised direction supports individually authorized local and remote workload configurations. |
+
+The revised architecture distinguishes locally hosted external dependencies from externally hosted services. Technology names here are reconciliation inputs, not new selections or verification results.
+
+| Classification | Meaning |
+|---|---|
+| Core runtime dependency | Required for safe core application operation. |
+| Capability runtime dependency | Required for a particular supported capability, but not necessarily every operation. |
+| Conditional external service | Required only when the applicable configured capability is selected. |
+| Operational dependency | Required for installation, configuration, upgrades, backup or recovery rather than ordinary continuous execution. |
+| Environmental dependency | Operating-system, hardware, storage or communication resources supporting the deployment. |
+| External interacting system | Interacts with Mimir without being a mandatory backend runtime dependency. |
+
+A required product capability does not make its supporting dependency necessary for every operation. External dependencies are not necessarily separate processes, containers or network services. Independent clients are external to the backend boundary and are not required for backend implementation, operation or independent verification.
+
+#### Logical external dependency architecture
+
+```mermaid
+flowchart TD
+    C["Compatible local clients"] --> B["Mimir backend"]
+
+    subgraph LOCAL["Locally hosted runtime dependencies"]
+        DB["Canonical relational persistence"]
+        MM["Managed-memory provider"]
+        MS["Provider-managed storage and indexing"]
+        LR["Local model runtime"]
+    end
+
+    B --> DB
+    B --> MM
+    MM --> MS
+    B --> LR
+    MM -.->|"Applicable local workloads"| LR
+
+    subgraph REMOTE["Conditional external services"]
+        RI["Remote inference services"]
+        AU["Provider authorization and entitlements"]
+    end
+
+    B -->|"Selected owner-authorized workloads"| RI
+    B -.-> AU
+    MM -.->|"Conditional memory generation"| RI
+
+    subgraph OPS["Operational and environmental dependencies"]
+        MIG["Schema migration mechanism"]
+        HOST["Host environment and protected storage"]
+        BACKUP["Protected backup destination"]
+        ART["Software and model artifact sources"]
+    end
+
+    MIG --> DB
+    HOST -.-> LOCAL
+    DB -.->|"Coordinated recovery"| BACKUP
+    MS -.->|"Coordinated recovery"| BACKUP
+    ART -.->|"Explicit provisioning"| HOST
+
+    classDef core fill:#dbeafe,stroke:#2563eb,color:#172554
+    class B core
+```
+
+Logical dependency view, not a physical topology, direct implementation call graph, or prescribed backup mechanism. The conditional memory-generation relationships remain subject to approved provider configuration, individual authorization, security and compatibility requirements. All recovery interactions remain under approved coordinated backup/restoration procedures. Preserve Section 4.1 boundary interpretations and loopback-only inbound scope.
+
+#### Canonical external-system inventory
+
+| External system or dependency role | Classification | V1 direction |
+|---|---|---|
+| Canonical relational persistence | Core runtime | Mandatory |
+| Managed-memory provider | Capability runtime | Mandatory product capability |
+| Provider-managed storage and indexing | Capability runtime | Required according to selected memory provider |
+| Local model runtime | Capability runtime | First-class local inference required |
+| Remote inference service | Conditional external service | First-class remote inference required |
+| Remote provider authorization and entitlement mechanisms | Conditional external service | Required as applicable to selected connection |
+| Schema migration mechanism | Operational | Required |
+| Deployment tooling | Operational | Required |
+| Protected backup storage | Operational | Required for backup and recovery |
+| Software and model artifact sources | Operational | Conditional during provisioning and upgrades |
+| Host operating environment | Environmental | Required |
+| Compatible client applications | External interacting system | Independent of backend acceptance |
+
+This is the logical inventory of external dependency roles, not a count of independently deployed processes or containers. Detailed technologies, integration mechanisms and deployment units are downstream.
+
+#### Locally hosted runtime dependencies
+
+**Canonical relational persistence — core runtime dependency.** Provides durable storage and applicable transactional/authorization enforcement mechanisms for Mimir-owned authoritative information: user identities and authentication state, projects and conversation archives, immutable committed history, durable execution and operation state, background-work coordination and applicable consistency constraints. Mimir owns the meaning, relationships and lifecycle of canonical information, while the persistence system provides mechanisms through which required guarantees are realized. PostgreSQL remains the preferred candidate; no final version, schema, role, access mechanism or transaction implementation is established here. Where required canonical persistence cannot be accessed safely, Mimir must not advertise core readiness or accept operations requiring durable persistence (SYS-QA-041, SYS-QA-055–SYS-QA-062, SYS-CON-009, SYS-CON-014).
+
+**Managed-memory provider — capability runtime dependency.** Supplies extraction of relevant knowledge from eligible committed turns, consolidation/correction of managed memories, durable provider-owned persistence/indexing, semantic retrieval, current-memory enumeration and applicable recovery/portability capabilities. Mem0 remains the selected initial provider subject to capability and compatibility verification. Mimir retains canonical archive, context assembly, authorized integration and durable ingestion coordination responsibilities and does not duplicate provider-managed operations. A provider outage need not make canonical history or independently operable capabilities unavailable; apply approved degraded-context and durable-ingestion policies (D01-17, D01-23, SYS-FR-063–SYS-FR-081, SYS-CON-008–SYS-CON-009).
+
+```mermaid
+flowchart TD
+    A["Mimir backend: canonical archive, context assembly and ingestion coordination"]
+    A --> I["Provider-neutral memory boundary"]
+    I --> M["Managed-memory provider"]
+    M --> E["Extraction and consolidation"]
+    M --> R["Semantic retrieval"]
+    M --> S["Provider-owned storage"]
+    M --> X["Index management"]
+```
+
+Conceptual responsibility view; not a final internal provider or Mimir component diagram.
+
+**Provider-managed storage and indexing — capability runtime dependency subordinate to managed-memory provider.** The original Qdrant selection is retained as a candidate, not a mandatory independent backend dependency. Mimir depends on managed-memory capabilities rather than the internal vector representation of a specific framework.
+
+| Architectural relationship | V1 direction |
+|---|---|
+| Backend to memory provider | Explicit provider-neutral integration |
+| Memory provider to its storage | Provider-owned integration |
+| Backend directly to Qdrant | Not an approved application access path |
+| Alternative memory provider using different storage | Permitted subject to compatibility and controlled migration |
+
+For example, a future compatible memory framework may use PostgreSQL with vector extensions or another storage mechanism without fundamental redesign of Mimir's conversation, context and execution architecture. No approval of alternative storage technology or universal lossless migration. Validate actual storage durability, isolation, recoverability and embedding compatibility (D01-23, SYS-FR-065–SYS-FR-066, SYS-FR-075, SYS-QA-112–SYS-QA-114).
+
+**Local model runtime — capability runtime dependency.** Supplies locally hosted model execution. Treat conversation generation, memory generation and embedding generation as independent logical workloads rather than separate mandatory external services. A compatible runtime may serve multiple workloads using independently configured models and appropriate resource limits. Additional runtime instances or embedding-specific engines require justification against compatibility, capacity or operational requirements. V1 embeddings remain local; neither remote conversational generation nor separately authorized remote memory generation implicitly changes the embedding configuration. Ollama remains the preferred initial candidate, subject to compatibility and hardware verification (SYS-FR-030–SYS-FR-032, SYS-FR-042, SYS-FR-071, SYS-FR-075, SYS-QA-160–SYS-QA-162).
+
+#### Conditionally required external services
+
+**Remote inference services — conditional external service.** Supply model execution outside the self-hosted deployment. Support required usage-based inference and preferred subscription-backed inference subject to officially authorized feasibility.
+
+| Provider access model | Architectural treatment |
+|---|---|
+| Subscription-backed inference | Preferred for owner's personal use, subject to officially authorized and feasible integration. |
+| Usage-based inference | Required alternative using individually authorized, separately billed credentials. |
+
+These are different authorization/consumption mechanisms, not necessarily different inference architectures. Multiple compatible providers may implement them differently; provider integration must accommodate differences without spreading vendor-specific behavior throughout Mimir. First-class remote inference is a required supported V1 capability, but no externally hosted service may become an unconditional dependency of core or fully local operation. Preserve explicit provider selection and no automatic alternate provider or billable fallback (SYS-FR-033–SYS-FR-047, SYS-CON-004–SYS-CON-005).
+
+**Provider authorization and entitlements — conditional external service.** Separate logically from model execution. Depending on the connection, applicable roles may include establishing user authorization, validating credentials, renewal where supported and necessary, determining accessible models or subscription entitlements and enforcing provider-specific usage limits. This does not require a separate external authorization service deployment or imply a particular provider protocol.
+
+| Identity or authorization concern | Authority |
+|---|---|
+| Mimir authentication | Mimir |
+| Mimir resource ownership | Mimir |
+| Provider connection ownership within Mimir | Mimir |
+| External provider credential validity | External provider |
+| Subscription eligibility and usage entitlements | External provider |
+| Actual external usage and billing | External provider |
+
+An authenticated Mimir account is not automatically authorized for remote inference; remote provider authorization does not establish Mimir authentication. No external identity-management service is required for Mimir's own fully local authentication (SYS-FR-004, SYS-FR-013, SYS-FR-036–SYS-FR-037, D01-49).
+
+#### Operational and environmental dependencies
+
+| Operational dependency role | Purpose | Required during ordinary runtime? |
+|---|---|---|
+| Schema migration mechanism | Establish and upgrade compatible database schemas | No |
+| Deployment tooling | Install, configure and manage deployed components | Not as a separate mandatory application service |
+| Protected backup destination | Retain coordinated recovery artifacts | Only for applicable backup and restoration operations |
+| Software artifact sources | Obtain approved dependency and application versions | No, after provisioning |
+| Model artifact sources | Obtain explicitly selected model resources | No, after provisioning |
+
+Flyway and Compose remain candidates for their respective operational roles. No continuously running Flyway service, permanently connected artifact registry or externally hosted backup platform is required. Preserve explicitly authorized provisioning and approved data-preserving lifecycle/recovery policies.
+
+| Environmental resource | Architectural purpose |
+|---|---|
+| Supported operating system | Execute application and infrastructure software. |
+| Processor, memory and storage | Provide bounded computational and persistence capacity. |
+| Supported acceleration | Efficient local model execution where verified. |
+| Local networking | Enable private service communication. |
+| Outbound internet connectivity | Conditional remote inference and explicit provisioning. |
+| Protected secret storage | Protect deployment and provider authorization information. |
+| Timekeeping facilities | Support expiration, execution coordination and performance measurement. |
+
+These are environmental capabilities, not automatically separate external software services. Protected secret storage, for example, does not require a dedicated secret-management server. Exact platform prerequisites, storage/security mechanisms and operational configuration remain downstream.
+
+#### Dependency criticality and failure behavior
+
+| Dependency unavailable | Expected architectural effect |
+|---|---|
+| Canonical persistence | Core readiness unavailable for operations requiring authoritative state. |
+| Managed-memory provider | Explicit degradation or unavailability of affected memory capabilities. |
+| Provider-managed storage | Degradation or unavailability of affected memory operations. |
+| Local generation model | Affected local generation unavailable. |
+| Local embedding workload | Affected memory retrieval and ingestion degraded or unavailable. |
+| Remote inference service | Selected remote inference unavailable. |
+| External provider authorization | Affected remote connection unavailable. |
+| Software or model artifact repository | Provisioning or updates may be unavailable; previously provisioned local operation remains independent. |
+| Backup destination | Backup or restoration cannot proceed safely. |
+| Future CLI/TUI client | Backend remains independently operable and verifiable. |
+
+Apply approved SYS-QA-041–SYS-QA-046 and Section 2.4/2.5 failure, readiness and safe-degradation policies, including fail-closed ownership/integrity and mandatory-context boundaries. A shared model runtime failure may affect several workloads simultaneously; logical workload separation does not establish physical failure isolation. Exact health, failure detection, recovery and diagnostic mechanisms remain for Sections 6, 8–11 and backend SDD. No synthetic paid-provider health check.
+
+#### Required dependency roles by operating profile
+
+| Dependency role | Fully local | Hybrid with local memory generation | Hybrid with remote memory generation |
+|---|---|---|---|
+| Canonical persistence | Required | Required | Required |
+| Managed-memory provider | Required | Required | Required |
+| Provider-managed storage | Required | Required | Required |
+| Local conversational model | Required | Not needed for this profile | Not needed for this profile |
+| Local memory-generation model | Required | Required | Not needed for this profile |
+| Local embeddings | Required | Required | Required |
+| Remote conversational provider | Not required | Required | Required |
+| Remote memory-generation provider | Not required | Not required | Required |
+| External provider authorization | Not required | Required | Required |
+
+This matrix identifies what the illustrative configured profiles consume, not an exhaustive supported platform/model matrix, and does not remove the product-level obligation to support fully local and remote inference. The last profile remains subject to actual compatibility verification and individually authorized remote memory-generation connections. Preserve approved Sections 2.3, 2.5, 3.11 and SYS-CON-004–SYS-CON-005.
+
+#### Dependencies excluded from mandatory V1 infrastructure
+
+| External system | V1 disposition |
+|---|---|
+| Redis or separate distributed message broker | Not required by default. |
+| PgBouncer or PgCat | Not required by default; revisit demonstrated need. |
+| Kubernetes | Excluded. |
+| Distributed coordination services | Excluded. |
+| Service mesh | Not required. |
+| Enterprise identity provider | Not required. |
+| Dedicated external secret-management service | Not required. |
+| Centralized observability stack | Not required. |
+| Externally hosted managed-memory service | Not part of the approved self-hosted memory direction. |
+| Agent tool servers and MCP infrastructure | Deferred. |
+
+Introducing optional additional dependencies requires justified architectural decisions consistent with approved V1 scope and change control. This list does not prohibit lightweight libraries or operating-system facilities legitimately satisfying approved requirements.
+
+#### D01-52 — External-system inventory and classification
+
+**Decision:** The SAD MUST identify external systems according to their logical architectural roles, applicable capabilities and operational dependencies. External-system classification MUST NOT imply a specific technology, process, container or independently deployed service.
+
+**Rationale:** Preserve implementation independence and distinguish mandatory dependencies from conditional interactions.
+
+**Traceability:** D01-42, SYS-QA-172, SYS-CON-002.
+
+#### D01-53 — Canonical relational persistence dependency
+
+**Decision:** Mimir MUST depend on a compatible durable relational persistence mechanism for authoritative application information and approved transactional guarantees.
+
+Canonical persistence MUST be distinguished from provider-managed memory storage.
+
+**Rationale:** Establish explicit authoritative persistence and consistency boundaries.
+
+**Traceability:** SYS-QA-041, SYS-QA-055–SYS-QA-062, SYS-CON-009, SYS-CON-014.
+
+#### D01-54 — Encapsulated managed-memory dependencies
+
+**Decision:** Managed-memory provider dependencies, including their storage and indexing mechanisms, MUST remain encapsulated within the designated managed-memory integration boundary.
+
+Mimir MUST NOT depend directly on provider-specific vector storage representations for canonical application behavior.
+
+**Rationale:** Maintain independent provider substitution and avoid developing competing authoritative memory representations.
+
+**Traceability:** D01-17, D01-23, SYS-FR-063–SYS-FR-081, SYS-CON-008–SYS-CON-009.
+
+#### D01-55 — Local model-runtime and embedding dependencies
+
+**Decision:** The architecture MUST identify local conversational, memory-generation and embedding workloads independently of their particular runtime placement.
+
+V1 MUST preserve first-class local execution and local embedding generation. Additional runtime instances or specialized engines SHOULD be introduced only where justified by approved requirements.
+
+**Rationale:** Preserve workload composability, hardware flexibility and proportionate infrastructure.
+
+**Traceability:** SYS-FR-032, SYS-FR-042, SYS-FR-075, SYS-QA-160–SYS-QA-162.
+
+#### D01-56 — Conditional remote inference and authorization dependencies
+
+**Decision:** Remote inference and external provider authorization MUST be treated as conditional dependencies of the applicable owner-authorized workload. They MUST NOT become unconditional dependencies of Mimir authentication, canonical information management or fully local operation.
+
+**Rationale:** Preserve local-first autonomy while enabling independently authorized remote inference.
+
+**Traceability:** SYS-FR-004, SYS-FR-013, SYS-FR-033–SYS-FR-043, SYS-CON-004–SYS-CON-005.
+
+#### D01-57 — Operational and environmental dependency separation
+
+**Decision:** The architecture MUST distinguish continuously required application dependencies from operational tooling, protected recovery resources, provisioning dependencies and host environmental capabilities.
+
+A dependency required for installation or upgrades MUST NOT automatically become a required continuous runtime service.
+
+**Rationale:** Minimize operational overhead and preserve internet-independent operation after provisioning.
+
+**Traceability:** SYS-FR-138–SYS-FR-144, SYS-QA-163–SYS-QA-171.
+
+#### D01-58 — Capability-aware dependency criticality
+
+**Decision:** External dependencies MUST be classified according to their effect on core readiness and independently supported capabilities. Dependency failure MUST be contained wherever safe continued operation is possible.
+
+Logical dependency separation MUST NOT be represented as verified physical failure isolation without supporting evidence.
+
+**Rationale:** Establish realistic availability and recovery boundaries.
+
+**Traceability:** SYS-QA-041–SYS-QA-046, SYS-QA-144, D01-29.
+
+#### D01-59 — Proportionate external dependencies
+
+**Decision:** External dependencies MUST be justified by approved V1 architectural responsibilities. Mimir MUST NOT introduce additional runtime infrastructure solely for speculative scalability, future agentic functionality or unnecessarily elaborate operational mechanisms.
+
+Compatible clients and development or verification tooling MUST NOT become prerequisites for ordinary backend operation.
+
+**Rationale:** Preserve the simplicity and resource efficiency of the self-hosted architecture.
+
+**Traceability:** D01-24, SYS-QA-100, SYS-QA-172, SYS-CON-001–SYS-CON-002, SYS-CON-020.
+
+#### 4.3 downstream decisions and closure
+
+All eight decisions D01-52–D01-59 are owner-approved without additional considerations. The logical inventory, classification and criticality establish dependency roles, not final technology versions, physical topology, process count or implementation authorization. Preserve all earlier approved requirements, constraints and decisions, particularly independent provider boundaries, local embeddings, fully local operation, user-owned remote authorization, D01-25, coordinated recovery, proportionate single-host deployment and targeted verification.
+
+Detailed ownership and external responsibilities remain for Sections 4.4–4.5; environmental prerequisites for Section 4.6; internal decomposition and integration for Sections 5–6; data and security enforcement for Sections 7–8; technology selection, deployment placement, health and operations for Sections 9–11; conformance and feasibility evidence for Section 13 and backend SDD.
+
+Proceed to Section 4.4 — System boundary, establishing the formal responsibility and ownership boundaries between Mimir, clients, external dependencies, the operating environment and excluded V1 functionality.
 
 ### 4.4 System boundary
 
