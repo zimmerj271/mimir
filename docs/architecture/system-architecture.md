@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-27 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Sections 3.1–3.12 quality requirements, benchmark policy and architectural constraints approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 and Sections 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Sections 4–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 3.13 — Quality attribute prioritization and trade-offs, using finalized Sections 1–2, approved Sections 3.1–3.12 and original Mimir design as reconciliation inputs. Reconcile competing architectural drivers, including memory-centric usefulness, security, isolation, data integrity, durability and reliability versus responsiveness, resource and model-token efficiency; extensibility and maintainability versus proportionate V1 complexity; and engineering verification/agent-token efficiency versus assurance. Distinguish mandatory constraints and existing acceptance obligations from optimization preferences, trade-off decisions and pending measured thresholds. Preserve 150 active functional requirements, five deferred identifiers under D01-25, 174 approved quality requirements and 23 approved architectural constraints. Obtain owner approval of prioritization and trade-off policy before completing Section 3; carry forward unresolved characterization, feasibility and detailed realization decisions to subsequent sections. No unapproved numerical thresholds, technology selections or constraint waivers.
+**Current next action:** Develop Section 4 — System Context and Boundaries, beginning with Section 4.1 — System context diagram. Use finalized Sections 1–2, approved Section 3 (including D01-26–D01-38) and original Mimir design as reconciliation inputs. Establish the system context and accompanying textual boundary statements, human actors, external systems and services, system ownership and external dependency responsibilities, and environmental assumptions across Sections 4.1–4.6; obtain owner review and approval. Distinguish the system boundary from deployment placement, trust boundaries and internal logical/software decomposition; defer detailed structural, integration, information, security, technology and physical deployment decisions to their allocated sections. Preserve 150 active functional requirements, five deferred identifiers under D01-25, 174 approved quality requirements, 23 approved architectural constraints and thirteen approved prioritization/trade-off decisions. Carry forward pending characterization, feasibility, realization and verification decisions. No unapproved implementation scope or technology selections.
 
 
 ## 1. Purpose, Vision and Scope
@@ -2416,7 +2416,7 @@ Proceed to Section 3 — Quality Attributes and Constraints, using the approved 
 
 ## 3. Quality Attributes and Constraints
 
-**Status:** Sections 3.1–3.12 approved; Section 3.13 pending design and owner review. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, detailed testability realization, test selection, invocation/evidence governance and efficiency characterization, detailed observability instrumentation, retention and verification, and supported deployment environments, runtime/hardware compatibility, packaging, installation, portability, upgrades and deployment verification, architectural constraint realization and conformance evidence, and quality attribute prioritization and trade-offs remain pending.
+**Status:** Sections 3.1–3.13 approved; Section 3 complete at the requirements and architectural-driver policy level. Stage B performance baseline, reference resource profiles, measured supported scale, numerical resource/capacity budgets and final acceptance thresholds, recovery characterization, detailed operational policies, persistence/provider integrity design, security threat model, enforcement mechanisms and protection configuration, detailed maintainability/SRP realization and conformance verification, extension compatibility, migration and evolution mechanisms, detailed testability realization, test selection, invocation/evidence governance and efficiency characterization, detailed observability instrumentation, retention and verification, and supported deployment environments, runtime/hardware compatibility, packaging, installation, portability, upgrades and deployment verification, and architectural constraint realization and conformance evidence remain pending.
 
 *Section responsibility (authoring guidance, not normative design):* Establish architecturally significant quality requirements and trade-offs, using scenarios and the requirement template in Section 0.
 
@@ -5186,7 +5186,335 @@ All twenty-three constraints SYS-CON-001–SYS-CON-023 are owner-approved withou
 
 ### 3.13 Quality attribute prioritization and trade-offs
 
-*Pending:* Reconcile competing requirements and document approved prioritization, including verification/agent-token efficiency versus assurance and performance versus durability, isolation and reliability (Section 3.1).
+**Status:** Approved (D01-26–D01-38; owner review 2026-12-27). The prioritization framework and trade-off policies establish architectural decision guidance for subsequent design and implementation. Numerical targets, technology selections, detailed realization, verification evidence and overall SAD approval remain pending.
+
+#### Prioritization framework
+
+Mimir has 150 active functional requirements, 174 quality attribute requirements and 23 mandatory architectural constraints. These policies govern the choice among conformant alternatives where architectural drivers compete. They are approved architectural decisions, not additional independently numbered functional or quality attribute requirements.
+
+| Priority | Purpose | Architectural concerns |
+|---|---|---|
+| Mandatory conformance | Non-negotiable boundaries. | Security, user isolation, data integrity, durability, authorization, approved functional behavior and architectural constraints. |
+| Core product value | Primary product optimization objectives. | Memory usefulness, contextual continuity, dependable assistance and inference independence. |
+| Sustainable operation and engineering | Balance according to workload and evidence. | Responsiveness, resource efficiency, maintainability, extensibility, portability, operational simplicity, observability and development efficiency. |
+| Future architectural evolution | Accommodate without premature implementation. | Agent harnesses, skill extensions, distributed deployment and cloud hosting. |
+
+This framework is not a ranking of which approved requirements agents may ignore. Every applicable approved requirement remains binding according to its normative wording. The framework governs optimization decisions among conformant alternatives. Once a measurable performance or other acceptance threshold is approved, it is an acceptance obligation, not an optional optimization preference. Preserve the distinction between mandatory constraints, current requirements, optimization preferences, and pending characterization or feasibility decisions.
+
+#### Reconciliation with original Mimir design
+
+| Architectural concern | V1 disposition |
+|---|---|
+| Immediate conversation completion versus memory consistency | Durable asynchronous memory ingestion. |
+| Rapid model execution versus persistent integrity | Preserve transactional acceptance and finalization. |
+| Automatic recovery versus duplicate inference charges | Reconcile ambiguous outcomes; prohibit unsafe automatic replay. |
+| Memory specificity versus cross-project usefulness | User-scoped memory with soft project relevance. |
+| Persistence convenience versus privacy | Enforce owner isolation regardless of deployment size. |
+| Extensibility versus implementation complexity | Explicit, independently replaceable provider boundaries. |
+| Comprehensive verification versus engineering cost | Targeted verification with risk-based escalation and complete applicable release evidence. |
+| Data deletion versus cross-store consistency | Permanent user-data deletion deferred under D01-25. |
+
+D01-25 illustrates reduction of architectural complexity by explicit owner-approved revision of product scope, rather than independently weakening a data consistency obligation during implementation. Use applicable architectural change control when a significant trade-off cannot be reconciled within existing approved obligations. Preserve all approved Sections 1–2 and 3.1–3.12; these decisions do not waive constraints or reinstate superseded historical functionality.
+
+#### D01-26 — Mandatory conformance before optimization
+
+**Decision:** Mimir MUST satisfy all applicable approved requirements and architectural constraints. Optimization MUST occur within those boundaries.
+
+If competing requirements cannot be reconciled, agents MUST escalate the conflict for an explicit architectural decision rather than independently relaxing either requirement. This governs all subsequent trade-off decisions.
+
+| Proposed optimization | Disposition |
+|---|---|
+| Reduce database latency by bypassing authorization enforcement | Prohibited |
+| Improve throughput by shortening transactions while preserving atomicity | Permitted |
+| Reduce storage usage by deleting canonical history | Prohibited |
+| Reduce storage usage through efficient persistent representations | Permitted |
+| Improve responsiveness by moving eligible work into durable asynchronous processing | Permitted within approved behavioral and consistency boundaries |
+
+**Traceability:** SYS-CON-001–SYS-CON-023, SYS-QA-106.
+
+#### D01-27 — Memory-centric product value
+
+**Competing concerns:** Memory usefulness versus implementation simplicity, computational efficiency and inference latency.
+
+**Decision:** Among conformant architectural alternatives, Mimir SHOULD prioritize the usefulness and continuity of its managed-memory capabilities. Optimizations MUST NOT silently degrade approved memory behavior or undermine its user isolation, persistence or integrity.
+
+The memory system is Mimir's distinguishing capability. Improving memory usefulness does not justify introducing an independent custom memory engine or implementing advanced retrieval techniques outside V1 scope.
+
+| Preferred approach | Approach to avoid |
+|---|---|
+| Evaluate retrieval relevance using representative conversations. | Assume more retrieved memories always improve responses. |
+| Tune compatible memory-generation and embedding models. | Automatically use the largest available models. |
+| Assess memory quality before adopting efficiency optimizations. | Select memory configurations solely by computational cost. |
+| Improve the existing provider integration. | Build a second competing memory engine. |
+
+Evaluate memory quality and resource consumption together using the controlled behavioral evaluation framework approved in Section 3.9. Preserve the provider-managed lifecycle and approved context selection policies.
+
+**Traceability:** D01-09, D01-17, SYS-FR-063–SYS-FR-081, SYS-QA-132, SYS-CON-009.
+
+#### D01-28 — Transactional integrity and durability over execution speed
+
+**Competing concerns:** Performance and responsiveness versus transactional consistency and persistence guarantees.
+
+**Decision:** Mimir MUST preserve approved atomicity, durability and canonical information integrity. Performance improvements MUST NOT compromise these guarantees.
+
+Prefer reducing the duration and cost of consistency-critical operations rather than weakening their consistency requirements. Avoid unnecessarily long persistence transactions spanning model inference; separate appropriately short consistency-critical transactions for durable acceptance and successful finalization from independent inference execution. Preserve Section 3.5 ACID/transaction-guarantee policy and the approved atomic boundaries (including the durable memory ingestion obligation where applicable).
+
+```mermaid
+flowchart LR
+    subgraph A["Avoid: unnecessarily long transaction"]
+        A1["Open transaction"] --> A2["Wait for model inference"] --> A3["Persist result and commit"]
+    end
+    subgraph B["Prefer: short consistency-critical transactions"]
+        B1["Atomic acceptance"] --> B2["Execute inference independently"] --> B3["Atomic finalization"]
+    end
+```
+
+This conceptual comparison does not define exact transactions, claim performance measurements, or impose distributed ACID across Mimir and its providers. Precise transaction realization remains for subsequent information architecture and backend SDD.
+
+**Traceability:** SYS-QA-060–SYS-QA-063, SYS-QA-037, SYS-CON-014–SYS-CON-015.
+
+#### D01-29 — Security and integrity over unrestricted availability
+
+**Competing concerns:** Service availability versus security, authorization and data consistency.
+
+**Decision:** Mimir MUST fail closed when required authorization, ownership or integrity guarantees cannot be established. Where safe, failures affecting one capability SHOULD NOT disable unrelated capabilities.
+
+| Failure condition | Preferred response |
+|---|---|
+| Memory retrieval unavailable | Apply the approved explicit degraded-context policy. |
+| Memory ownership cannot be established | Do not retrieve or disclose the affected information. |
+| Remote inference provider unavailable | Report the failure; permit explicit user selection of an alternative. |
+| Canonical persistence unavailable | Reject operations that cannot be durably or safely performed. |
+| Authentication or authorization cannot be validated | Deny protected resource access. |
+| Optional telemetry mechanism fails | Preserve independent authoritative operations where possible. |
+
+The objective is maximum safe availability rather than maximum uptime at any cost. Follow approved dependency readiness, capability, isolation and failure policies.
+
+**Traceability:** SYS-QA-041–SYS-QA-046, SYS-QA-072–SYS-QA-090, SYS-CON-005–SYS-CON-007.
+
+#### D01-30 — Interactive responsiveness and asynchronous memory freshness
+
+**Competing concerns:** Conversation responsiveness versus immediate incorporation of newly acquired memories.
+
+**Decision:** Interactive conversation completion SHOULD remain independent of managed-memory processing. Mimir MUST preserve durable ingestion obligations, bounded background-work capacity and observable processing outcomes.
+
+Conceptual timing: conversational inference precedes atomic successful finalization; the authoritative result is then available to the client. Where eligible, the same canonical finalization establishes the durable ingestion obligation. Subsequent background queueing and managed-memory processing occur independently of client completion and may finish later. This illustrates the existing asynchronous architecture, not actual latency measurements or new thresholds. SYS-CON-016 and the applicable MUST requirements remain authoritative; the optimization preference does not permit synchronous completion to depend on memory processing.
+
+Prioritize conversational responsiveness over synchronous memory freshness. Do not allow background work to accumulate indefinitely or starve memory processing. Where necessary, admission policies protect the ability to process already accepted obligations. Preserve ordered per-owner memory processing and safe reconciliation.
+
+**Traceability:** SYS-FR-067–SYS-FR-071, SYS-QA-018, SYS-QA-033, SYS-QA-050, SYS-CON-016.
+
+#### D01-31 — Economical inference and context consumption
+
+**Competing concerns:** Response quality and contextual completeness versus model latency, computational cost and token consumption.
+
+**Decision:** Mimir SHOULD minimize unnecessary inference and embedding resource consumption while preserving applicable model capabilities, mandatory context and approved memory behavior.
+
+Optimization SHOULD be based on representative measurements and behavioral evaluation rather than arbitrary context reduction.
+
+| Optimization | Recommended direction |
+|---|---|
+| Context size | Include relevant information within approved context-budget policy. |
+| Duplicate context | Avoid redundant history and memory material where safe. |
+| Model configuration | Select appropriate models independently for each workload. |
+| Embeddings | Avoid unnecessary recomputation while preserving configuration compatibility. |
+| Provider usage | Respect user-selected provider authorization and billing arrangements. |
+
+Illustrative candidate profile: subscription-backed or usage-based remote conversational generation; smaller compatible local memory-extraction model; compatible dedicated local embedding model. Not a required configuration for every user or approval of specific models. Preserve all approved local/remote, fully local, independent workload and deployment-profile obligations and feasibility qualifications.
+
+Mimir MUST NOT automatically substitute a cheaper model, consume another user's entitlement, switch to billable inference or discard mandatory context as a resource optimization.
+
+**Traceability:** SYS-FR-039–SYS-FR-043, SYS-FR-055–SYS-FR-059, SYS-QA-023–SYS-QA-024, SYS-QA-111, SYS-CON-004–SYS-CON-005.
+
+#### D01-32 — Bounded capacity and operational simplicity
+
+**Competing concerns:** Scalability and concurrency versus infrastructure complexity and resource efficiency.
+
+**Decision:** Mimir V1 SHOULD prefer bounded, vertically scalable single-host operation over additional coordination infrastructure. Capacity pressure MUST be handled explicitly rather than through uncontrolled resource consumption.
+
+Preferred progression when investigating a performance or scalability limitation:
+
+1. Characterize the bottleneck.
+2. Optimize the existing mechanism.
+3. Tune bounded workload configuration.
+4. Evaluate additional suitable hardware capacity.
+5. Consider additional architectural infrastructure if justified.
+
+For example, investigate connection ownership, pool configuration, transaction duration and workload admission before considering an external database connection pooler. Adding PgBouncer or PgCat should follow evidence of unresolved need and applicable approval, not be a default decision. The progression is not rigid when a known architectural defect or security issue requires direct correction. Preserve mandatory single-host scope and proportionate deployment infrastructure under SYS-CON-002, rather than treating scale preference as permission to introduce distributed coordination.
+
+**Traceability:** D01-24, SYS-QA-026–SYS-QA-039, SYS-QA-172, SYS-CON-002, SYS-CON-018.
+
+#### D01-33 — Maintainability and proportionate extensibility
+
+**Competing concerns:** Future extensibility versus present implementation complexity.
+
+**Decision:** Mimir MUST preserve approved architectural extension boundaries and the Single Responsibility Principle. Additional abstractions and design patterns SHOULD be introduced only where they address a demonstrated responsibility, substitution requirement, dependency boundary or meaningful testability need.
+
+| Design opportunity | Preferred approach |
+|---|---|
+| Inference provider substitution | Explicit provider-neutral interface. |
+| Managed-memory provider substitution | Independent managed-memory integration interface. |
+| Context selection | Cohesive components with explicitly allocated policies. |
+| Future agent harness | Preserve suitable existing boundaries without implementing the harness. |
+| Simple internal computation | Use the simplest cohesive implementation consistent with coding standards. |
+
+Identify both under-engineering (large poorly structured classes with unrelated responsibilities) and over-engineering (excessive interfaces, factories and abstraction layers that obscure otherwise straightforward behavior) in architectural review. Simplicity is a characteristic of good engineering, not a reason to relax explicit SRP or required provider boundaries.
+
+**Traceability:** SYS-QA-091–SYS-QA-100, SYS-QA-107–SYS-QA-121, SYS-CON-008, SYS-CON-021.
+
+#### D01-34 — Verified portability within supported scope
+
+**Competing concerns:** Deployment portability versus implementation, testing and operational complexity.
+
+**Decision:** Mimir SHOULD maximize portability within its explicitly approved and verified deployment matrix rather than attempt universal operating system, hardware or provider compatibility.
+
+Preserve Linux and Apple Silicon evaluation targets under Section 3.11, isolate platform-specific integration details, prefer appropriate native hardware acceleration where supported, and preserve controlled migration between compatible environments. Do not implement additional platform-specific runtimes solely to increase theoretical portability or claim support for environments not adequately verified. If an intended platform proves infeasible, the decision to narrow V1 support MUST be explicitly reviewed rather than silently made by an implementation agent.
+
+This does not finalize the platform matrix or assert compatibility or performance results. Section 10.1 retains the supported environment decisions.
+
+**Traceability:** SYS-QA-158–SYS-QA-174, SYS-CON-002, SYS-CON-004, SYS-CON-019.
+
+#### D01-35 — Proportionate observability
+
+**Competing concerns:** Diagnostic detail versus confidentiality, storage consumption and operational overhead.
+
+**Decision:** Mimir MUST provide sufficient observability to support approved operational inspection, troubleshooting, recovery and verification. Diagnostic collection SHOULD be proportionate to those purposes and MUST preserve applicable privacy and retention boundaries.
+
+| Information | Recommended treatment |
+|---|---|
+| Execution state and unresolved obligations | Preserve authoritative evidence. |
+| Model and provider provenance | Record applicable non-sensitive information. |
+| Performance and resource measurements | Collect meaningful bounded metrics. |
+| Complete prompts and memory contents | Do not retain additional diagnostic copies by default; preserve approved sensitive-content restrictions. |
+| Detailed execution traces | Collect only appropriate, bounded diagnostic information. |
+| External telemetry | No external export by default; retain the approved local-only and privacy obligations. |
+
+Make the system understandable and diagnosable without requiring a major additional data platform. Preserve Section 3.10 exclusions, authoritative/diagnostic information separation, bounded retention and observability failure containment.
+
+**Traceability:** SYS-QA-141–SYS-QA-157, SYS-CON-007, SYS-CON-018.
+
+#### Engineering efficiency versus runtime efficiency
+
+Distinguish runtime resource and token consumption from the cost of building and maintaining the system.
+
+| Runtime efficiency | Engineering efficiency |
+|---|---|
+| Tokens consumed by Mimir's inference providers | Tokens consumed by coding and review agents |
+| Embedding and model execution cost | Test execution and CI cost |
+| Conversation response latency | Implementation and review cycle time |
+| Memory-processing throughput | Rework and repeated verification |
+
+Original Mimir implementation experience identified lengthy verification and considerable agent token usage. The approved engineering efficiency policy addresses this concern independently of application model-workload optimization.
+
+#### D01-36 — Engineering efficiency without reduced assurance
+
+**Competing concerns:** Development-agent token consumption and implementation cycle time versus software correctness and architectural assurance.
+
+**Decision:** Mimir SHOULD minimize unnecessary engineering verification, context consumption and rework. Efficiency improvements MUST NOT bypass mandatory verification, independent review or applicable acceptance obligations.
+
+Preferred optimization areas:
+
+1. **Task and context precision:** Supply a narrowly defined objective, applicable requirement/constraint identifiers, authoritative component specifications, permitted implementation boundaries, required verification and explicit escalation conditions. Avoid indiscriminate retrieval of the entire repository and SAD/SDD for every task; expand context when risk or uncertainty requires it.
+2. **Prevent implementation rework:** Improve precision of component specifications and acceptance scenarios before implementation. Evaluate test-first and red/green TDD workflows in subsequent engineering governance work as possible means of establishing expected behavior before implementation, reducing repeated correction cycles and improving automated verification. Do not mandate a particular TDD or agent orchestration workflow in the SAD.
+3. **Selective verification:** Preserve Section 3.9's deterministic impact/risk-based test selection, mandatory baseline and escalation. Run relevant tests even if expensive; expand scope where impact or risk is uncertain.
+4. **Reduce unnecessary review activity:** Independent reviewers inspect actual changes, design conformance, requirement coverage and current evidence. Do not indiscriminately rerun every successful verification check, retrieve unrelated documents/files, consume complete successful test logs repeatedly or repeat resolved reviews without relevant change. Reuse current applicable evidence under SYS-QA-138, with independent assessment and escalation where evidence is stale, incomplete or unreliable.
+
+| Verification tier | Applicable scope |
+|---|---|
+| Targeted | Affected component and applicable mandatory checks. |
+| Expanded | Affected integrations and cross-cutting invariants. |
+| Milestone | Applicable cumulative integration and regression checks. |
+| Release | Complete applicable acceptance and release evidence. |
+
+Scope expands with architectural impact and risk; no prescribed test-suite percentages, authorization to omit required checks or change to current CI gates. Preserve independent review, human merge authorization, protected-artifact governance and task stop boundaries. Detailed engineering workflow design remains in Section 13 and later implementation governance.
+
+**Traceability:** SYS-QA-104, SYS-QA-134–SYS-QA-140, SYS-CON-022–SYS-CON-023.
+
+#### D01-37 — Evidence-based performance and efficiency targets
+
+**Competing concerns:** Early acceptance-target definition versus realistic characterization of the supported environment.
+
+**Decision:** Numerical performance, resource, capacity, recovery, AI behavioral quality and engineering efficiency targets MUST be established through reproducible characterization and explicit approval where required by the accepted design.
+
+Retain the Section 3.1 two-stage benchmarking strategy:
+
+| Stage | Purpose |
+|---|---|
+| Stage A | Define measurable requirements, representative scenarios and investigation objectives. |
+| Stage B | Characterize the reference environment and establish justified numerical acceptance thresholds. |
+
+For engineering efficiency, characterize the following applicable measurements under SYS-QA-140:
+
+| Measurement | Purpose |
+|---|---|
+| Test execution wall-clock time | Identify verification bottlenecks. |
+| Aggregate CI compute consumption | Identify unnecessarily expensive execution. |
+| Agent input and output tokens, where measurable | Identify context and reasoning overhead. |
+| Implementation-to-approval duration | Characterize overall task efficiency. |
+| Review and correction cycles | Identify implementation rework. |
+| Defects and architectural violations detected | Evaluate assurance effectiveness. |
+
+Do not optimize any one measurement in isolation. For example, a hypothetical reduction in test execution time would not constitute an improvement if it resulted in more implementation defects and substantially more expensive review cycles. Preserve the approved benchmark invocation, test-selection, real-provider control and evidence policies. No new numerical targets or mandatory benchmarking schedules are established here.
+
+**Traceability:** SYS-QA-001–SYS-QA-013, SYS-QA-026, SYS-QA-132, SYS-QA-137, SYS-QA-140, SYS-QA-174.
+
+#### D01-38 — Explicit architectural trade-off governance
+
+**Decision:** Significant trade-offs MUST be assessed and documented against the approved requirements, constraints and architectural drivers. Agents MUST escalate trade-offs that require modifying approved obligations or exceed their delegated authority.
+
+```mermaid
+flowchart TD
+    C["Identify competing architectural concerns"] --> A["Identify viable alternatives; assess requirements, constraints and evidence"]
+    A --> Q{"Feasible alternative satisfies all applicable approved obligations?"}
+    Q -->|Yes| P["Compare conformant alternatives using approved priorities"]
+    P --> D["Select within delegated authority or obtain required approval"]
+    Q -->|No or uncertain| L["Document conflict, feasibility limitation and consequences"]
+    L --> E["Escalate for an explicit architectural decision"]
+```
+
+For architecturally significant trade-offs, include the following in the existing architectural decision record convention rather than establishing a competing specification or requiring a new record for each local implementation detail:
+
+| Field | Required information |
+|---|---|
+| Decision context | The architectural problem or competing concerns. |
+| Affected specifications | Applicable requirement and constraint identifiers. |
+| Alternatives | Viable approaches considered. |
+| Benefit and cost | Quality attributes improved or adversely affected. |
+| Evidence | Measurements, verification or documented feasibility findings. |
+| Selected approach | Decision and rationale. |
+| Residual risk | Known limitations and outstanding concerns. |
+| Authority | Delegated decision or required owner approval. |
+| Reconsideration conditions | Circumstances that warrant revisiting the decision. |
+
+Apply Section 0 and Phase 0 change control. An ADR authorizes and explains a significant decision, not a competing specification; reflect approved changes in canonical affected design artifacts. No significant constraint or acceptance obligation can be waived by recording a trade-off without applicable approval.
+
+**Traceability:** D00-07, D01-03, D01-05, SYS-QA-103–SYS-QA-106, SYS-CON-022.
+
+#### Consolidated trade-off policy
+
+The matrix provides a concise reference for subsequent design and implementation agents; it does not replace the canonical decisions or the underlying requirement qualifications.
+
+| Competing concerns | Preferred disposition |
+|---|---|
+| Performance vs. transactional integrity | Preserve integrity; optimize transaction boundaries. |
+| Availability vs. security | Fail closed where necessary; contain independent capability failures. |
+| Responsiveness vs. immediate memory freshness | Durable asynchronous memory processing. |
+| Memory usefulness vs. model-token efficiency | Optimize against measured quality, context integrity and resource consumption. |
+| Concurrency vs. resource consumption | Bounded independent workload execution. |
+| Scalability vs. operational simplicity | Prefer single-host vertical scaling and measured optimization. |
+| Extensibility vs. complexity | Maintain justified substitution boundaries without speculative abstractions. |
+| Portability vs. engineering effort | Verify explicitly supported environments. |
+| Observability vs. privacy and overhead | Collect sufficient, bounded, privacy-preserving diagnostics. |
+| Engineering efficiency vs. assurance | Apply targeted verification, progressive context and independent review. |
+| Conflicting mandatory requirements | Escalate for an explicit architectural decision. |
+
+#### 3.13 closure and Section 3 baseline
+
+All thirteen decisions D01-26–D01-38 are owner-approved without additional considerations. This completes the Section 3 architectural drivers, quality attribute and constraint specification at the approved requirements/policy level. Preserve 150 active functional requirements, the five deferred functional requirement identifiers under D01-25, 174 approved quality attribute requirements and 23 approved mandatory system constraints. The thirteen prioritization decisions are not additional SYS-FR, SYS-QA or SYS-CON entries.
+
+Carry forward Stage B reference environment and benchmark characterization, resource and capacity limits, recovery characterization, measured and approved acceptance thresholds, AI behavioral evaluation, engineering efficiency characterization, provider/platform feasibility, detailed responsibility allocation and architectural realization, conformance verification and traceability into subsequent architecture and backend SDD design. The approved trade-off policies do not authorize technology selection, implementation work, CI changes, or release acceptance. Overall SAD approval remains pending Sections 4–13 and the comprehensive owner review.
+
+Proceed to Section 4 — System Context and Boundaries, beginning with Section 4.1 — System context diagram. Use the approved product scope, functional requirements, quality attributes, constraints and trade-off policies to identify actors, external systems, system and dependency boundaries and environmental assumptions, with textual boundary statements accompanying the context diagram. Keep system context distinct from internal decomposition and technology realization; reserve those decisions for their allocated subsequent sections.
 
 ## 4. System Context and Boundaries
 
