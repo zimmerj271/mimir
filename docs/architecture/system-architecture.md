@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-27 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.3 system context, human actors and external systems approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.4 system context, human actors, external systems and system boundary approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Sections 4.4–4.6 and 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Section 4.4 is approved (D01-60–D01-67, owner review 2026-12-27), including formal responsibility classification, canonical application ownership, delegated memory and inference behavior, independent clients, environmental responsibilities, cross-boundary accountability and exclusions; detailed dependency assurances, environmental assumptions and realization remain pending. Sections 4.5–4.6 and 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 4.4 — System boundary, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.3 (D01-39–D01-59) and original Mimir design as reconciliation inputs. Establish what Mimir owns, what it delegates to independent dependencies, what belongs to external actors/clients and the host environment, and what is outside V1 scope. Distinguish software ownership, information authority, deployment placement and trust boundaries; preserve canonical application behavior, provider-managed memory, independent inference and memory integration, local embeddings, first-class local/remote inference, user-owned authorization, loopback-only single-host operation, non-destructive lifecycle and backend-independent client design. Obtain owner review; leave detailed external dependency responsibilities and environmental assumptions to Sections 4.5–4.6 and internal decomposition, interfaces, security, technology and physical deployment decisions to their allocated sections. Preserve all approved functional requirements, quality requirements, constraints and architectural decisions. No unapproved technology selection or implementation scope.
+**Current next action:** Develop Section 4.5 — External dependency responsibilities, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.4 (D01-39–D01-67) and original Mimir design as reconciliation inputs. Define the assurances expected from designated dependencies, corresponding Mimir integration obligations, and compatibility and conformance evidence. Preserve canonical application authority, provider-managed memory, independent local/remote inference and local embeddings, owner-scoped authorization, non-destructive lifecycle, loopback-only single-host operation, capability-aware degradation, safe reconciliation and proportionate infrastructure. Obtain owner review; leave environmental assumptions to Section 4.6 and detailed decomposition, interfaces, security, technology, physical deployment and verification mechanisms to their allocated sections. Preserve all approved requirements, constraints and decisions. No unapproved technology selection or implementation scope.
 
 
 ## 1. Purpose, Vision and Scope
@@ -5518,7 +5518,7 @@ Proceed to Section 4 — System Context and Boundaries, beginning with Section 4
 
 ## 4. System Context and Boundaries
 
-**Status:** Sections 4.1–4.3 approved; Sections 4.4–4.6 pending design and owner review.
+**Status:** Sections 4.1–4.4 approved; Sections 4.5–4.6 pending design and owner review.
 
 *Section responsibility (authoring guidance, not normative design):* Define Mimir in relation to users, external systems and its operating environment.
 
@@ -6315,7 +6315,251 @@ Proceed to Section 4.4 — System boundary, establishing the formal responsibili
 
 ### 4.4 System boundary
 
-*Pending:* Establish what the system owns and what belongs outside its boundary.
+**Status:** Approved (D01-60–D01-67; owner review 2026-12-27). System responsibility classification, application authority, delegated behavior, independent clients, environmental responsibilities, cross-boundary accountability and V1 exclusions are approved. Detailed dependency obligations, environmental assumptions, internal decomposition and realization remain downstream.
+
+#### Responsibility classification and reconciliation
+
+Define the boundary of Mimir-owned software and authoritative application behavior independently of the operational deployment boundary. Preserve the original design's canonical backend, provider-managed memory and independent clients, as amended by approved Sections 1–3 and 4.1–4.3. In particular, preserve the provider-neutral local/remote inference direction, independently substitutable memory integration, non-destructive V1 lifecycle, single-host operation and loopback-only client ingress.
+
+| Responsibility classification | Architectural meaning |
+|---|---|
+| Mimir-owned | Application policies, authoritative information, coordination and integration for which Mimir is accountable. |
+| Delegated dependency | Behavior supplied through a designated external dependency contract; Mimir remains accountable for its integration. |
+| Client-owned | Presentation, interaction and applicable client-local state, outside the backend's software ownership. |
+| Environment-owned | Host operating-system, hardware, infrastructure and environmental capabilities supporting the deployment. |
+| Excluded | Functionality not authorized for V1, even if accommodated by the architecture for later evolution. |
+
+The classification is about responsibility, not process placement. A provider library running in the Mimir process remains a delegated dependency. A separate process or storage system does not inherently own the meaning of information persisted through it. A locally hosted external dependency can belong to the operational deployment without becoming Mimir-owned software.
+
+#### Logical responsibility boundary
+
+```mermaid
+flowchart TD
+    U["Personal user"] --> C["Independent compatible client"]
+    A["Deployment administrator"] --> M
+    C <-->|"Canonical interface"| M
+    subgraph MIMIR["Mimir-owned backend responsibility"]
+        M["Application policies, authorization, canonical information, working context and execution coordination"]
+    end
+    M --> DB["Relational persistence"]
+    M --> MM["Managed-memory provider"]
+    M --> LR["Local model execution"]
+    M --> RR["Selected remote model execution"]
+    M -.-> PA["Provider authorization and entitlement"]
+    MM --> MS["Provider-managed storage and indexing"]
+    MM -.->|"Configured workload integration"| LR
+    MM -.->|"Conditional authorized generation"| RR
+    H["Host environment and protected operational resources"] -.-> M
+    H -.-> DB
+    H -.-> MM
+    H -.-> LR
+```
+
+Conceptual ownership view only. The administrator relationship denotes restricted administrative operations, not unrestricted access to application information. Remote interactions remain conditional on approved owner-authorized workload configurations; local embeddings remain local. The diagram is not an internal component decomposition, network topology, trust-zone diagram or complete integration call graph. Physical realization and detailed security boundaries remain downstream.
+
+#### Mimir-owned application responsibilities
+
+| Functional domain | Mimir-owned authority and responsibility |
+|---|---|
+| Identity and accounts (2.1) | Independent application identity, authentication, resource authorization, supported session/account lifecycle and association of user-owned provider connections. |
+| Conversation management (2.2) | Projects, instructions, canonical conversation history, immutable committed messages, branch semantics, archive and restoration, concurrent mutation integrity. |
+| Model inference (2.3) | Provider-neutral model discovery, selection and validation, workload configuration, authorized provider integration and normalized results/provenance. |
+| Context management (2.4) | Authorized source selection, instruction precedence, branch-aware history, deterministic working-context assembly, budgeting and diagnostics. |
+| Long-term memory (2.5) | Provider-neutral integration, committed-turn eligibility, durable ingestion coordination, owner-scoped retrieval and browsing, and authorized use of retrieved memory in working context. |
+| Execution management (2.6) | Durable operation acceptance, execution lifecycle, coordination, admission, cancellation, recovery, reconciliation and authoritative outcomes. |
+| Client interaction (2.7) | Canonical authenticated interface and contracts, resource and operation semantics, execution inspection/observation and structured errors. |
+| Data lifecycle (2.8) | Canonical retention and lifecycle policies, bounded operational cleanup, coordinated backup/restoration, authorized retrieval/export and controlled migration. |
+| Administration (2.9) | Deployment definitions and validation, restricted administrative operations, configuration and health visibility, maintenance and recovery coordination. |
+
+A dependency may implement mechanisms that enforce or support an application guarantee. This does not transfer ownership of Mimir's application policy. For example, access-control decisions and owner-scoped persistence controls are complementary enforcement layers, not independently evolving authorization policies. A persistence transaction realizes a canonical state transition; it does not define the application meaning of that transition.
+
+#### Managed-memory responsibility boundary
+
+The designated managed-memory provider owns extraction, consolidation/correction, managed-memory persistence, indexing and semantic retrieval. Mimir owns eligibility of exact committed conversation turns, durable ingestion obligations, authorized integration, retrieval requests, context selection and budgeting. The provider may conclude that an eligible turn produces no useful memory change. It may consolidate provider-managed knowledge without changing committed conversation history.
+
+| Operation | Owner |
+|---|---|
+| Determine eligibility and identify the committed-turn input | Mimir |
+| Coordinate and reconcile delivery of eligible input | Mimir |
+| Extract, consolidate and correct managed knowledge | Managed-memory provider |
+| Maintain authoritative managed-memory information and indexes | Managed-memory provider |
+| Execute semantic search and provide supported current-memory enumeration | Managed-memory provider |
+| Enforce applicable owner scope across ingestion and retrieval | Mimir integration and designated dependency enforcement within their respective boundaries |
+| Normalize provider results, select authorized context and apply context budget | Mimir |
+
+Mimir retains the canonical conversation archive and applicable ingestion/operation evidence; this evidence is not a second authoritative memory store. Independent memory integration does not imply an additional application-specific extraction, importance-scoring, consolidation or vector-index implementation. Application functionality accesses managed memories through the designated provider-neutral boundary rather than through direct provider-specific vector-store queries. Provider compatibility, ownership enforcement, detection of ambiguous side effects, recovery guarantees and portability must be verified, not assumed from the existence of an adapter.
+
+Provider-controlled consolidation/correction is distinct from deferred user-directed destructive memory lifecycle functionality. Preserve D01-25 and the approved memory requirements.
+
+#### Inference computation and outcome authority
+
+Mimir owns application authorization, model and connection selection, configuration validation, working-context construction, durable operation acceptance/coordination, normalization, and authoritative finalization. The selected inference runtime or service owns model computation and provider-specific generation; applicable remote entitlement and usage information originates from the external provider.
+
+```mermaid
+flowchart LR
+    A["Durably accepted execution"] --> C["Authorized working context"]
+    C --> P["Selected inference provider computes output"]
+    P --> N["Mimir normalizes provider outcome"]
+    N --> F["Mimir performs authoritative finalization"]
+    F --> S["Canonical successful outcome"]
+```
+
+Illustrative successful path, not a complete execution sequence or lifecycle. Provider-reported completion and provisional output are distinct from successful canonical finalization. Mimir owns authoritative terminal outcomes and applicable durable state/ingestion obligations; it must preserve ambiguity and recover safely if a provider or persistence boundary fails. Providers cannot independently establish a committed assistant response, authoritative successful execution, or eligible ingestion obligation. This applies equally to local and remote inference and preserves standalone inference isolation.
+
+#### Independent client responsibility boundary
+
+Compatible clients are independent applications using the canonical backend interface. The CLI/TUI and future web client have their own design boundaries. Client implementation is not a prerequisite for backend acceptance or independent testing.
+
+| Backend authority | Client responsibility |
+|---|---|
+| Canonical identities, authentication and resource authorization | Obtain and use authorized sessions; protect applicable local credentials under the client design. |
+| Canonical conversation, project and branch state | Present information, initiate supported operations and maintain client-local navigation/selection/preferences as applicable. |
+| Model and context policy, provider authorization and integration | Present available selections and submit supported user choices. |
+| Durable operation acceptance, execution lifecycle and authoritative outcomes | Initiate, recover, observe and cancel through canonical operations; present authoritative state and provisional output appropriately. |
+| Managed-memory integration and authorized browsing | Present supported memory information without implementing a parallel memory engine or archive. |
+
+Clients do not duplicate the application's authoritative history, execution lifecycle, context policy, resource authorization or provider integration for Mimir operations. They do not bypass the canonical interface by using direct persistence, memory-provider or runtime calls to perform Mimir application operations. This boundary does not prohibit authorized host-level infrastructure maintenance performed in the distinct operator context. Client contract and detailed security/local-state realization remain downstream and in the respective client SDDs.
+
+#### Information ownership and authority
+
+Personal ownership and architectural information authority are different concepts. Users own their personal information; the following assignments identify which architectural boundary establishes authoritative application state and semantics.
+
+| Information | Authority |
+|---|---|
+| Accounts, sessions, resource ownership and application preferences | Mimir application |
+| Projects, instructions, canonical conversation history and branch relationships | Mimir application |
+| Accepted-operation identities, execution state and ingestion obligations | Mimir application |
+| Managed-memory state and provider-managed indexes | Designated managed-memory provider |
+| Provider connection association and applicable deployment/workload policies | Mimir application under user and administrator authority boundaries |
+| External provider identity, entitlement and provider-reported usage | Applicable external provider |
+| Working-context policy and assembled execution context | Mimir application |
+| Host configuration and infrastructure resources | Authorized deployment/host operator and applicable environment mechanisms |
+| Diagnostic, cached and exported representations | Derived information; no independent authority over the canonical source |
+
+Preserve the approved distinction between authoritative and diagnostic information, including audience-scoped access. Representation in a database, backup, cache, provider result or client display does not independently transfer authority. Information architecture, persistent schemas and detailed security enforcement remain downstream.
+
+#### Operating-environment responsibility boundary
+
+Mimir owns installation/deployment definitions, validation, operational integration, configuration interpretation, secret protection, controlled backup/restoration coordination, compatibility checks and applicable bounded policies necessary to fulfill approved system requirements. The operating environment supplies OS resources, storage, network and protected facilities, hardware and compute capabilities. Mimir uses these resources without becoming a general-purpose infrastructure manager, hardware scheduler or cluster orchestrator.
+
+| Mimir responsibility | Environmental or delegated mechanism |
+|---|---|
+| Validate deployment prerequisites and configuration | Supported host platform, hardware, runtime and deployment tooling |
+| Enforce loopback-only ingress and applicable protected communications | Host networking and communication facilities |
+| Protect credentials and deployment secrets | Approved protected environmental secret facilities and configuration |
+| Coordinate complete validated recovery | Protected storage, environmental capacity and compatible dependency recovery mechanisms |
+| Apply bounded workload and operational policies | Available compute, storage and operating-system resource controls |
+
+Do not assume environmental guarantees merely because a host has a particular OS or hardware family. Verify supported configurations and their compatibility in later sections. No additional general-purpose infrastructure management is authorized.
+
+#### Cross-boundary accountability and authorization
+
+| Integration boundary | Required responsibility preservation |
+|---|---|
+| Compatible client to Mimir | Canonical authenticated interface, owner-scoped authorization and authoritative application outcomes. |
+| Mimir to canonical persistence | Applicable owner-scoped access, transactional integrity, durable state and safe recovery. |
+| Mimir to managed-memory provider | Owner-scoped input and retrieval, durable ingestion coordination, compatibility and recoverability; no competing memory authority. |
+| Managed-memory provider to its storage/index mechanisms | Provider encapsulation, ownership preservation and applicable recoverability guarantees. |
+| Mimir/delegated workloads to designated local model runtime | Approved workload configuration, isolation, local privacy and bounded resource policy. |
+| Authorized workload to remote provider | Selected owner-authorized connection, applicable data boundaries, protected communications and normalized provider outcomes. |
+| Administrator to Mimir | Restricted administrative operations within approved actor authority. |
+| Deployment and dependencies to recovery resources | Coordinated, protected and validated backup/restoration. |
+
+Delegation does not waive system requirements. Validate the assurances of the selected mechanism and preserve the application's obligations when a dependency fails, returns ambiguous outcomes or becomes unavailable. Remote selection and user-owned provider authorization remain governed by approved SYS-FR-043; this boundary does not introduce a separate data-transfer consent workflow. Detailed trust boundaries, credential and transport mechanisms, dependency assurances, interface contracts and operational recovery procedures remain allocated to later architectural sections and the backend SDD.
+
+#### Explicit V1 exclusion boundary
+
+All approved Section 1 scope exclusions and D01-25 remain binding. In particular, current V1 responsibility does not include a competing custom memory engine, custom model runtime or vector database, agent harness/skills/tools/MCP integration, additional RAG functionality, permanent user-data deletion/purge, shared provider credentials or billing, enterprise identity federation, multi-host orchestration, or implementation of the independent web client. Independent client designs and future agentic extensibility remain accommodated without authorizing deferred implementation.
+
+These examples clarify existing scope, not a replacement for the approved scope inventory. An extension boundary, adapter, dependency role or future evolution scenario does not authorize an excluded capability.
+
+#### Architectural conformance examples
+
+The following examples clarify the responsibility assignments rather than prescribe components or new requirements.
+
+| Example | Evaluation |
+|---|---|
+| Application context assembly directly queries the managed-memory vector store rather than the designated provider boundary. | Non-conforming: bypasses encapsulated provider ownership. |
+| Conversation processing implements independent extraction/consolidation in parallel with the memory provider. | Non-conforming: competing managed-memory authority. |
+| A client maintains an independent authoritative archive or implements branch rules instead of using canonical backend semantics. | Non-conforming: duplicates application authority. |
+| A provider reports generation completion and the client reports authoritative success before Mimir finalizes the execution. | Non-conforming: confuses provider outcome with canonical outcome. |
+| An administrator uses another user's subscription credentials as a shared inference fallback. | Non-conforming: violates user-owned authorization and isolation. |
+| An adapter normalizes owner-scoped memory search results for authorized context assembly. | Conforming responsibility allocation, subject to approved integration guarantees. |
+| Mimir durably records an eligible ingestion obligation while leaving extraction and consolidation to the provider. | Conforming responsibility allocation. |
+| Relational constraints or scoped access controls enforce Mimir-owned canonical integrity policies. | Conforming responsibility allocation, subject to verification. |
+| Mimir validates selected inference capabilities before accepting the applicable execution. | Conforming responsibility allocation. |
+
+#### D01-60 — Formal system responsibility classification
+
+**Decision:** Mimir MUST establish explicit responsibility boundaries distinguishing Mimir-owned application behavior, delegated dependency behavior, client-owned responsibilities, operating-environment responsibilities and excluded functionality. Responsibility ownership MUST NOT be inferred solely from process, container or storage placement.
+
+**Rationale:** Establish clear responsibility ownership before defining internal decomposition and deployment units.
+
+**Traceability:** D01-39–D01-44, D01-52, SYS-QA-091–SYS-QA-095.
+
+#### D01-61 — Canonical application ownership
+
+**Decision:** Mimir MUST remain the authoritative owner of its approved application policies, canonical information, access-control decisions, working-context assembly and execution lifecycle. Delegation of implementation mechanisms MUST NOT establish competing authoritative application policies or information representations.
+
+**Rationale:** Preserve a single authoritative application boundary and avoid overlapping sources of truth.
+
+**Traceability:** SYS-QA-055, SYS-QA-095, SYS-CON-009–SYS-CON-010, SYS-CON-014.
+
+#### D01-62 — Managed-memory responsibility delegation
+
+**Decision:** Managed-memory extraction, consolidation, correction, persistence, indexing and semantic retrieval MUST remain delegated to the designated provider. Mimir MUST retain ownership of ingestion eligibility, durable ingestion coordination, authorization, provider integration and working-context assembly without implementing a competing memory engine.
+
+**Rationale:** Preserve managed memory as a composable, independently substitutable capability without duplicating provider behavior or state.
+
+**Traceability:** D01-17, D01-23, D01-54, SYS-FR-063–SYS-FR-081, SYS-CON-016.
+
+#### D01-63 — Inference execution and authoritative outcome separation
+
+**Decision:** Model computation and provider-specific generation MUST remain delegated to the selected inference runtime or service. Mimir MUST retain authority over execution acceptance, model-selection policy, context assembly, normalized outcomes and authoritative finalization. Provider-reported completion MUST NOT independently establish canonical successful execution.
+
+**Rationale:** Preserve provider neutrality, execution integrity and consistent outcomes across local and remote model workloads.
+
+**Traceability:** SYS-FR-030–SYS-FR-047, SYS-FR-082–SYS-FR-103, SYS-CON-014.
+
+#### D01-64 — Independent client responsibility boundary
+
+**Decision:** Compatible clients MUST remain independently designed and responsible for presentation, interaction and applicable client-local state. Clients MUST use the canonical backend interface for authoritative application operations and MUST NOT duplicate backend application policies or bypass designated infrastructure boundaries.
+
+**Rationale:** Maintain independent client evolution and backend acceptance without duplicating canonical behavior.
+
+**Traceability:** D01-19, D01-40, SYS-CON-020.
+
+#### D01-65 — Operating-environment responsibility boundary
+
+**Decision:** Mimir MUST own deployment definitions, validation and operational integration necessary to satisfy approved requirements. Underlying operating-system, hardware and infrastructure capabilities remain environmental responsibilities. Mimir MUST NOT introduce general-purpose infrastructure management functionality beyond the approved operational scope.
+
+**Rationale:** Keep deployment responsibilities explicit and proportionate to the single-host V1 architecture.
+
+**Traceability:** D01-24, D01-57, SYS-QA-172.
+
+#### D01-66 — Cross-boundary accountability and authorization
+
+**Decision:** Mimir MUST preserve applicable authorization, information integrity and recovery obligations across all designated integration boundaries. Delegating an operation to an external dependency MUST NOT remove Mimir's responsibility to verify that the integration satisfies allocated system requirements.
+
+**Rationale:** Prevent gaps in security, durability and recovery obligations at dependency boundaries.
+
+**Traceability:** D01-43–D01-44, SYS-QA-065–SYS-QA-066, SYS-QA-076–SYS-QA-079, SYS-CON-006–SYS-CON-009.
+
+#### D01-67 — Explicit V1 system exclusion boundary
+
+**Decision:** Functionality excluded by the approved V1 scope MUST remain outside Mimir's implementation responsibility boundary. Architectural provision for future evolution MUST NOT be interpreted as authorization to implement deferred capabilities.
+
+**Rationale:** Preserve the approved product scope and avoid speculative implementation and infrastructure.
+
+**Traceability:** D01-20, D01-25, D01-33, SYS-CON-001.
+
+#### 4.4 downstream decisions and closure
+
+All eight decisions D01-60–D01-67 are owner-approved without additional considerations. This section establishes responsibility and authority boundaries, not new technology selections, final interfaces, internal components or implementation authorization. Preserve all approved requirements, constraints and prior decisions.
+
+Detailed assurances expected from external dependencies and corresponding integration obligations remain for Section 4.5; environmental prerequisites for Section 4.6; internal decomposition and dependency relationships for Section 5; integration contracts, information architecture and trust enforcement for Sections 6–8; technology and deployment realization and operational resilience for Sections 9–11; future evolution and conformance for Sections 12–13 and detailed backend design in the SDD.
+
+Proceed to Section 4.5 — External dependency responsibilities, establishing expected dependency assurances, Mimir integration obligations and how compatibility and conformance are to be demonstrated without prematurely selecting implementation mechanisms.
 
 ### 4.5 External dependency responsibilities
 
