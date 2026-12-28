@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-27 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.5 system context, human actors, external systems, system boundary and external dependency responsibilities approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Section 4 system context, human actors, external systems, system boundary, external dependency responsibilities and environmental assumptions approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Section 4.4 is approved (D01-60–D01-67, owner review 2026-12-27), including formal responsibility classification, canonical application ownership, delegated memory and inference behavior, independent clients, environmental responsibilities, cross-boundary accountability and exclusions; detailed dependency assurances, environmental assumptions and realization remain pending. Section 4.5 is approved (D01-68–D01-78, owner review 2026-12-27), including dependency guarantees, cross-boundary failure and recovery, compatibility and evidence-based conformance; dependency-specific feasibility, realization, environmental assumptions and acceptance evidence remain pending. Section 4.6 and Sections 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Section 4.4 is approved (D01-60–D01-67, owner review 2026-12-27), including formal responsibility classification, canonical application ownership, delegated memory and inference behavior, independent clients, environmental responsibilities, cross-boundary accountability and exclusions; detailed dependency assurances, environmental assumptions and realization remain pending. Section 4.5 is approved (D01-68–D01-78, owner review 2026-12-27), including dependency guarantees, cross-boundary failure and recovery, compatibility and evidence-based conformance; dependency-specific feasibility, realization, environmental assumptions and acceptance evidence remain pending. Section 4.6 is approved (D01-79–D01-89, owner review 2026-12-27), including platform and resource assumptions, workload profiles, verified acceleration, conditional connectivity, host trust, storage/recovery, time and lifecycle assumptions, provisioning and readiness. Section 4 is complete at the system-context and boundary level (D01-39–D01-89); detailed compatibility, security, technology, deployment and realization evidence remains pending. Sections 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 4.6 — Environmental assumptions, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.5 (D01-39–D01-78) and original Mimir design as reconciliation inputs. Establish the host operating-environment assumptions, resource and platform prerequisites, network and offline operating assumptions, protected storage and deployment/administrative trust prerequisites, and validation boundaries for supported local and remote workload profiles. Preserve first-class local/remote inference, owner-authorized remote connections, local embeddings, provider-managed memory, loopback-only single-host deployment, non-destructive lifecycle, dependency assurances, and evidence-based compatibility/verification policies. Obtain owner review; leave actual supported environment matrix, numerical resource budgets, specific technology/configuration, physical placement and operational mechanisms to their allocated sections. Preserve all approved requirements, constraints and decisions. No unapproved technology selection or implementation scope.
+**Current next action:** Develop Section 5.1 — System architectural strategy, using finalized Sections 1–2, approved Section 3, approved Section 4 (D01-39–D01-89) and original Mimir design as reconciliation inputs. Evaluate and justify the overarching V1 architectural approach against mandatory constraints, prioritized quality attributes, canonical authority, provider composability, durable execution, asynchronous memory, Single Responsibility Principle, controlled dependencies, agent-oriented conformance and proportionate single-host deployment. Distinguish logical architecture from process/deployment placement and software-component design. Obtain owner review; leave formal subsystem inventory, responsibility allocation, dependency relationships, patterns, interface/data/security realization, technology selection, deployment and evidence to their allocated subsequent sections and backend SDD. Preserve all approved requirements, constraints and decisions. No unapproved technology selection or implementation scope.
 
 
 ## 1. Purpose, Vision and Scope
@@ -5518,7 +5518,7 @@ Proceed to Section 4 — System Context and Boundaries, beginning with Section 4
 
 ## 4. System Context and Boundaries
 
-**Status:** Sections 4.1–4.5 approved; Section 4.6 pending design and owner review.
+**Status:** Approved in full at the system-context, actor, dependency, ownership, assurance and environmental-assumption level (Sections 4.1–4.6; D01-39–D01-89, completed 2026-12-27). Detailed system realization and acceptance evidence remain downstream.
 
 *Section responsibility (authoring guidance, not normative design):* Define Mimir in relation to users, external systems and its operating environment.
 
@@ -6987,7 +6987,416 @@ Proceed to Section 4.6 — Environmental assumptions, establishing the operating
 
 ### 4.6 Environmental assumptions
 
-*Pending:* Identify relevant operating-environment assumptions.
+**Status:** Approved (D01-79–D01-89; owner review 2026-12-27). Environmental assumption classification, platform boundaries, resource sufficiency, acceleration and placement, workload prerequisites, private networking, host trust, storage and recovery, time and interruption assumptions, provisioning and capability-aware validation are approved. Actual supported configurations, resource budgets, detailed mechanisms and acceptance evidence remain downstream.
+
+#### Purpose and reconciliation
+
+Sections 4.1–4.5 establish the system's context, actors, external dependencies, responsibility boundaries and dependency assurances. This section identifies the environmental conditions upon which the fulfillment of those responsibilities depends. Distinguish an operating-environment assumption from a guarantee provided by Mimir or its dependencies. For example, canonical restart durability depends on compatible durable storage; first-class local inference does not imply that every host can execute every model.
+
+Reconcile the original `backend/OPERATIONS.md`, `backend/ARCHITECTURE.md`, `docs/decisions/FINAL_V1.md`, `THREAT_MODEL.md` and future OpenVINO architecture appendix with approved Sections 1–3 and 4.1–4.5.
+
+| Original design assumption | Revised V1 direction |
+|---|---|
+| Single-host deployment | Retained. |
+| Linux and macOS | Candidate deployment platforms subject to actual compatibility verification. |
+| Local-only inference | Revised to first-class local and remote inference. |
+| Docker Compose deployment | Retained as preferred deployment candidate. |
+| Containerized Ollama with host-native alternative | Platform-appropriate runtime placement. |
+| CPU/GPU detection | Distinguish detection from actual acceleration and workload compatibility. |
+| Local embedding generation | Retained. |
+| Private infrastructure networking and loopback-only client access | Retained. |
+| Encrypted host storage and backups | Retain approved at-rest protection and encrypted backup requirements. |
+| Manual, coordinated recovery | Retained, excluding deferred destructive lifecycle workflows. |
+| Explicit installation and model provisioning | Retained and extended to independent workload profiles. |
+| Continuous availability of local dependencies | Capability-aware readiness and failure containment. |
+
+Preserve local-first architecture without requiring large local conversational inference resources for every installation. Technology names are reconciliation inputs, not new selections or established compatibility.
+
+#### Environmental assumption classification
+
+| Classification | Meaning | Example |
+|---|---|---|
+| Mandatory prerequisite | Required for safe operation of the applicable system capability. | Compatible durable local storage. |
+| Conditional prerequisite | Required only for an enabled workload or operational activity. | Internet connectivity for selected remote inference. |
+| Verified environmental capability | Requires supporting evidence rather than inference from host inventory. | Actual accelerator use. |
+| Environmental trust assumption | Condition supporting security or operational guarantees. | Sufficiently trustworthy host operating system. |
+
+Absent prerequisites have different effects on core readiness and independent capabilities. For example, absence of a compatible GPU need not prevent remote inference, local embeddings or canonical information access where independently operable; unsafe/unavailable canonical persistence prevents operations requiring authoritative state. Preserve D01-58, D01-68 and approved capability-aware degradation and fail-closed policies.
+
+#### Single-host environment and availability
+
+```mermaid
+flowchart TD
+    subgraph H["Single deployment host"]
+        C["Independent compatible local client"] -->|"Loopback, authenticated"| B["Mimir backend"]
+        B --> DB["Canonical persistence"]
+        B --> M["Managed-memory provider and associated storage"]
+        B --> L["Local model runtime"]
+        M -.->|"Applicable local workloads"| L
+    end
+    B -->|"Conditional owner-authorized outbound access"| R["Remote inference services"]
+    M -.->|"Conditional authorized memory generation"| R
+```
+
+Conceptual environmental boundary, not physical topology or exhaustive integration graph. Supporting infrastructure communications remain private. Remote inference does not transform the locally hosted canonical application deployment into a distributed deployment. Multi-host application/storage coordination, cluster orchestration, redundant instances, automatic failover and distributed workload scheduling remain outside V1.
+
+Personal hosting may involve shutdown, suspension/hibernation, resource contention, interrupted connectivity and local runtime stops. Do not assume exclusive host access or a continuously available dedicated server. Preserve applicable durable state and recover when the environment becomes available. Active generation need not be resumable across host suspension/restart; apply approved interruption, stale-authority, ambiguity and reconciliation requirements. The eventual dedicated self-hosted machine is a candidate environment, not a V1 prerequisite.
+
+#### Host platforms and execution environments
+
+| Environment | Disposition |
+|---|---|
+| Linux x86-64 | Primary candidate for initial implementation and reference verification. |
+| macOS on Apple Silicon | Intended candidate for future dedicated self-hosting. |
+| Windows Subsystem for Linux | Candidate development and verification environment; deployment support requires separate evidence. |
+| Native Windows | Deferred. |
+| Cloud-hosted Linux | Future deployment direction, not independently supported V1 deployment environment. |
+
+These are candidate directions and exclusions, not a verified supported matrix. Section 10.1 establishes approved OS/architecture/runtime/dependency/workload combinations and limitations using actual compatibility evidence.
+
+| Platform-independent application guarantees | Environment-specific realization |
+|---|---|
+| Conversation management and canonical history | Runtime placement and OS integration |
+| Authentication, ownership and user isolation | Host protection facilities and configuration |
+| Canonical execution lifecycle | Hardware acceleration, available resources and model/runtime capabilities |
+| Managed-memory ownership | Supported dependency configurations |
+| Client contracts and persistence guarantees | Deployment paths, packaging and resource performance |
+
+Host inventory does not prove access within a VM, container or other execution environment. Validate actual device exposure, filesystem semantics, connectivity and environmental prerequisites within the applicable configuration. Do not infer platform support from development use, successful builds or another platform's dependency behavior. Differences in infrastructure realization, model output and performance do not authorize changes to approved canonical application semantics.
+
+#### Computational resources and contention
+
+Establish resource sufficiency by workload profile rather than an unverified universal V1 minimum.
+
+| Resource | Illustrative consumers |
+|---|---|
+| CPU | Backend processing, persistence, memory processing and local model execution where applicable. |
+| System memory | Backend, supporting dependencies, loaded models and execution state. |
+| Accelerator memory | Accelerated local workloads. |
+| Persistent storage | Canonical data, managed memories, indexes, model resources and operational information. |
+| Storage throughput | Persistence, model loading and indexing. |
+| Network capacity | Selected remote workloads, provisioning and applicable recovery transfers. |
+
+```mermaid
+flowchart TD
+    C["Conversational generation"] --> H["Shared host resources"]
+    M["Memory generation"] --> H
+    E["Embedding generation"] --> H
+    H --> CPU["CPU"]
+    H --> RAM["System memory"]
+    H --> GPU["Accelerator resources"]
+    H --> IO["Storage I/O"]
+```
+
+Independent workloads may share physical resources, including resources consumed by other host applications. Actual available capacity may vary. Preserve bounded admission, concurrency, memory, connections and transient queues; insufficient capacity requires controlled outcomes without discarding durable state or unresolved obligations. Characterize applicable idle, remote/local interactive, background and mixed workloads, model initialization/residency, increasing data volume and resource contention under the selective benchmark policy of Sections 3.1–3.3 and 3.9. No numerical system minimum, universal accelerator requirement or performance target is established here.
+
+#### Verified acceleration and runtime placement
+
+Hardware presence is distinct from verified model-runtime execution. The following are separate assessment steps:
+
+1. Identify applicable hardware inventory.
+2. Validate compatible OS, driver and runtime configuration.
+3. Verify access within the actual host/container/virtualized execution environment.
+4. Validate selected model/configuration/representation and resource fit.
+5. Demonstrate actual execution, applicable accelerator use and observed resource/performance characteristics.
+
+Candidate scenarios include existing Linux desktop hardware with limited dedicated accelerator memory, Intel Core Ultra laptop configurations with shared-memory considerations, future Apple Silicon self-hosting and CPU-only environments. These are assessment inputs, not hardware/model compatibility claims. No NPU support, specific driver/runtime or universal acceleration requirement is assumed.
+
+```mermaid
+flowchart TD
+    subgraph A["Candidate containerized local runtime"]
+        subgraph AC["Container deployment"]
+            AB["Mimir backend"] --> AR["Local model runtime"]
+        end
+        AR --> AH["Host hardware resources"]
+    end
+    subgraph B["Candidate host-native local runtime"]
+        subgraph BC["Container deployment"]
+            BB["Mimir backend"]
+        end
+        BB --> BR["Host-native local model runtime"]
+        BR --> BH["Host hardware resources"]
+    end
+```
+
+Illustrative placement alternatives, not a prescribed physical topology. Both preserve the provider-neutral application boundary, private communications and loopback-only client ingress. Host-native placement may be appropriate where verified platform/runtime behavior supports it; not every dependency must be containerized. Actual installation, placement, device access and compatibility remain for Sections 9–10. Do not introduce a general-purpose application hardware scheduler.
+
+#### Workload-specific environment profiles
+
+Retain the illustrative profiles from SYS-QA-162. These configurations do not exhaust the independently configurable workload combinations.
+
+| Workload | A: Hybrid assistant | B: Remote generation | C: Fully local assistant |
+|---|---|---|---|
+| Conversational inference | Remote | Remote | Local |
+| Managed-memory generation | Local | Remote, conditionally compatible and independently authorized | Local |
+| Embedding generation | Local | Local | Local |
+
+| Environmental prerequisite | A | B | C |
+|---|---|---|---|
+| Canonical persistence | Required | Required | Required |
+| Managed-memory infrastructure | Required | Required | Required |
+| Local embedding model | Required | Required | Required |
+| Local memory-generation model | Required | Not required for selected workload | Required |
+| Local conversational model | Not required for selected workload | Not required for selected workload | Required |
+| Remote conversational authorization | Required | Required | Not required |
+| Remote memory-generation authorization | Not required | Required | Not required |
+| Internet connectivity for configured generation | Required | Required | Not required after provisioning |
+
+Profile A remains a candidate initial configuration for limited local hardware; Profile B requires verified remote memory-generation compatibility and separate owner authorization; Profile C must be genuinely operational and verified on suitable supported hardware. No profile authorizes silent fallback, remote embeddings or mandatory provisioning of unnecessary large local models.
+
+Individual users can select supported configurations subject to applicable deployment policy. Account for combined workload demands while preserving independent authorization, credentials, billing and local-only privacy. A remote connection configured for one user, or enabled elsewhere in a deployment, does not authorize its use for another user or a local-only workload.
+
+#### Network and conditional connectivity
+
+| Inbound or local communication | V1 assumption |
+|---|---|
+| Compatible local client to Mimir | Loopback-only canonical authenticated interface. |
+| Mimir to local dependencies | Designated private communications. |
+| LAN or Internet client to Mimir | Excluded. |
+| Publicly exposed persistence or supporting infrastructure | Prohibited. |
+
+Trust in a home LAN does not authorize broader V1 ingress. Platform-dependent container/host connectivity remains downstream and must preserve approved boundaries.
+
+| Activity | External connectivity requirement |
+|---|---|
+| Application authentication and canonical history | Not required. |
+| Fully local generation, memory processing and retrieval | Not required after provisioning. |
+| Selected remote inference and applicable authorization maintenance | Required for the selected owner-authorized service. |
+| Software/model acquisition | Conditional during explicit provisioning or authorized updates. |
+| Local operational inspection | Not required. |
+
+For selected remote workloads, support applicable endpoint resolution, authenticated secure transport and certificate validation. DNS/transport/authorization failures must not weaken protections or authorize automatic fallback. Fully local operation includes supporting memory, embeddings, application authentication and ordinary inspection; it must not depend on remote execution, required external telemetry or continuous external service checks. Verify through a deliberately invoked disconnected-operation scenario. V1 does not require a fully air-gapped installation distribution.
+
+#### Trusted host and environmental protection facilities
+
+V1 assumes a sufficiently trustworthy operating system and authorized host operator. This does not establish unrestricted trust in application requests, clients, provider output or ordinary application administrators. A compromised OS or malicious host operator with unrestricted privileged access is outside the approved comprehensive protection guarantee; this assumption does not remove user isolation, least privilege or restricted application authority.
+
+```mermaid
+flowchart TD
+    subgraph H["Trusted host administrative context"]
+        O["Authorized host operator and environmental protections"]
+        subgraph APP["Mimir application authorization boundary"]
+            A["Authentication and resource authorization"]
+            A --> U1["User A private resources"]
+            A --> U2["User B private resources"]
+        end
+        O -.->|"Restricted deployment integration"| A
+    end
+```
+
+Conceptual trust relationship; not a detailed threat model or grant of unrestricted application data access. Preserve D01-48 and approved actor boundaries. The environment supports authorized configuration, applicable platform/dependency security management, protected persistence and appropriately restricted host/infrastructure permissions.
+
+Provide suitable environmental protection facilities for deployment secrets, user-owned provider credentials, canonical information, managed-memory state, retained execution information and backup/recovery material. Approved operational at-rest protection remains mandatory; exact encryption, key management, OS permissions and compatible credential storage mechanisms remain for Sections 8–10. Keep deployment-owned and user-owned secrets distinct; cryptographic protection cannot depend on equally accessible co-located decryption material. No enterprise secrets platform is mandated.
+
+#### Persistent storage and recovery environment
+
+| Resource | Environmental expectation |
+|---|---|
+| Canonical application information | Durable and protected, independent of replaceable software/process state. |
+| Provider-managed memory | Durable and protected according to provider compatibility and recovery requirements. |
+| Required recovery metadata | Durable and protected. |
+| Deployment configuration | Reproducible and appropriately protected. |
+| Model resources | Retained or reproducibly provisionable. |
+| Software artifacts | Replaceable without destruction of durable user information. |
+
+Actual storage mechanisms must be compatible with selected persistence guarantees. Disposable container state must not be the sole storage for required durable information. Account for accumulating canonical history and managed memories, indexes, model artifacts, bounded operational state, temporary maintenance/recovery space and coordinated backup capacity. Report relevant limitations and safely handle exhaustion without deleting canonical history, user-owned memories or unresolved obligations. Numerical capacity requirements and actual storage topology remain downstream.
+
+Provide suitable protected recovery storage for on-demand coordinated backup. A valid backup on the same physical medium may protect against some application/installation failures but not necessarily failure or destruction of that medium. Distinguish validated restoration of application state from protection against loss of the host/storage environment. Separate protected recovery storage is preferable where practical; no mandatory cloud backup service, distributed recovery infrastructure or automatic scheduling is established. Preserve encrypted backup requirements and protected recovery material, completeness/compatibility checks, restored authorization and outstanding-work reconciliation.
+
+#### Environmental time and process lifecycle
+
+| Application concern | Time dependency |
+|---|---|
+| Authentication sessions | Expiry and renewal. |
+| Execution coordination | Claim expiry and recovery eligibility. |
+| Retries | Bounded retry delays. |
+| Operational data lifecycle | Applicable retention periods. |
+| Diagnostics | Event correlation. |
+| Benchmarks and execution observation | Elapsed duration. |
+
+Distinguish calendar time for persistent timestamps, expiry and retention from elapsed-time measurement for durations, local timeouts and benchmarks. The environment must supply sufficiently reliable time for applicable guarantees. Use appropriate monotonic elapsed-time mechanisms where applicable, consistent with Section 3.1. Persistent expiry and recovery state must remain meaningful across process interruptions; do not infer durable cross-restart ordering from process-local elapsed clocks. Known time or authority uncertainty cannot authorize unsafe session renewal, conflicting state transitions or stale claims. Exact tolerances, time sources and handling remain detailed design concerns. Fully local operation must not require a continuously reachable external time-synchronization service.
+
+| Environmental event | Applicable recovery responsibility |
+|---|---|
+| Controlled service restart | Preserve durable state and applicable obligations. |
+| Operating-system restart | Re-establish safe state. |
+| Host suspension/hibernation | Reassess applicable execution authority and availability. |
+| Unexpected process termination | Apply interrupted-execution and reconciliation policies. |
+| Host power loss | Recover within supported persistence/backup guarantees. |
+
+This does not promise uninterrupted generation during suspension, recovery from physically destroyed storage, an always-on machine or mandatory uninterruptible power supply. Preserve approved durable recovery, no blind replay and stale-worker protection; provider effects may already have occurred.
+
+#### Environmental provisioning and readiness validation
+
+| Environmental state | Meaning |
+|---|---|
+| Provisioned | Applicable software, dependency configuration and selected model resources installed/provided. |
+| Available | Relevant components and resources currently accessible and operational. |
+| Verified | Evidence establishes that the specified configuration meets applicable requirements. |
+
+Installation or reachability alone is not compatibility evidence. Establish controlled provisioning, portable deployment definitions, validated environment-specific configuration, and protected secret provisioning. Missing/incompatible prerequisites cannot be silently repaired by model substitution, unauthorized external acquisition or weakened security.
+
+| Lifecycle phase | Applicable validation |
+|---|---|
+| Initial installation | Platform, required resources, dependencies and deployment configuration. |
+| Model provisioning | Applicable identity, availability and compatibility. |
+| Startup | Required configuration, persistence compatibility and applicable readiness. |
+| Configuration/dependency changes | Revalidate affected prerequisites. |
+| Ordinary operation | Bounded operational checks and observation of actual resource availability. |
+| Explicit compatibility assessment | Selected actual workload/hardware verification. |
+| Restoration/migration | Validate target compatibility, authorization and recovery integrity. |
+
+Startup checks and ordinary observations are distinct from benchmark characterization and actual model compatibility verification. Apply impact/risk-based selective invocation and evidence reuse. No mandatory full benchmark at startup, continuous synthetic model generation or routine consumption of personal subscription/paid usage.
+
+| Example detected condition | Expected outcome |
+|---|---|
+| Incompatible canonical schema | Prevent unsafe core operation. |
+| Missing local conversational model | Report affected local inference unavailability. |
+| Missing embedding model | Suspend affected memory operations. |
+| Insufficient capacity for safe persistence | Reject affected writes safely. |
+| Unavailable remote provider connection | Report affected capability; no unauthorized fallback. |
+| Unsafe deployment configuration | Prevent affected unsafe operation. |
+| Unverified platform | Do not represent as supported. |
+
+Continue independent safe capabilities where possible. Fail closed where ownership, security or canonical integrity cannot be established. Relevant environment changes may invalidate earlier compatibility evidence; preserve approved conformance and change-control obligations.
+
+#### D01-79 — Explicit environmental assumption classification
+
+**Decision:** Mimir MUST identify applicable environmental assumptions and distinguish mandatory prerequisites, conditional prerequisites, verified environmental capabilities and environmental trust assumptions.
+
+Environmental assumptions MUST NOT be represented as established guarantees without applicable verification or explicit qualification.
+
+**Rationale:** Make environmental dependencies and limitations explicit before detailed architecture and deployment design.
+
+**Traceability:** D01-57, D01-65, D01-68, SYS-FR-139, SYS-QA-158.
+
+#### D01-80 — Supported host platform boundaries
+
+**Decision:** Mimir MUST establish an explicit supported operating-environment boundary covering applicable host platforms, processor architectures, execution environments and relevant dependency configurations.
+
+Supported platform differences MUST NOT change approved canonical application behavior or security and information-integrity guarantees.
+
+Unsupported or unverified environments MUST NOT be represented as supported.
+
+**Rationale:** Preserve credible portability without assuming universal operating-system or hardware compatibility.
+
+**Traceability:** SYS-QA-158–SYS-QA-160, SYS-QA-164, SYS-QA-174.
+
+#### D01-81 — Single-host resource sufficiency and contention
+
+**Decision:** V1 MUST assume a single-host deployment with finite computational, storage and communication resources.
+
+Mimir MUST establish workload-specific resource prerequisites and account for shared-resource contention.
+
+Resource sufficiency and supported workload capacity MUST be established through approved characterization rather than assumed from host specifications alone.
+
+**Rationale:** Preserve proportionate deployment and realistic resource expectations across existing and future hosting environments.
+
+**Traceability:** SYS-QA-013–SYS-QA-025, SYS-QA-026–SYS-QA-027, SYS-CON-002, SYS-CON-018.
+
+#### D01-82 — Verified acceleration and platform-appropriate runtime placement
+
+**Decision:** Mimir MUST distinguish detected hardware capabilities from verified model-runtime execution capabilities.
+
+Local inference placement MUST accommodate supported host-native or containerized configurations where applicable while preserving approved application and security boundaries.
+
+Specific accelerator support MUST NOT be assumed without applicable execution evidence.
+
+**Rationale:** Enable suitable local model execution without imposing a universal hardware or runtime requirement.
+
+**Traceability:** D01-72, SYS-QA-160–SYS-QA-161.
+
+#### D01-83 — Workload-specific environmental prerequisites
+
+**Decision:** Environmental prerequisites MUST be determined independently for configured conversational inference, managed-memory generation and embedding workloads.
+
+A deployment MUST NOT require unnecessary local model resources for workloads configured for remote execution.
+
+The fully local operating profile MUST remain operational without remote authorization or external inference connectivity after required local resources have been provisioned.
+
+**Rationale:** Support current hardware limitations without compromising first-class local inference or future self-hosting objectives.
+
+**Traceability:** SYS-FR-031–SYS-FR-032, SYS-FR-042, SYS-FR-075, SYS-QA-162, SYS-QA-166–SYS-QA-167, SYS-CON-004.
+
+#### D01-84 — Private network and conditional external connectivity
+
+**Decision:** V1 MUST assume an operating environment capable of enforcing loopback-only client ingress and approved private infrastructure communications.
+
+External connectivity MUST be treated as a conditional prerequisite for authorized remote workloads and applicable provisioning or operational activities.
+
+Unavailable external connectivity MUST NOT introduce unauthorized provider fallback or weaken approved communication protections.
+
+**Rationale:** Preserve local-first operation and secure connectivity independently of remote provider availability.
+
+**Traceability:** D01-56, D01-73, SYS-QA-043, SYS-QA-073, SYS-QA-082–SYS-QA-083, SYS-CON-003–SYS-CON-005.
+
+#### D01-85 — Trusted host and protected environmental facilities
+
+**Decision:** Mimir V1 MUST establish explicit trust assumptions regarding the host operating system, authorized host administration and environmental facilities used to protect persistent information and secrets.
+
+Environmental trust MUST NOT replace application-level authorization, least privilege or user isolation.
+
+Supported operational deployments MUST provide the environmental protections required by the approved security architecture.
+
+**Rationale:** Distinguish environmental security prerequisites from guarantees enforced by Mimir itself.
+
+**Traceability:** D01-48, D01-65, SYS-QA-072, SYS-QA-077–SYS-QA-081, SYS-QA-087, SYS-CON-006–SYS-CON-007.
+
+#### D01-86 — Durable storage and protected recovery prerequisites
+
+**Decision:** The operating environment MUST provide durable, compatible and appropriately protected storage for required authoritative information and recovery resources.
+
+Mimir MUST account for storage capacity and applicable recovery prerequisites without depending on destructive removal of canonical user information.
+
+Recovery guarantees MUST distinguish validated application-state recovery from protection against failure or loss of the underlying hosting environment.
+
+**Rationale:** Preserve durable information and realistic recovery expectations under non-destructive V1 lifecycle constraints.
+
+**Traceability:** D01-76, SYS-FR-130–SYS-FR-135, SYS-QA-022, SYS-QA-052, SYS-QA-068–SYS-QA-069, SYS-QA-168, SYS-CON-019.
+
+#### D01-87 — Environmental time and interruption assumptions
+
+**Decision:** Mimir MUST establish environmental timekeeping and process-lifecycle assumptions consistent with approved authentication, execution coordination, retention and recovery guarantees.
+
+The architecture MUST distinguish persistent calendar-time semantics from applicable elapsed-duration measurement and MUST account for unexpected process interruption, host suspension and restart.
+
+Known environmental time or execution-authority uncertainty MUST NOT authorize unsafe state transitions or stale execution claims.
+
+**Rationale:** Preserve reliable authorization, execution coordination and recovery on personal computing environments that may not be continuously available.
+
+**Traceability:** SYS-FR-007–SYS-FR-009, SYS-FR-096–SYS-FR-100, SYS-FR-103, SYS-QA-001, SYS-QA-040, SYS-QA-048, SYS-QA-051.
+
+#### D01-88 — Controlled environmental provisioning and configuration
+
+**Decision:** Mimir MUST establish explicit and controlled provisioning prerequisites for required software, dependencies, selected model resources, configuration and protected credentials.
+
+Portable deployment definitions MUST remain distinguishable from environment-specific configuration and protected secret material.
+
+Missing or incompatible prerequisites MUST NOT be silently resolved through unauthorized model substitution, external downloads or weakened security configuration.
+
+**Rationale:** Ensure predictable, reproducible installation and operation.
+
+**Traceability:** D01-75, SYS-FR-138–SYS-FR-144, SYS-QA-163–SYS-QA-166, SYS-QA-171.
+
+#### D01-89 — Environmental validation and capability-aware readiness
+
+**Decision:** Mimir MUST validate applicable environmental prerequisites during supported installation, startup and relevant configuration or lifecycle changes.
+
+Provisioning success, current availability and verified compatibility MUST remain distinguishable.
+
+Detected environmental incompatibility or resource unavailability MUST result in safe, actionable outcomes and approved capability-aware degradation, without introducing mandatory continuous synthetic workload verification.
+
+**Rationale:** Preserve reliable operational readiness without unnecessary infrastructure, verification time or model consumption.
+
+**Traceability:** SYS-FR-139, SYS-FR-149–SYS-FR-150, SYS-QA-041–SYS-QA-046, SYS-QA-137, SYS-QA-164, SYS-QA-174.
+
+#### 4.6 downstream decisions and Section 4 closure
+
+All eleven decisions D01-79–D01-89 are owner-approved without additional considerations. Section 4 is complete at the system-context, actor, external-dependency, ownership, assurance and environmental-assumption level (D01-39–D01-89). The decisions establish architectural boundaries and prerequisites, not verified hardware configurations, final technology selections, quantitative resource budgets, detailed mechanisms or implementation authorization. Linux x86-64 remains a primary candidate reference environment, not a demonstrated support claim.
+
+Internal allocation of resource and integration responsibilities remains for Section 5; environment-dependent communications for Section 6; persistent information and storage representation for Section 7; detailed trust and protection mechanisms for Section 8; runtime/model technology selection for Section 9; verified supported environment matrix, topology, storage placement, numerical resource allocation, acceleration, configuration and deployment lifecycle for Section 10; detailed operational procedures and recovery for Section 11; evolution for Section 12; compatibility and acceptance evidence for Section 13 and the backend SDD.
+
+Proceed to Section 5.1 — System architectural strategy. Evaluate and justify a proportionate modular architectural approach for V1 consistent with the approved requirements, quality drivers, constraints, Single Responsibility Principle, independent provider boundaries, canonical ownership, execution semantics, operational simplicity and agent-oriented architectural enforcement. Reserve formal subsystem inventory, individual responsibilities, dependency relationships and detailed component design for their designated subsequent sections and backend SDD.
 
 ## 5. System Decomposition and Architectural Strategy
 
