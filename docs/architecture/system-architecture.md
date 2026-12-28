@@ -5,10 +5,10 @@
 | Intended repository location | `docs/architecture/system-architecture.md` |
 | Date | 2026-12-27 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.4 system context, human actors, external systems and system boundary approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Sections 4.1–4.5 system context, human actors, external systems, system boundary and external dependency responsibilities approved; system architecture in development |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Section 4.4 is approved (D01-60–D01-67, owner review 2026-12-27), including formal responsibility classification, canonical application ownership, delegated memory and inference behavior, independent clients, environmental responsibilities, cross-boundary accountability and exclusions; detailed dependency assurances, environmental assumptions and realization remain pending. Sections 4.5–4.6 and 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Section 4.4 is approved (D01-60–D01-67, owner review 2026-12-27), including formal responsibility classification, canonical application ownership, delegated memory and inference behavior, independent clients, environmental responsibilities, cross-boundary accountability and exclusions; detailed dependency assurances, environmental assumptions and realization remain pending. Section 4.5 is approved (D01-68–D01-78, owner review 2026-12-27), including dependency guarantees, cross-boundary failure and recovery, compatibility and evidence-based conformance; dependency-specific feasibility, realization, environmental assumptions and acceptance evidence remain pending. Section 4.6 and Sections 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -217,7 +217,7 @@ Iteration between sections is permitted when discoveries require architectural r
 
 The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
 
-**Current next action:** Develop Section 4.5 — External dependency responsibilities, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.4 (D01-39–D01-67) and original Mimir design as reconciliation inputs. Define the assurances expected from designated dependencies, corresponding Mimir integration obligations, and compatibility and conformance evidence. Preserve canonical application authority, provider-managed memory, independent local/remote inference and local embeddings, owner-scoped authorization, non-destructive lifecycle, loopback-only single-host operation, capability-aware degradation, safe reconciliation and proportionate infrastructure. Obtain owner review; leave environmental assumptions to Section 4.6 and detailed decomposition, interfaces, security, technology, physical deployment and verification mechanisms to their allocated sections. Preserve all approved requirements, constraints and decisions. No unapproved technology selection or implementation scope.
+**Current next action:** Develop Section 4.6 — Environmental assumptions, using finalized Sections 1–2, approved Section 3, approved Sections 4.1–4.5 (D01-39–D01-78) and original Mimir design as reconciliation inputs. Establish the host operating-environment assumptions, resource and platform prerequisites, network and offline operating assumptions, protected storage and deployment/administrative trust prerequisites, and validation boundaries for supported local and remote workload profiles. Preserve first-class local/remote inference, owner-authorized remote connections, local embeddings, provider-managed memory, loopback-only single-host deployment, non-destructive lifecycle, dependency assurances, and evidence-based compatibility/verification policies. Obtain owner review; leave actual supported environment matrix, numerical resource budgets, specific technology/configuration, physical placement and operational mechanisms to their allocated sections. Preserve all approved requirements, constraints and decisions. No unapproved technology selection or implementation scope.
 
 
 ## 1. Purpose, Vision and Scope
@@ -5518,7 +5518,7 @@ Proceed to Section 4 — System Context and Boundaries, beginning with Section 4
 
 ## 4. System Context and Boundaries
 
-**Status:** Sections 4.1–4.4 approved; Sections 4.5–4.6 pending design and owner review.
+**Status:** Sections 4.1–4.5 approved; Section 4.6 pending design and owner review.
 
 *Section responsibility (authoring guidance, not normative design):* Define Mimir in relation to users, external systems and its operating environment.
 
@@ -6563,7 +6563,427 @@ Proceed to Section 4.5 — External dependency responsibilities, establishing ex
 
 ### 4.5 External dependency responsibilities
 
-*Pending:* Specify responsibilities allocated to external dependencies.
+**Status:** Approved (D01-68–D01-78; owner review 2026-12-27). Dependency assurance contracts, canonical persistence, managed memory, embeddings, local/remote inference, failure and side-effect accountability, operational guarantees, recoverability, substitution and evidence-based conformance are approved. Technology-specific compatibility, implementation and acceptance evidence remain downstream.
+
+#### Reconciliation and purpose
+
+Section 4.3 identifies the external dependency roles; Section 4.4 establishes their responsibility and information-authority boundaries. Section 4.5 identifies the assurances required from those dependencies, Mimir's corresponding integration obligations, and how conformance is established.
+
+Reconcile the original `backend/ARCHITECTURE.md`, `backend/DATABASE_DESIGN.md`, `backend/OPERATIONS.md`, `PROMPT_AND_MEMORY_CONTRACT.md` and `docs/decisions/FINAL_V1.md` with approved Sections 1–3 and 4.1–4.4.
+
+| Original design | Revised architectural disposition |
+|---|---|
+| PostgreSQL 18 canonical persistence | Retain transactional, durability and isolation assurances as mandatory responsibilities. |
+| Flyway schema management | Retain controlled, independently verifiable migration responsibilities. |
+| Mem0 complete managed-memory operations | Retain provider-owned memory lifecycle; strengthen isolation and compatibility verification. |
+| Qdrant semantic memory storage | Retain as an encapsulated memory-provider dependency, not direct application access. |
+| Ollama local runtime | Retain as preferred initial candidate within a replaceable local inference boundary. |
+| Qwen3-Embedding-4B embedding model | Retain as candidate subject to verified model/index compatibility. |
+| Primarily local inference | Extend to first-class local and remote inference with independent user-owned authorization. |
+| Asynchronous memory ingestion with retry/reconciliation | Retain; distinguish delivery guarantees from provider-side mutation guarantees. |
+| Coordinated relational and managed-memory backups | Retain, encompassing required provider-owned persistent state and compatibility metadata. |
+| Account and conversation deletion workflows | Destructive lifecycle obligations deferred under D01-25. |
+| Actual provider compatibility tests | Retain under approved targeted, risk-based verification. |
+
+The historical technology names do not establish new selections, versions or verified compatibility. In particular, Mem0 remains the selected initial provider subject to feasibility verification, and subscription-backed inference remains subject to officially authorized feasibility.
+
+#### Dependency assurance model
+
+| Assurance dimension | Meaning |
+|---|---|
+| Dependency-provided guarantee | Capability or guarantee supplied by the selected external technology under its applicable configuration. |
+| Mimir-enforced guarantee | Application policy, coordination or integration guarantee for which Mimir remains accountable. |
+| Verified integration guarantee | Evidence that the combination of dependency behavior and Mimir integration satisfies allocated system requirements. |
+
+A technology capability claim is not evidence of a verified integration guarantee. Establish applicable capabilities, configuration prerequisites, limitations and assurance evidence. A dependency limitation is not automatically disqualifying if the integration can meet approved requirements without violating architectural boundaries. An unresolved mandatory assurance or incompatible behavior requires explicit disposition through approved governance, not a silent assumption, weakened requirement or unauthorized substitute.
+
+The following illustrative dependency assurance register establishes the documentation convention to be elaborated in the technology-selection and architectural-conformance sections. It does not require a new software framework.
+
+| Dependency role | Required assurance | Responsible enforcement | Evidence |
+|---|---|---|---|
+| Relational persistence | Atomic transactions | Database mechanism and application transaction boundaries | Actual persistence integration tests |
+| Managed-memory provider | User isolation | Provider and Mimir integration | Cross-user actual-provider tests |
+| Local runtime | Offline execution | Runtime and deployment configuration | Disconnected execution verification |
+| Remote inference/authorization | User-owned authorization | Provider and Mimir connection management | Authorized connection verification |
+| Embedding generation | Representation compatibility | Configuration and managed-memory integration | Actual compatibility tests |
+
+#### Canonical relational persistence
+
+Canonical persistence supports authoritative identity, conversation history and execution coordination. Required assurances apply within the designated canonical consistency boundaries.
+
+| Responsibility | Required assurance |
+|---|---|
+| Transaction management | ACID-compliant transactions within designated canonical consistency boundaries. |
+| Durability | Committed information survives supported interruptions and restarts. |
+| Referential integrity | Enforce applicable ownership and resource relationships. |
+| Concurrency control | Safe concurrent access and conflicting mutation detection. |
+| Authorization enforcement | Owner-scoped, least-privilege access. |
+| Immutable history | Enforcement of immutable committed conversation content. |
+| Execution coordination | Exclusive claims, atomic state transitions and stale-worker protection. |
+| Migration compatibility | Controlled, validated schema evolution. |
+| Recoverability | Consistent backup and validated restoration. |
+
+The database supplies enforcement mechanisms. Mimir determines application semantics and which mutations participate in atomic consistency boundaries. For example, eligible conversational completion preserves the approved atomic finalization obligation:
+
+```mermaid
+flowchart TD
+    subgraph TX["One canonical database transaction"]
+        A["Commit assistant message"]
+        B["Commit successful execution state"]
+        C["Create durable memory-ingestion obligation"]
+    end
+    TX --> D["All commit or all roll back"]
+    D -.-> M["Separate asynchronous managed-memory processing"]
+```
+
+The transaction does not encompass model execution, remote requests or provider-managed memory mutations. Preserve canonical ACID guarantees without requiring distributed ACID across dependencies. Verify persistence-enforced integrity and authorization under actual supported access roles, transaction mechanisms, schema and connection-reuse configurations. Reusing connections must not transfer a previous operation's authenticated owner scope; testing solely under an unrestricted administrator role does not establish actual runtime isolation. No independent connection pooler is mandated.
+
+#### Managed-memory provider assurances
+
+| Capability | V1 assurance |
+|---|---|
+| Extraction | Derive relevant knowledge from eligible committed turns. |
+| Consolidation | Integrate related information and avoid unnecessary duplication. |
+| Correction | Maintain evolving knowledge where new information supersedes earlier information. |
+| Persistent storage | Retain managed memories across supported restarts. |
+| Semantic retrieval | Return relevant owner-scoped memories. |
+| Browsing | Enumerate authenticated users' current memories through the designated integration. |
+| Identity | Sufficient identity and ownership information for supported operations. |
+| Source provenance | Preserve available and reliable source information. |
+| Recovery | Recover all required provider-owned persistent state. |
+| Portability | Controlled enumeration for maintenance and compatible migration. |
+
+Mimir verifies these assurances without introducing a competing semantic memory engine. Provider-controlled consolidation/correction remains distinct from deferred user-directed destructive operations. Preserve non-destructive V1 scope, the independence of the canonical conversation archive and provider-managed state, and eventual memory consistency.
+
+**Ownership isolation.** Isolation applies across ingestion, extraction, consolidation, persistence, indexing, retrieval and browsing, not only search filtering. The mere existence of a provider user-identifier argument does not demonstrate effective isolation across those operations.
+
+```mermaid
+flowchart TD
+    subgraph UA["User A logical ownership boundary"]
+        A1["Eligible committed turn"] --> A2["Extraction and consolidation"]
+        A2 --> A3["Provider-managed memory"]
+        A3 --> A4["Owner-scoped retrieval / browse"]
+    end
+    subgraph UB["User B logical ownership boundary"]
+        B1["Eligible committed turn"] --> B2["Extraction and consolidation"]
+        B2 --> B3["Provider-managed memory"]
+        B3 --> B4["Owner-scoped retrieval / browse"]
+    end
+```
+
+Logical ownership view; separate physical stores, indexes or processes per user are not mandated. Missing or inconsistent ownership must fail closed according to approved requirements.
+
+Do not assume that Mem0 or a future substitute guarantees exactly-once ingestion, complete historical provenance after consolidation, stable identities across arbitrary provider migrations, atomic transactions spanning canonical persistence and managed memory, interchangeable relevance scores, or lossless conversion of provider-internal state. Apply safe, approved integration behavior or return unresolved feasibility issues for owner disposition.
+
+**Successful ingestion and semantic outcomes.** A resolved successful ingestion obligation does not imply creation of a new memory record.
+
+| Example input | Illustrative provider outcome |
+|---|---|
+| User introduces new preference | Create a new memory. |
+| User repeats a known preference | No change. |
+| User corrects an earlier preference | Consolidate or correct managed knowledge. |
+| User asks a general factual question | No relevant personal memory extracted. |
+
+All may represent successful processing. Mimir tracks the processing outcome without independently reimplementing extraction, scoring or consolidation decisions. Assess semantic effectiveness through the approved controlled AI evaluation policy. Preserve eligible exact committed-turn input, per-owner ordered mutation processing, bounded concurrency and durable coordination.
+
+#### Embedding generation and semantic storage
+
+Embedding execution and provider-managed storage/indexing are distinct logical roles whose compatibility is necessary for semantic memory retrieval.
+
+| Dependency role | Required assurances |
+|---|---|
+| Embedding generation | Compatible embedding representation; sufficiently identifiable model configuration and representation dimensions/characteristics; local execution in V1; meaningful reporting of incompatible input, configuration and execution failure. |
+| Provider-managed vector/storage mechanisms | Durable compatible representations, applicable similarity-search behavior, owner-scoped storage and retrieval, provider-managed index maintenance, controlled recovery/migration and prevention or detection of incompatible representation usage. |
+
+Matching dimensions alone do not establish model or representation compatibility.
+
+```mermaid
+flowchart TD
+    A["Embedding model/configuration A: 2560 dimensions"] --> I["Index compatible with representation A"]
+    B["Embedding model/configuration B: 2560 dimensions"] --> V{"Compatibility verified?"}
+    V -->|"Yes"| C["Use only under approved compatible configuration"]
+    V -->|"No / unknown"| X["Reject incompatible retrieval; controlled migration if approved"]
+```
+
+Illustrative configuration compatibility scenario, not a selected model, dimension, index or migration mechanism. Maintain sufficient embedding configuration identity and verify generation/retrieval compatibility. Preserve provider-managed indexing authority: Mimir must not introduce parallel index management or directly query provider-specific storage for application behavior. Exact representation/configuration, migration and compatibility evidence remain for Sections 7 and 9 and backend SDD.
+
+#### Local inference runtime assurances
+
+| Responsibility | Required assurance |
+|---|---|
+| Execution | Execute supported provisioned local models for applicable approved workloads. |
+| Streaming | Output compatible with Mimir streaming requirements. |
+| Configuration | Apply supported model and generation parameters. |
+| Capability validation | Supply or allow validation of supported workload capabilities. |
+| Cancellation | Applicable supported mechanisms and identifiable limitations. |
+| Failure reporting | Sufficient information for meaningful normalized failure handling. |
+| Resource behavior | Operation within characterized host resource constraints. |
+| Privacy | Operation without transmitting user content to remote model services. |
+| Offline execution | Applicable operation without internet connectivity after provisioning. |
+
+Do not assume acceleration, model placement, memory management or performance equivalence across runtimes and platforms. Candidate assessment might include Ollama on existing Linux hardware, host-native inference on Apple Silicon or a compatible alternative for Intel hardware; none is established here as a supported configuration. The common architectural workload assurances apply, with actual platform-specific compatibility and resource evidence. No general-purpose runtime scheduler or hardware resource manager is required.
+
+#### Remote inference and authorization assurances
+
+| Responsibility | Required assurance |
+|---|---|
+| Authorization | Supported use of individually authorized provider credentials or entitlements. |
+| Model execution | Compatible generation interface. |
+| Streaming | Supported generation streaming semantics. |
+| Secure communications | Protected transmission of credentials and applicable owner-scoped inference data. |
+| Entitlement enforcement | Provider-managed access, quotas and subscription entitlements. |
+| Failure semantics | Sufficient information to distinguish known failures from uncertain outcomes where possible. |
+| Usage information | Provider-reported usage when available; truthful reporting of limitations. |
+| Cancellation | Supported mechanisms and disclosed limitations. |
+
+Retain independently selected subscription-backed and usage-based authorization paths. Subscription-backed OpenAI integration is subject to officially authorized feasibility and required compatibility verification; unresolved feasibility returns to owner review. Do not circumvent provider authorization. Exhaustion, failure, revocation or unavailability does not authorize automatic switching to an alternative provider, user credential or billing arrangement. Preserve SYS-FR-043; do not add a separate transfer-consent workflow.
+
+```mermaid
+flowchart TD
+    U["Authenticated user selects authorized connection"] --> S["Subscription-backed: subject to verified feasibility"]
+    U --> P["Usage-based API: owner credentials"]
+    S --> I["Provider-neutral inference"]
+    P --> I
+```
+
+The alternatives indicate explicit selection, not automatic fallback.
+
+Memory workload generation and embedding configuration remain independent of conversational selection. Illustrative configuration: conversational inference uses an eligible user's own verified subscription connection, memory generation uses a local model, and embeddings execute locally. Independently authorized remote memory generation remains conditional on required provider compatibility. A provider that silently relies on shared credentials, inherits conversational billing authorization or defaults to remote embeddings is not conforming. Verify applicable configurations and isolation for foreground and background workloads.
+
+#### Dependency failure and external side-effect accountability
+
+Failure of transport or loss of response does not establish that an external operation failed to execute. Classify outcomes based on available evidence rather than assumptions.
+
+| Outcome | Interpretation and Mimir obligation |
+|---|---|
+| Confirmed success | Sufficient evidence of dependency completion; perform applicable authoritative application finalization. |
+| Confirmed failure before execution | Known not to have taken effect; use approved bounded retry only where safe. |
+| Confirmed permanent failure | Cannot complete under current conditions; report failure and preserve applicable state/evidence. |
+| Partial or interrupted execution | Execution began but did not complete normally; preserve evidence and resolve authoritative state. |
+| Ambiguous outcome | Prior external effect not established; reconcile or retain for authorized intervention. |
+
+```mermaid
+flowchart TD
+    A["Durable ingestion obligation"] --> B["Invoke designated memory provider"]
+    B --> C{"Provider outcome"}
+    C -->|"Confirmed success"| D["Record resolved processing outcome"]
+    C -->|"Known safe transient failure"| E["Approved bounded retry"]
+    C -->|"Permanent failure"| F["Record failure / unresolved processing as applicable"]
+    C -->|"Ambiguous outcome"| G["Reconciliation required"]
+    G --> H{"Safe disposition established?"}
+    H -->|"Yes"| I["Apply verified disposition"]
+    H -->|"No"| J["Preserve evidence for authorized intervention"]
+    E --> B
+```
+
+Illustrative outcome classification, not an execution state-machine specification. A provider mutation can occur before an acknowledgement is lost. Durable ingestion coordination accounts for accepted work but does not prove exactly-once external effects. Canonical stale-worker protection prevents stale authoritative commits, not necessarily external effects of already-issued requests. Preserve approved retry limits and no-blind-replay policy. Provider-reported success remains distinct from authoritative Mimir finalization.
+
+| Unavailable dependency | Capability-aware handling |
+|---|---|
+| Canonical relational persistence | Reject operations requiring unavailable authoritative state; do not claim core readiness. |
+| Managed-memory provider | Preserve independently safe capabilities and outstanding obligations; truthful degraded-context behavior. |
+| Embedding generation | Suspend affected ingestion or retrieval capabilities. |
+| Local conversational model | Disable affected local inference capability. |
+| Remote inference service | Report selected connection failure; no automatic substitution. |
+| Remote authorization service | Prevent unauthorized execution; preserve independent safe capabilities. |
+| Backup destination | Report failed backup; do not represent incomplete artifacts as recoverable. |
+
+Logical capability boundaries do not establish physical failure isolation. Shared runtime/resource failure can affect multiple configured workloads. Security or integrity uncertainty must fail closed as applicable; do not treat it merely as a performance degradation. Detailed error classification, recovery and readiness mechanisms remain downstream.
+
+#### Operational dependency assurances
+
+| Operational/environmental dependency | Required responsibility |
+|---|---|
+| Schema migration mechanism | Apply authorized ordered changes and validate compatibility. |
+| Deployment tooling | Repeat supported installation and service configuration. |
+| Software artifact sources | Supply identifiable approved software versions. |
+| Model artifact sources | Explicitly provision compatible authorized model resources. |
+| Protected backup storage | Retain recovery artifacts with applicable confidentiality/integrity protections. |
+| Host environment | Supply supported OS, networking, storage and compute capabilities. |
+
+Migration, provisioning and recovery tooling are not automatically continuously running application services. After provisioning, fully local operation cannot require continued artifact-registry access, remote authentication or telemetry. Retain simple, data-preserving deployment and independently verifiable backend operation. Compatible clients remain external interacting systems, not mandatory backend dependencies. No new cluster orchestration, centralized secrets service, database pooler, broker or monitoring stack is mandated.
+
+#### Coordinated recovery and portability
+
+```mermaid
+flowchart TD
+    C["Mimir recovery coordination"] --> DB["Canonical persistence"]
+    C --> M["Provider-owned memory state"]
+    C --> R["Required configuration and recovery metadata"]
+    DB --> B["Protected coordinated recovery artifact"]
+    M --> B
+    R --> B
+    B --> V["Validated restoration before ordinary operation"]
+```
+
+Conceptual recovery boundary, not a specified backup format. Each persistent dependency must provide supported recoverability through its own mechanism or validated deployment-level mechanism. Mimir coordinates a consistent recovery point, validates backup completeness/integrity and source/target compatibility, preserves confidentiality and applicable owner scope, and establishes valid restored authorization and disposition of outstanding operations before resuming service. Preserve approved on-demand coordinated backup and restoration, stale-session invalidation, provider-connection revalidation and safe restored execution/ingestion reconciliation. No automatic re-execution of effects that may have occurred after the backup recovery point.
+
+Verify the full inventory of provider-owned durable state; do not assume that backing up the vector store alone is sufficient for managed-memory recovery. The chosen provider configuration may require additional records, indexes, metadata or configuration. Enumeration/export is not necessarily complete backup, lossless state migration, recoverable semantic indexing, identity preservation or resolution of outstanding ingestion. Establish each applicable guarantee with evidence.
+
+#### Dependency compatibility and substitution
+
+| Compatibility level | Meaning |
+|---|---|
+| Contract compatibility | Supports required provider-neutral operations and semantics. |
+| Behavioral compatibility | Satisfies applicable ownership, reliability, configuration and quality assurances. |
+| State compatibility | Preserves or supports controlled migration of authoritative persistent state where applicable. |
+
+Compatible inference runtimes may differ in resource requirements and hardware support. Contract-compatible memory providers may have different internal persistent representations. Provider-neutral integration is necessary for independent substitution but does not alone establish behavioral, state or operational compatibility. Verify applicable compatibility of approved configurations, versions, upgrades and replacements. Neither arbitrary live provider replacement, automatic state conversion nor unvalidated upgrades are implied by V1 extensibility. Preserve independent inference and memory boundaries without introducing common generic provider abstractions or competing memory authority.
+
+#### Dependency conformance verification
+
+Apply approved Sections 3.1 and 3.9 benchmark, actual-provider invocation, impact/risk-based selection and evidence reuse policies. Distinguish deterministic substitute evidence from actual mechanism evidence. Retain applicable traceable verification and independent review of integration assurances.
+
+| Verification context | Scope |
+|---|---|
+| Routine development | Deterministic substitutes, capability validation, normalized errors, contract tests and impacted component integration tests. |
+| Dependency-impact verification | Targeted actual-dependency tests for relevant configuration, integration behavior, persistence guarantee or version change. |
+| Milestone/release verification | Applicable real-provider compatibility, integrated recovery, isolation, supported environment and system acceptance evidence. |
+
+These contexts clarify approved tiered verification rather than impose a competing test taxonomy. Previously collected evidence may be reused only according to approved applicability and integrity policies. Do not silently consume paid or personal subscription capacity in routine verification; invoke applicable actual model workloads deliberately, not continuously or periodically as a synthetic production health workload.
+
+| Illustrative change | Expected affected verification |
+|---|---|
+| Project metadata validation refactor | Targeted application and applicable persistence tests; no unrelated model execution. |
+| Memory provider owner-scope configuration change | Actual managed-memory isolation and compatibility verification. |
+| Relational persistence upgrade | Applicable migrations, integrity, concurrency and recovery verification. |
+| Inference adapter change | Adapter contracts and targeted actual-provider verification. |
+| Embedding model change | Actual representation/index compatibility and applicable migration verification. |
+| Backup coordination change | Targeted coordinated backup and restoration tests. |
+
+Examples are not fixed test-selection rules. Select based on actual change impact and risk, escalate on uncertainty, preserve assurance and independence, and avoid unnecessary engineering resource/token consumption. Exact mechanisms, compatibility baselines, versions and acceptance evidence remain downstream.
+
+#### D01-68 — Explicit dependency assurance contracts
+
+**Decision:** Mimir MUST establish explicit required capabilities, guarantees, limitations and applicability conditions for each architecturally significant external dependency.
+
+Dependency-provided guarantees, Mimir-enforced guarantees and verified integration guarantees MUST be distinguishable.
+
+Dependency selection MUST NOT independently establish that the associated system requirements have been satisfied.
+
+**Rationale:** Prevent unsupported assumptions about external technology capabilities.
+
+**Traceability:** D01-44, D01-52, D01-66, SYS-QA-128, SYS-QA-134.
+
+#### D01-69 — Canonical persistence dependency guarantees
+
+**Decision:** The designated canonical relational persistence mechanism MUST provide the durability, transactional, concurrency, integrity, authorization and recoverability capabilities necessary to enforce Mimir's approved canonical information guarantees.
+
+Mimir MUST establish appropriate application transaction boundaries and MUST verify persistence-enforced guarantees under the actual supported access configuration.
+
+**Rationale:** Ensure that canonical information and execution integrity are supported by verified persistence mechanisms.
+
+**Traceability:** D01-53, SYS-QA-055–SYS-QA-071, SYS-QA-077, SYS-QA-127, SYS-CON-014.
+
+#### D01-70 — Managed-memory provider guarantees
+
+**Decision:** The selected managed-memory provider MUST support the approved memory extraction, consolidation, correction, durable persistence, owner-scoped retrieval, browsing and recoverability responsibilities.
+
+Mimir MUST verify applicable ownership and lifecycle guarantees across the managed-memory integration boundary and MUST NOT introduce a competing semantic memory engine to compensate for unresolved provider incompatibility.
+
+**Rationale:** Preserve Mimir's central product capability and independent managed-memory ownership.
+
+**Traceability:** D01-54, D01-62, SYS-FR-063–SYS-FR-081, SYS-QA-065–SYS-QA-066, SYS-QA-078, SYS-QA-128.
+
+#### D01-71 — Embedding and semantic storage compatibility guarantees
+
+**Decision:** The designated embedding and managed-memory storage mechanisms MUST provide compatible representations, persistent retrieval behavior and applicable ownership and recovery guarantees.
+
+Mimir MUST preserve sufficient embedding configuration identity to validate compatibility and MUST prevent incompatible representations from being silently mixed or used for retrieval.
+
+V1 embedding generation MUST remain local.
+
+**Rationale:** Preserve semantic retrieval integrity independently of specific embedding models or storage technologies.
+
+**Traceability:** D01-55, SYS-FR-075, SYS-QA-067, SYS-QA-114.
+
+#### D01-72 — Local inference dependency guarantees
+
+**Decision:** The designated local inference runtime MUST support the required capabilities of its approved local workloads, including applicable model execution, streaming, configuration, cancellation integration, failure reporting and internet-independent operation after provisioning.
+
+Hardware compatibility, acceleration and workload capacity MUST be established through applicable verification rather than assumed from hardware availability.
+
+**Rationale:** Establish genuinely operational local inference without assuming universal runtime or hardware support.
+
+**Traceability:** D01-55, SYS-FR-031–SYS-FR-032, SYS-FR-040, SYS-FR-044–SYS-FR-046, SYS-QA-161, SYS-QA-167.
+
+#### D01-73 — Remote inference and authorization guarantees
+
+**Decision:** Remote inference integrations MUST utilize supported, owner-authorized provider mechanisms and MUST preserve applicable credential, entitlement, data-transfer and workload-selection boundaries.
+
+Provider-specific limitations concerning availability, cancellation, usage reporting and execution outcomes MUST be explicitly represented.
+
+Subscription-backed integration MUST remain subject to verified authorized feasibility.
+
+**Rationale:** Preserve user-owned remote inference and billing control without assuming unsupported provider guarantees.
+
+**Traceability:** D01-56, SYS-FR-033–SYS-FR-047, SYS-FR-102, SYS-CON-004–SYS-CON-005.
+
+#### D01-74 — Dependency failure and side-effect accountability
+
+**Decision:** Mimir MUST establish compatible dependency failure classifications and recovery behavior sufficient to distinguish confirmed outcomes from partial, interrupted or ambiguous external execution.
+
+Mimir MUST preserve unresolved execution evidence and MUST NOT assume exactly-once external execution or automatically replay potentially duplicated side effects.
+
+Dependency failure MUST be contained according to approved capability-aware degradation policies.
+
+**Rationale:** Prevent unsafe retry, duplicate provider effects and misleading application outcomes.
+
+**Traceability:** D01-58, D01-66, SYS-FR-046, SYS-FR-070, SYS-FR-096–SYS-FR-100, SYS-QA-049–SYS-QA-050, SYS-CON-017.
+
+#### D01-75 — Operational dependency guarantees
+
+**Decision:** Selected deployment, migration, provisioning and operational dependencies MUST support repeatable, compatible and data-preserving deployment lifecycle operations.
+
+Mimir MUST distinguish operational dependencies from continuously required runtime dependencies and MUST NOT introduce unnecessary runtime infrastructure solely to support occasional operational activities.
+
+**Rationale:** Preserve proportionate, maintainable single-host deployment.
+
+**Traceability:** D01-57, D01-59, D01-65, SYS-FR-138–SYS-FR-145, SYS-QA-163–SYS-QA-172.
+
+#### D01-76 — Coordinated dependency recoverability
+
+**Decision:** Persistent dependencies MUST support validated recovery mechanisms sufficient to preserve required canonical and provider-managed state.
+
+Mimir MUST coordinate recovery across those dependency boundaries and MUST verify completeness, integrity, compatibility, authorization and outstanding execution obligations before restored operation resumes.
+
+Dependency export capability MUST NOT independently be considered evidence of complete recoverability.
+
+**Rationale:** Preserve the recoverability of the integrated system rather than isolated storage mechanisms alone.
+
+**Traceability:** SYS-FR-081, SYS-FR-130–SYS-FR-137, SYS-QA-052, SYS-QA-069, SYS-QA-169, SYS-CON-019.
+
+#### D01-77 — Controlled dependency compatibility and substitution
+
+**Decision:** Mimir MUST evaluate selected and replacement dependencies against applicable contract, behavioral and persistent-state compatibility requirements.
+
+Dependency upgrades and substitutions MUST preserve approved integration boundaries and MUST NOT invalidate required information, security, recovery or execution guarantees.
+
+Unverified compatibility MUST NOT be represented as supported compatibility.
+
+**Rationale:** Enable controlled technological evolution without compromising authoritative application behavior.
+
+**Traceability:** D01-23, SYS-QA-102, SYS-QA-108–SYS-QA-114, SYS-QA-121, SYS-CON-008.
+
+#### D01-78 — Evidence-based dependency conformance verification
+
+**Decision:** Mimir MUST establish traceable evidence that selected external dependencies and their integrations satisfy allocated system requirements.
+
+Actual dependency verification MUST be performed where deterministic substitutes cannot establish the required guarantees.
+
+Dependency verification MUST follow the approved impact-based, risk-based and tiered verification strategy, including controlled evidence reuse and selective invocation of actual model workloads.
+
+**Rationale:** Maintain architectural assurance while avoiding unnecessary testing, infrastructure consumption and agentic development token usage.
+
+**Traceability:** SYS-QA-127–SYS-QA-140, SYS-CON-023, D01-36.
+
+#### 4.5 downstream decisions and closure
+
+All eleven decisions D01-68–D01-78 are owner-approved without additional considerations. The approved dependency responsibilities establish criteria for technology assessment, integration design and verification, not actual compatibility results, final versions, interfaces or implementation authorization.
+
+Host and environmental prerequisites remain for Section 4.6; internal integration responsibility allocation for Section 5; provider-neutral interfaces and failure mechanisms for Section 6; information representations for Section 7; dependency trust, credential and authorization enforcement for Section 8; specific technology selection and assurance/compatibility register for Section 9; physical deployment and resource placement for Section 10; detailed operational/recovery procedures for Section 11; evolution for Section 12; and formal conformance and acceptance evidence for Section 13 and the backend SDD.
+
+Proceed to Section 4.6 — Environmental assumptions, establishing the operating-environment prerequisites, assumptions and validation boundaries necessary to realize approved V1 capabilities without prematurely committing to unverified specific hardware/platform compatibility or detailed deployment mechanisms.
 
 ### 4.6 Environmental assumptions
 
