@@ -1,8 +1,8 @@
 # Mimir — Outcome-driven architecture composition
 
-**Phase 1 canonical architecture candidate | 2026-12-31 | Backend-first, not implementation authorization**
+**Phase 1 owner-approved architecture baseline for assessment | 2026-12-31 | Backend-first, not implementation authorization**
 
-This repository directory contains the composed architecture view for SAD Sections 5–13, adopted into the navigation and authority model of the candidate SAD. It carries forward the exact approved Sections 1–4 and the amended Section 0, with the scoped December 31 governance amendment, not a rewritten substitute for them. This is a reviewable repository architecture candidate, not a final SAD baseline, public API change, task plan, or code authorization.
+This repository directory contains the composed architecture view for SAD Sections 5–13, adopted into the navigation and authority model of the candidate SAD. It carries forward the exact approved Sections 1–4 and the amended Section 0, with the scoped December 31 governance amendment, not a rewritten substitute for them. The owner approved this composed architecture as the baseline for the separate architecture-to-implementation assessment, subject to the open feasibility and release-evidence gates recorded in [the baseline review](baseline-review.md#owner-disposition--2026-12-31). It remains neither a public API change, task plan, release approval, nor code authorization. Historical candidate wording and source pins are preserved.
 
 ## Source of truth
 

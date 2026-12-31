@@ -38,4 +38,8 @@ Recommend owner approval at the level of system scope, observable obligations, a
 
 This proposed disposition does not approve specific unverified provider integrations/versions, weaken approved V1 outcomes, or authorize a chargeable/provider test. If an evidence-dependent architecture choice cannot preserve an approved requirement, stop affected work and seek a material-delta decision. No repeated approval of the exact 347 active requirements or five deferred ones is requested.
 
-**Owner decision pending:** Approve the coherent architecture baseline with the above explicit unresolved feasibility and release-evidence gates, then authorize the separate architecture-to-implementation assessment when ready. This is not an approval of implementation, gap findings, salvage/rebuild, new outcome work, or release.
+## Owner disposition — 2026-12-31
+
+**Approved by the owner:** The reviewed coherent architecture baseline at commit `056256788247561cccc1c882089882a49d0c7c0a` (including the preserved approved requirements/decisions, responsibility and trust boundaries, and the clarifications above) is accepted as the reference for the separate architecture-to-implementation assessment. E-01, E-02, E-03, E-04 and E-07 remain open with their stated consequences. The owner separately authorized the existing-code assessment and confirmed resumption after the repository lookup interruption.
+
+This approval is scoped to the architecture baseline and read-only assessment. It neither closes feasibility/release-evidence gates nor approves any implementation, public contract change, gap finding, refactor/rebuild disposition, successor development task, PR merge, or release. The earlier candidate wording in pinned source and historical records describes their review-time status; this disposition records the subsequent decision without altering approved requirement blocks or their pinned source blobs. Independent review remains distinct from owner approval.
