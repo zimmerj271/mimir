@@ -56,7 +56,7 @@ Mimir is an extensible personal AI assistant, with durable user-scoped memory at
 | [Operational resilience](shared/resilience.md) | 11 | Health, degradation, recovery and operational outcomes |
 | [Evolution and conformance](shared/conformance.md) | 12–13 | Extension contracts, traceability and evidence obligations |
 
-[Decision/evidence reconciliation](decisions.md) records substantive remaining work without reapproval of established decisions. [Source catalog](manifest.json) resolves all 155 FRs, 174 QAs, 23 constraints, 89 Phase 1 decisions and 14 Phase 0 decisions (including D00-14) to the exact pinned source locations. The five deferred FRs remain visible but excluded from active V1 obligations. [Validation report](validation.md) describes checks and their limitations.
+[Decision/evidence reconciliation](decisions.md) records substantive remaining work without reapproval of established decisions. [Source catalog](manifest.json) resolves all 155 FRs, 174 QAs, 23 constraints, 89 Phase 1 decisions and 14 Phase 0 decisions (including D00-14) to the exact pinned source locations. The five deferred FRs remain visible but excluded from active V1 obligations. [Validation report](validation.md) describes checks and their limitations. [Baseline review](baseline-review.md) records the targeted coherence review, derived clarifications, and explicit remaining feasibility and acceptance gates.
 
 ## Outcome-driven layering and authority
 

@@ -15,7 +15,7 @@ Manifest maps every exact canonical system requirement ID to source text and a p
 
 | Property | Representative evidence required (derived, not a test prescription) |
 |---|---|
-| Isolation and authorization | Actual database and provider owner/role tests with adversarial identities; local-only no egress, credential/entitlement separation, denied invalid operations; restore authorization preserved. |
+| Isolation and authorization | Actual database and provider owner/role tests with adversarial identities; per-owner and deployment-wide local-only workload enforcement, offline all-local capability, credential/entitlement separation, denied invalid operations; restore authorization preserved. |
 | Integrity and execution | Atomic durable acceptance and finalization, exact branching, one terminal outcome, competing cancellation, stale owner fencing, duplicate/expiry recovery, restart and ambiguity injection. |
 | Memory outcomes | Current owner retrieval/browse, extraction/correction with controlled semantic evaluation, eligibility exclusions, durable ingestion, ordered mutation and coherent restore/migration, compatible vectors. |
 | Context | Identical controlled candidate inputs yield equivalent selection/diagnostics, mandatory input preserved, correct history/optional allocation, no unauthorized sources, explicit degradation. |
