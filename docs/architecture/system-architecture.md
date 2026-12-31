@@ -3,12 +3,12 @@
 | Attribute | Value |
 |---|---|
 | Intended repository location | `docs/architecture/system-architecture.md` |
-| Date | 2026-12-27 |
+| Date | 2026-12-31 |
 | Audience | System-design, software-design, implementation, orchestration and independent architectural-review agents; human design owner |
-| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Section 4 system context, human actors, external systems, system boundary, external dependency responsibilities and environmental assumptions approved; system architecture in development |
+| Status | Sections 1–2 finalized at product-scope and functional-requirement levels; Section 3 quality requirements, benchmark policy, architectural constraints and trade-off decisions approved; Section 4 system context, human actors, external systems, system boundary, external dependency responsibilities and environmental assumptions approved; Sections 5–13 composed for coherent baseline review; architecture approval pending |
 | Design phase | Phase 1 — Agent-oriented system architecture |
 
-> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Section 4.4 is approved (D01-60–D01-67, owner review 2026-12-27), including formal responsibility classification, canonical application ownership, delegated memory and inference behavior, independent clients, environmental responsibilities, cross-boundary accountability and exclusions; detailed dependency assurances, environmental assumptions and realization remain pending. Section 4.5 is approved (D01-68–D01-78, owner review 2026-12-27), including dependency guarantees, cross-boundary failure and recovery, compatibility and evidence-based conformance; dependency-specific feasibility, realization, environmental assumptions and acceptance evidence remain pending. Section 4.6 is approved (D01-79–D01-89, owner review 2026-12-27), including platform and resource assumptions, workload profiles, verified acceleration, conditional connectivity, host trust, storage/recovery, time and lifecycle assumptions, provisioning and readiness. Section 4 is complete at the system-context and boundary level (D01-39–D01-89); detailed compatibility, security, technology, deployment and realization evidence remains pending. Sections 5–13 remain under development; overall system architecture approval and implementation authorization are pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
+> **Design status:** The owner has approved the SAD structure and conventions (D01-01–D01-08), the product and V1 architectural direction (D01-09–D01-24), and the non-destructive V1 user-data lifecycle (D01-25, 2026-12-21). Section 1 is finalized at the product-scope level as amended by D01-25. Section 2 is finalized; all nine functional domains are approved (owner reviews 2026-12-17–2026-12-22): SYS-FR-001–SYS-FR-155 are assigned, comprising 150 active V1 requirements and five deferred identifiers (SYS-FR-012, SYS-FR-028, SYS-FR-077–SYS-FR-079). These deferred requirements are not V1 implementation or acceptance obligations. Section 3.1 is approved (SYS-QA-001–SYS-QA-012, owner review 2026-12-22), including benchmark execution and verification policy; reference environment, measured baseline and final numerical acceptance thresholds remain pending. Section 3.2 is approved (SYS-QA-013–SYS-QA-025, owner review 2026-12-22); numerical resource budgets and measured reference profiles remain pending. Section 3.3 is approved (SYS-QA-026–SYS-QA-039, owner review 2026-12-22); measured supported scale, precise capacity limits and technology mechanisms remain pending. Section 3.4 is approved (SYS-QA-040–SYS-QA-054, owner review 2026-12-24); recovery measurements, precise deadlines and detailed operational/verification policies remain pending. Section 3.5 is approved (SYS-QA-055–SYS-QA-071, owner review 2026-12-24); physical schemas, transaction and provider guarantees, and detailed enforcement/verification mechanisms remain pending. Section 3.6 is approved (SYS-QA-072–SYS-QA-090, owner review 2026-12-24); detailed threat model, enforcement mechanisms, protection configuration, provider feasibility and security verification remain pending. Section 3.7 is approved (SYS-QA-091–SYS-QA-106, owner review 2026-12-24), including explicit Single Responsibility Principle enforcement; detailed decomposition, class design, fitness functions and review mechanisms remain pending. Section 3.8 is approved (SYS-QA-107–SYS-QA-121, owner review 2026-12-24); specific provider compatibility, migration and evolution mechanisms, extension contracts and verification remain pending. Section 3.9 is approved (SYS-QA-122–SYS-QA-140, owner review 2026-12-24), including targeted risk-based verification, traceable evidence reuse and engineering efficiency characterization; detailed selection, invocation, evidence and CI mechanisms remain pending. Section 3.10 is approved (SYS-QA-141–SYS-QA-157, owner review 2026-12-24); detailed instrumentation, diagnostic schemas, resource/retention policies, technologies and verification remain pending. Section 3.11 is approved (SYS-QA-158–SYS-QA-174, owner review 2026-12-25); supported environment matrix, hardware/runtime compatibility evidence, deployment technologies, configuration, installation, transfer, upgrade and verification details remain pending. Section 3.12 is approved (SYS-CON-001–SYS-CON-023, owner review 2026-12-27); detailed realization, enforcement, technology choices and evidence remain pending. Section 3.13 is approved (D01-26–D01-38, owner review 2026-12-27); Section 3 is complete at the approved requirements and architectural-driver policy level, with detailed characterization, feasibility, realization and acceptance evidence pending. Section 4.1 is approved (D01-39–D01-44, owner review 2026-12-27), including system context and software/deployment boundary viewpoints; detailed actor, dependency, ownership and environmental design remains pending. Section 4.2 is approved (D01-45–D01-51, owner review 2026-12-27), including human actor, authority and identity boundaries; detailed authentication, permissions and administration mechanisms remain pending. Section 4.3 is approved (D01-52–D01-59, owner review 2026-12-27), including logical external-system inventory, conditional dependencies and capability-criticality policy; detailed ownership, responsibilities, technology, placement and compatibility evidence remain pending. Section 4.4 is approved (D01-60–D01-67, owner review 2026-12-27), including formal responsibility classification, canonical application ownership, delegated memory and inference behavior, independent clients, environmental responsibilities, cross-boundary accountability and exclusions; detailed dependency assurances, environmental assumptions and realization remain pending. Section 4.5 is approved (D01-68–D01-78, owner review 2026-12-27), including dependency guarantees, cross-boundary failure and recovery, compatibility and evidence-based conformance; dependency-specific feasibility, realization, environmental assumptions and acceptance evidence remain pending. Section 4.6 is approved (D01-79–D01-89, owner review 2026-12-27), including platform and resource assumptions, workload profiles, verified acceleration, conditional connectivity, host trust, storage/recovery, time and lifecycle assumptions, provisioning and readiness. Section 4 is complete at the system-context and boundary level (D01-39–D01-89); detailed compatibility, security, technology, deployment and realization evidence remains pending. Sections 5–13 are now consolidated into linked architecture modules for coherent owner baseline review; December 30 confirmed decisions and the December 31 D00-14 governance amendment are recorded. Overall architecture approval, provider/platform feasibility and implementation authorization remain pending. Only explicitly approved requirements and decisions are authoritative; explanatory scenarios, headings and unfinished entries do not expand scope. No implementation work is authorized by this document's current revision.
 
 ## Contents
 
@@ -56,15 +56,15 @@ The primary consumers are agents responsible for architecture, downstream softwa
 
 The SAD MUST communicate system-level obligations explicitly enough for agents to identify what is required, prohibited, delegated or unresolved. It MUST NOT prescribe internal implementation decisions that are neither system-level concerns nor necessary to preserve an approved architectural constraint.
 
-One system architecture governs the backend and the future CLI/TUI and web software designs. The backend SDD will be developed first; the other SDDs are deferred. Describing context and shared interface boundaries for clients does not authorize their implementation.
+One system architecture governs the backend and the future CLI/TUI and web software designs. The backend is the current design and delivery scope; future client designs are deferred. Under D00-14, references to an SDD in previously approved source requirements mean the necessary downstream design and contract artifacts, not a comprehensive upfront SDD prerequisite. Describing context and shared interface boundaries for clients does not authorize their implementation.
 
 ### 0.3 Specification authority
 
-The shared conventions in [SDD Section 0 — Document Governance](../design/backend/00-document-governance.md) apply to this document. That section governs normative interpretation, authority, changes, conflict handling, design autonomy, verification and the broader design-development roadmap.
+The shared conventions in [Backend architecture and outcome-design governance](../design/backend/00-document-governance.md) apply to this document. That section governs normative interpretation, authority, changes, conflict handling, design autonomy, verification and the broader design-development roadmap.
 
 Authority is allocated by subject matter, not by a simplistic rule that one artifact overrides all others.
 
-| Concern | SAD authority | Downstream SDD / contract authority |
+| Concern | SAD authority | Downstream outcome design / contract authority |
 |---|---|---|
 | Product scope and system requirements | Defines the supported product capabilities, exclusions and system-wide obligations. | Specifies how the allocated capabilities and obligations are realized. |
 | Architectural boundaries | Defines high-level subsystems, external systems, system responsibilities and dependency constraints. | Defines software architecture, internal components and permitted dependencies. |
@@ -164,7 +164,7 @@ The canonical design documents establish the requirements. Derived mappings, ver
 
 ### 0.5 Document relationships
 
-The SAD is maintained initially as one Markdown document, physically separate from downstream SDDs. The intended logical organization is:
+The SAD is one logical architecture: Sections 0–4 retain exact system requirement and decision text in this file; Sections 5–13 link to [composed domain and shared architecture modules](composition/README.md) and selective source locators. The historical organizational diagram below describes scope, not a required comprehensive downstream SDD.
 
 ```text
 docs/
@@ -179,7 +179,7 @@ docs/
 └── verification/
 ```
 
-The diagram shows intended documentation locations, not an authorization to reorganize the current repository. The paths for future client SDDs are illustrative until those design deliverables are developed.
+The composition index is the concise entry point for selectively loading architecture by responsibility, with traceability to complete approved source requirements. The diagram is historical; future clients and their design remain deferred.
 
 The SAD is divided into four parts: system foundations (Sections 0–3), system architecture (Sections 4–8), infrastructure and operations (Sections 9–11), and evolution and architectural governance (Sections 12–13).
 
@@ -187,7 +187,7 @@ The SAD is divided into four parts: system foundations (Sections 0–3), system 
 
 #### 0.6.1 Approved Phase 1 structure decisions
 
-The owner approved the following decisions with no additional considerations.
+The historical decisions below were owner-approved with no additional considerations. D00-14 and the December 30 composable-architecture direction amend the physical-document and downstream-SDD interpretations in D01-01–03, D01-06 and D01-08; one logical system architecture, source authority, stable identifiers and coherent architecture approval remain binding. Preserve original wording for traceability.
 
 | Decision | Approved direction |
 |---|---|
@@ -215,10 +215,9 @@ The owner approved the following decisions with no additional considerations.
 
 Iteration between sections is permitted when discoveries require architectural refinement. Reconcile upstream and downstream decisions using approved change control. Changes to approved design MUST follow Phase 0 governance.
 
-The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not authorize implementation or evaluation of the existing codebase in advance of the later design and gap-analysis phases.
+The status of an individual section or decision MUST be distinguishable from approval of the entire SAD. Completion of Phase 1 requires owner approval of the coherent system architecture before progression to Phase 2. Phase 1 completion does not itself authorize implementation or assessment. D00-14 replaces the intervening comprehensive software-design approval gate with authorized architecture-to-implementation assessment and outcome planning, followed by incremental agent-driven design.
 
-**Current next action:** Develop Section 5.1 — System architectural strategy, using finalized Sections 1–2, approved Section 3, approved Section 4 (D01-39–D01-89) and original Mimir design as reconciliation inputs. Evaluate and justify the overarching V1 architectural approach against mandatory constraints, prioritized quality attributes, canonical authority, provider composability, durable execution, asynchronous memory, Single Responsibility Principle, controlled dependencies, agent-oriented conformance and proportionate single-host deployment. Distinguish logical architecture from process/deployment placement and software-component design. Obtain owner review; leave formal subsystem inventory, responsibility allocation, dependency relationships, patterns, interface/data/security realization, technology selection, deployment and evidence to their allocated subsequent sections and backend SDD. Preserve all approved requirements, constraints and decisions. No unapproved technology selection or implementation scope.
-
+**Current next action:** Review the composed Sections 5–13 and the decision/evidence register for coherent Phase 1 baseline approval. Maintain the approved requirements and constraints, resolve actual conflicts, and distinguish pending provider/platform feasibility and measured release thresholds from already-approved policies. Refer to the [composition index](composition/README.md) and [D00-14 amendment](composition/governance-amendment.md). After architecture baseline approval and separate authorization, proceed to architecture-to-implementation assessment. No implementation, contract or provider change is authorized by this candidate.
 
 ## 1. Purpose, Vision and Scope
 
@@ -7400,171 +7399,171 @@ Proceed to Section 5.1 — System architectural strategy. Evaluate and justify a
 
 ## 5. System Decomposition and Architectural Strategy
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 5 architecture module](composition/shared/structure.md).
 
 *Section responsibility (authoring guidance, not normative design):* Establish system-level organization and structural constraints without prematurely designing internal software components. Distinguish a logical subsystem from an independently deployable unit and from a software component.
 
 ### 5.1 System architectural strategy
 
-*Pending:* Select and justify the overarching architectural approach.
+See the [composed architecture for Section 5.1](composition/shared/structure.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 5.2 Logical subsystem inventory
 
-*Pending:* Identify logical system responsibilities and canonical subsystem names.
+See the [composed architecture for Section 5.2](composition/shared/structure.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 5.3 Subsystem responsibilities
 
-*Pending:* Define each subsystem's purpose and owned obligations.
+See the [composed architecture for Section 5.3](composition/shared/structure.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 5.4 Responsibility ownership and boundaries
 
-*Pending:* Identify non-responsibilities, responsibility allocation and authoritative boundaries.
+See the [composed architecture for Section 5.4](composition/shared/structure.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 5.5 Inter-subsystem dependency relationships
 
-*Pending:* Define necessary, permitted and prohibited relationships.
+See the [composed architecture for Section 5.5](composition/shared/structure.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 5.6 System-level architectural patterns
 
-*Pending:* Establish architecturally significant system-wide patterns and their scope.
+See the [composed architecture for Section 5.6](composition/shared/structure.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 5.7 Architectural invariants
 
-*Pending:* Define structural properties that the system must preserve.
+See the [composed architecture for Section 5.7](composition/shared/structure.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 6. Integration and Communication Architecture
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 6 architecture module](composition/shared/integration.md).
 
 *Section responsibility (authoring guidance, not normative design):* Specify system interface boundaries, integration strategy and communication requirements. Detailed operation contracts and schemas belong to their assigned downstream specifications.
 
 ### 6.1 Integration principles
 
-*Pending:* Establish principles governing system integration.
+See the [composed architecture for Section 6.1](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.2 System interface inventory
 
-*Pending:* Catalog required system interfaces and endpoints of communication at system level.
+See the [composed architecture for Section 6.2](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.3 Communication protocols
 
-*Pending:* Establish approved communication and protocol strategies.
+See the [composed architecture for Section 6.3](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.4 Synchronous communication
 
-*Pending:* Define applicable synchronous interaction requirements.
+See the [composed architecture for Section 6.4](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.5 Asynchronous communication
 
-*Pending:* Define applicable asynchronous interaction requirements.
+See the [composed architecture for Section 6.5](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.6 Streaming communication
 
-*Pending:* Define applicable streaming communication requirements.
+See the [composed architecture for Section 6.6](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.7 Interface ownership
 
-*Pending:* Identify responsibility for each shared interface.
+See the [composed architecture for Section 6.7](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.8 Compatibility and versioning
 
-*Pending:* Define architectural compatibility and evolution constraints.
+See the [composed architecture for Section 6.8](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 6.9 Integration failure boundaries
 
-*Pending:* Establish failure containment, responsibility and expected outcomes across interfaces.
+See the [composed architecture for Section 6.9](composition/shared/integration.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 7. Data and Information Architecture
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 7 architecture module](composition/shared/data.md).
 
 *Section responsibility (authoring guidance, not normative design):* Define system-level information ownership, authority and lifecycle, distinct from database schemas and software-level persistence design.
 
 ### 7.1 Information domains
 
-*Pending:* Establish the categories of persistent and transient information.
+See the [composed architecture for Section 7.1](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.2 Authoritative data ownership
 
-*Pending:* Allocate responsibility for information and its mutation.
+See the [composed architecture for Section 7.2](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.3 Sources of truth
 
-*Pending:* Establish authoritative records and distinguish them from representations and projections.
+See the [composed architecture for Section 7.3](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.4 Data persistence strategy
 
-*Pending:* Define persistence obligations and architectural storage strategy.
+See the [composed architecture for Section 7.4](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.5 Information flow
 
-*Pending:* Define movement and ownership transitions across systems.
+See the [composed architecture for Section 7.5](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.6 Derived and replicated data
 
-*Pending:* Define architectural constraints on derived, copied and indexed data.
+See the [composed architecture for Section 7.6](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.7 Consistency and integrity requirements
 
-*Pending:* Establish required consistency and integrity outcomes.
+See the [composed architecture for Section 7.7](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.8 Data lifecycle
 
-*Pending:* Define retention, operational cleanup and lifecycle constraints consistent with D01-25; permanent user-data deletion and purge are deferred.
+See the [composed architecture for Section 7.8](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 7.9 Data portability
 
-*Pending:* Establish required portability and transfer boundaries.
+See the [composed architecture for Section 7.9](composition/shared/data.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 8. Security and Trust Architecture
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 8 architecture module](composition/shared/security.md).
 
-*Section responsibility (authoring guidance, not normative design):* Define security objectives, trust boundaries and protection obligations. Mechanisms are specified in the applicable SDDs.
+*Section responsibility (authoring guidance, not normative design):* Define security objectives, trust boundaries and protection obligations. Mechanisms are specified in the applicable outcome design artifacts.
 
 ### 8.1 Security objectives
 
-*Pending:* Establish security properties and implications for system requirements.
+See the [composed architecture for Section 8.1](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.2 Trust boundaries
 
-*Pending:* Identify trust zones, principals and crossings.
+See the [composed architecture for Section 8.2](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.3 Threat model
 
-*Pending:* Identify assets, threats, assumptions and system-level mitigations.
+See the [composed architecture for Section 8.3](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.4 Identity and authentication strategy
 
-*Pending:* Establish system-level identity and authentication requirements.
+See the [composed architecture for Section 8.4](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.5 Authorization strategy
 
-*Pending:* Establish system-level access-control responsibilities.
+See the [composed architecture for Section 8.5](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.6 User and tenant isolation
 
-*Pending:* Establish isolation properties where applicable to approved scope.
+See the [composed architecture for Section 8.6](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.7 Data protection
 
-*Pending:* Establish required protections for system information.
+See the [composed architecture for Section 8.7](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.8 Secrets and credential management
 
-*Pending:* Establish system-level ownership and protection constraints.
+See the [composed architecture for Section 8.8](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.9 External dependency trust
 
-*Pending:* Establish trust assumptions and controls for external dependencies.
+See the [composed architecture for Section 8.9](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 8.10 AI-specific security concerns
 
-*Pending:* Establish trust and data-handling requirements for model-facing and retrieved content.
+See the [composed architecture for Section 8.10](composition/shared/security.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 9. Technology Architecture
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 9 architecture module](composition/shared/technology.md).
 
 *Section responsibility (authoring guidance, not normative design):* Establish approved technology selections and explain their fit to the requirements and architecture. Use the technology decision convention in Section 0.
 
@@ -7572,49 +7571,49 @@ Proceed to Section 5.1 — System architectural strategy. Evaluate and justify a
 
 Apply the approved provider-replacement and infrastructure-simplicity constraints in [Section 1.5](#15-system-scope) (D01-23–D01-24). Technology selections MUST distinguish V1 deliverables and later-version candidates, including required capabilities, feasibility evidence and acceptable replacement boundaries. No deferred technology becomes required in V1 solely because it is a possible future choice.
 
-*Pending:* Establish the complete decision criteria linked to architectural drivers.
+See the [composed architecture for Section 9.1](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.2 Programming languages and runtimes
 
-*Pending:* Evaluate and approve language and runtime roles.
+See the [composed architecture for Section 9.2](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.3 Application frameworks
 
-*Pending:* Evaluate and approve framework responsibilities and constraints.
+See the [composed architecture for Section 9.3](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.4 Relational persistence technologies
 
-*Pending:* Evaluate and approve relational persistence choices.
+See the [composed architecture for Section 9.4](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.5 Vector and retrieval technologies
 
-*Pending:* Evaluate and approve applicable retrieval and vector technologies.
+See the [composed architecture for Section 9.5](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.6 Managed-memory technologies
 
-*Pending:* Evaluate and approve applicable memory technology choices.
+See the [composed architecture for Section 9.6](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.7 Model inference technologies
 
-*Pending:* Evaluate and approve model execution technologies.
+See the [composed architecture for Section 9.7](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.8 Embedding technologies
 
-*Pending:* Evaluate and approve applicable embedding technologies.
+See the [composed architecture for Section 9.8](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.9 Container and deployment technologies
 
-*Pending:* Evaluate and approve deployment technologies.
+See the [composed architecture for Section 9.9](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.10 Dependency and version compatibility
 
-*Pending:* Establish version, dependency and interoperability constraints.
+See the [composed architecture for Section 9.10](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.11 Technology lifecycle and replacement
 
 D01-23 requires independently replaceable inference and managed-memory providers, including the possibility of a later Mimir-owned implementation. Establish the provider-neutral contracts, compatibility and controlled migration/portability obligations here and in Section 12; do not presume that every provider is interchangeable without validated data migration or capability adaptation.
 
-*Pending:* Establish technology substitution boundaries and lifecycle expectations.
+See the [composed architecture for Section 9.11](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 9.12 V1 technology deliverables and potential later-version extensions
 
@@ -7622,172 +7621,172 @@ D01-23 requires independently replaceable inference and managed-memory providers
 
 | Concern | V1 deliverable/selection | Evidence and constraints | Replacement/evolution boundary | Potential later extension (non-normative) |
 |---|---|---|---|---|
-| Model inference, memory, storage, deployment and other significant technology concerns | Pending selection | Pending verification design | See the approved constraints in Section 1.5; details pending | Evaluate only if justified by future requirements |
+| Model inference, memory, storage, deployment and other significant technology concerns | See composed technology roles | Evidence explicitly tracked in the module | Independently replaceable provider boundaries and controlled migration | Evaluate only if justified by future requirements |
 
-*Pending:* Populate the technology delivery/evolution view after Sections 9.1–9.11 have been designed. This section is not an implementation roadmap; task-level deliverables follow the SDD and implementation planning phases.
+See the [composed architecture for Section 9.12](composition/shared/technology.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 10. Deployment Architecture
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 10 architecture module](composition/shared/deployment.md).
 
 *Section responsibility (authoring guidance, not normative design):* Define physical deployment topology, runtime resources and environment boundaries, separate from concrete deployment configuration.
 
 ### 10.1 Supported deployment environments
 
-*Pending:* Establish supported operating and hosting environments.
+See the [composed architecture for Section 10.1](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.2 Deployment topology
 
 D01-24 requires a simple single-host V1 deployment; distributed orchestration and Kubernetes are excluded. D01-22 restricts client-facing inbound access to loopback. The exact topology and packaging remain pending; remote inference does not require public inbound exposure.
 
-*Pending:* Establish physical runtime topology and placement.
+See the [composed architecture for Section 10.2](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.3 Deployable unit inventory
 
-*Pending:* Identify units that can be deployed independently.
+See the [composed architecture for Section 10.3](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.4 Network topology
 
-*Pending:* Establish network connectivity and exposure boundaries.
+See the [composed architecture for Section 10.4](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.5 Persistent storage topology
 
-*Pending:* Establish placement and ownership of storage resources.
+See the [composed architecture for Section 10.5](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.6 Resource allocation
 
-*Pending:* Establish architectural resource requirements and boundaries.
+See the [composed architecture for Section 10.6](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.7 Hardware acceleration
 
-*Pending:* Establish approved hardware acceleration capabilities and constraints.
+See the [composed architecture for Section 10.7](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.8 Environment configuration
 
-*Pending:* Establish environment-level configuration ownership and requirements.
+See the [composed architecture for Section 10.8](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.9 Deployment isolation
 
-*Pending:* Establish required runtime and infrastructure isolation.
+See the [composed architecture for Section 10.9](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 10.10 Deployment lifecycle
 
-*Pending:* Establish installation, upgrade and removal boundaries at system level.
+See the [composed architecture for Section 10.10](composition/shared/deployment.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 11. Operational Resilience and Lifecycle
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 11 architecture module](composition/shared/resilience.md).
 
 *Section responsibility (authoring guidance, not normative design):* Define operational outcomes and system-level failure behavior. Leave detailed recovery mechanisms and operating procedures to downstream designs.
 
 ### 11.1 System startup and shutdown
 
-*Pending:* Define system lifecycle outcomes and readiness obligations.
+See the [composed architecture for Section 11.1](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.2 Dependency availability
 
-*Pending:* Establish required dependency readiness and availability expectations.
+See the [composed architecture for Section 11.2](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.3 Failure domains
 
-*Pending:* Identify failure boundaries and required containment.
+See the [composed architecture for Section 11.3](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.4 Degraded operation
 
-*Pending:* Determine required behavior when dependencies or capabilities are unavailable.
+See the [composed architecture for Section 11.4](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.5 Recovery objectives
 
-*Pending:* Establish measurable or objectively verifiable recovery and continuity objectives.
+See the [composed architecture for Section 11.5](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.6 Backup and restoration
 
-*Pending:* Establish required backup and restoration scope and integrity.
+See the [composed architecture for Section 11.6](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.7 System upgrade and migration
 
-*Pending:* Establish compatibility and migration obligations.
+See the [composed architecture for Section 11.7](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.8 Operational monitoring
 
-*Pending:* Establish system-level visibility and monitoring outcomes.
+See the [composed architecture for Section 11.8](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 11.9 Administrative responsibilities
 
-*Pending:* Allocate system-level operational responsibilities.
+See the [composed architecture for Section 11.9](composition/shared/resilience.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 12. Extensibility and Architectural Evolution
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 12 architecture module](composition/shared/conformance.md).
 
 *Section responsibility (authoring guidance, not normative design):* Define deliberate extension and change boundaries without authorizing future functionality.
 
 ### 12.1 Extensibility objectives
 
-*Pending:* Identify types of change the architecture should accommodate.
+See the [composed architecture for Section 12.1](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 12.2 Approved extension boundaries
 
-*Pending:* Establish the boundaries intended to permit extension.
+See the [composed architecture for Section 12.2](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 12.3 Provider replacement
 
 Apply the independent provider composability requirement (D01-23 in Section 1.5) and technology replacement boundaries in Section 9. Any replacement design must preserve user ownership, validated capability contracts and lifecycle obligations, and account for provider-specific persisted state and migration feasibility.
 
-*Pending:* Establish provider substitution and coupling constraints where applicable.
+See the [composed architecture for Section 12.3](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 12.4 Client extensibility
 
-*Pending:* Establish client evolution boundaries without specifying client implementations.
+See the [composed architecture for Section 12.4](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 12.5 Future deployment models
 
 D01-24 requires simple V1 infrastructure and a deliberate distinction between V1 deliverables and possible future deployment technologies. A cloud-hosted family service and Kubernetes or other distributed orchestration are potential later concerns, not committed capabilities or current installation prerequisites.
 
-*Pending:* Identify intended future deployment possibilities, architectural drivers and necessary constraints.
+See the [composed architecture for Section 12.5](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 12.6 Deferred capabilities
 
-*Pending:* Record deferred features and necessary architectural accommodation, if approved.
+See the [composed architecture for Section 12.6](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 12.7 Architectural evolution constraints
 
-*Pending:* Establish limits and approval conditions for future structural change.
+See the [composed architecture for Section 12.7](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ## 13. Architectural Conformance and Verification
 
-**Status:** Pending design and owner review.
+**Status:** Composed for coherent owner baseline review; already approved source policies retain their status. See [Section 13 architecture module](composition/shared/conformance.md).
 
-*Section responsibility (authoring guidance, not normative design):* Establish system-level conformance criteria, traceable requirement allocation and evidence obligations, complementary to the backend SDD's software-level architectural verification.
+*Section responsibility (authoring guidance, not normative design):* Establish system-level conformance criteria, traceable requirement allocation and evidence obligations, complementary to the incremental outcome design and software-level architectural verification.
 
 ### 13.1 System requirement traceability
 
-*Pending:* Define or reference the derived traceability mapping for approved system requirements.
+See the [composed architecture for Section 13.1](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 13.2 Requirement allocation
 
-*Pending:* Reconcile system requirements with responsible subsystems and downstream design obligations.
+See the [composed architecture for Section 13.2](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 13.3 Downstream design conformance
 
-*Pending:* Define how downstream SDDs will be assessed against system requirements and constraints.
+See the [composed architecture for Section 13.3](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 13.4 Architectural verification methods
 
-*Pending:* Identify appropriate independent reviews, automated fitness checks and other system-level verification methods. Define traceable risk-based selection and escalation, independent evidence review/reuse and agentic development efficiency rules in accordance with Section 3.1, without weakening mandatory verification.
+See the [composed architecture for Section 13.4](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 13.5 System-level acceptance criteria
 
-*Pending:* Establish acceptance outcomes and evidence derived from approved requirements, including the Stage B reference environment, measured baseline, owner-approved numerical thresholds and controlled/real-provider release evidence in Section 3.1.
+See the [composed architecture for Section 13.5](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 13.6 Architecture decision records
 
-*Pending:* Reference authorized decisions and reconcile them with canonical SAD sections.
+See the [composed architecture for Section 13.6](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 13.7 Open architectural decisions
 
-*Pending:* Track unresolved architectural decisions, affected sections and prerequisites for resolution.
+See the [composed architecture for Section 13.7](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.
 
 ### 13.8 Architecture baseline approval
 
-*Pending:* Record completeness, feasibility, consistency, traceability and owner disposition of the approved baseline.
+See the [composed architecture for Section 13.8](composition/shared/conformance.md). Refer to exact governing requirements and the [decision/evidence register](composition/decisions.md) for pending feasibility or owner disposition.

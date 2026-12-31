@@ -1,0 +1,5507 @@
+{
+  "format_version": 1,
+  "status": "canonical_architecture_candidate_pending_owner_baseline",
+  "source_repository": "zimmerj271/mimir",
+  "source_ref": "feature/agent-oriented-design",
+  "sources": {
+    "sad": {
+      "path": "docs/architecture/system-architecture.md",
+      "blob": "cde5edfac885f40bae0b240b8755aa26f7e3d5c8",
+      "line_count": 7792
+    },
+    "governance": {
+      "path": "docs/design/backend/00-document-governance.md",
+      "blob": "ecee0fc97c25ca3aa2d93cc07db5fb74a96e9409",
+      "line_count": 361
+    }
+  },
+  "requirements": {
+    "SYS-FR-001": {
+      "source": "sad",
+      "start": 539,
+      "end": 546,
+      "title": "User resource isolation",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-002": {
+      "source": "sad",
+      "start": 547,
+      "end": 554,
+      "title": "Persistent user identity",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-003": {
+      "source": "sad",
+      "start": 555,
+      "end": 562,
+      "title": "Administrative account provisioning",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-004": {
+      "source": "sad",
+      "start": 563,
+      "end": 570,
+      "title": "Independent Mimir authentication",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-005": {
+      "source": "sad",
+      "start": 571,
+      "end": 578,
+      "title": "Personal account inspection and preferences",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-006": {
+      "source": "sad",
+      "start": 579,
+      "end": 586,
+      "title": "Persistent authenticated sessions",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-007": {
+      "source": "sad",
+      "start": 587,
+      "end": 594,
+      "title": "Session expiration and silent renewal",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-008": {
+      "source": "sad",
+      "start": 595,
+      "end": 602,
+      "title": "Session inspection and concurrent use",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-009": {
+      "source": "sad",
+      "start": 603,
+      "end": 610,
+      "title": "Logout and session revocation",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-010": {
+      "source": "sad",
+      "start": 611,
+      "end": 618,
+      "title": "Account disablement and reactivation",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-011": {
+      "source": "sad",
+      "start": 619,
+      "end": 626,
+      "title": "Password management and recovery",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-012": {
+      "source": "sad",
+      "start": 627,
+      "end": 635,
+      "title": "Account deletion initiation",
+      "section": "2.1",
+      "status": "deferred",
+      "primary_module": "identity"
+    },
+    "SYS-FR-013": {
+      "source": "sad",
+      "start": 636,
+      "end": 643,
+      "title": "Separation of application and provider identities",
+      "section": "2.1",
+      "status": "approved_active",
+      "primary_module": "identity"
+    },
+    "SYS-FR-014": {
+      "source": "sad",
+      "start": 681,
+      "end": 688,
+      "title": "Project management",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-015": {
+      "source": "sad",
+      "start": 689,
+      "end": 696,
+      "title": "Project-specific instructions",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-016": {
+      "source": "sad",
+      "start": 697,
+      "end": 704,
+      "title": "Persistent conversation creation",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-017": {
+      "source": "sad",
+      "start": 705,
+      "end": 712,
+      "title": "Conversation project association and reassignment",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-018": {
+      "source": "sad",
+      "start": 713,
+      "end": 720,
+      "title": "Project deletion",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-019": {
+      "source": "sad",
+      "start": 721,
+      "end": 728,
+      "title": "Conversation metadata and discovery",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-020": {
+      "source": "sad",
+      "start": 729,
+      "end": 736,
+      "title": "Canonical conversation history",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-021": {
+      "source": "sad",
+      "start": 737,
+      "end": 744,
+      "title": "Durable message persistence",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-022": {
+      "source": "sad",
+      "start": 745,
+      "end": 752,
+      "title": "Conversation archiving and restoration",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-023": {
+      "source": "sad",
+      "start": 753,
+      "end": 760,
+      "title": "Independent conversation branching",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-024": {
+      "source": "sad",
+      "start": 761,
+      "end": 768,
+      "title": "Historical user message editing",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-025": {
+      "source": "sad",
+      "start": 769,
+      "end": 776,
+      "title": "Assistant response regeneration",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-026": {
+      "source": "sad",
+      "start": 777,
+      "end": 784,
+      "title": "Concurrent conversation integrity",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-027": {
+      "source": "sad",
+      "start": 785,
+      "end": 792,
+      "title": "Idempotent conversation operations",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-028": {
+      "source": "sad",
+      "start": 793,
+      "end": 801,
+      "title": "Conversation and dependent-branch deletion",
+      "section": "2.2",
+      "status": "deferred",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-029": {
+      "source": "sad",
+      "start": 802,
+      "end": 809,
+      "title": "Independence of conversation and managed-memory lifecycles",
+      "section": "2.2",
+      "status": "approved_active",
+      "primary_module": "conversations"
+    },
+    "SYS-FR-030": {
+      "source": "sad",
+      "start": 876,
+      "end": 883,
+      "title": "Provider-neutral model inference",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-031": {
+      "source": "sad",
+      "start": 884,
+      "end": 891,
+      "title": "First-class local inference",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-032": {
+      "source": "sad",
+      "start": 892,
+      "end": 899,
+      "title": "Fully local operating mode",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-033": {
+      "source": "sad",
+      "start": 900,
+      "end": 907,
+      "title": "First-class remote inference",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-034": {
+      "source": "sad",
+      "start": 908,
+      "end": 915,
+      "title": "Subscription-backed remote inference",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-035": {
+      "source": "sad",
+      "start": 916,
+      "end": 923,
+      "title": "Usage-based remote inference",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-036": {
+      "source": "sad",
+      "start": 924,
+      "end": 931,
+      "title": "User-owned provider connection management",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-037": {
+      "source": "sad",
+      "start": 932,
+      "end": 939,
+      "title": "Provider credential and entitlement isolation",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-038": {
+      "source": "sad",
+      "start": 940,
+      "end": 947,
+      "title": "Model discovery and capability inspection",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-039": {
+      "source": "sad",
+      "start": 948,
+      "end": 955,
+      "title": "Explicit model selection and personal defaults",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-040": {
+      "source": "sad",
+      "start": 956,
+      "end": 963,
+      "title": "Model capability and configuration validation",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-041": {
+      "source": "sad",
+      "start": 964,
+      "end": 971,
+      "title": "Explicit provider switching and fallback",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-042": {
+      "source": "sad",
+      "start": 972,
+      "end": 979,
+      "title": "Independent model workload configuration",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-043": {
+      "source": "sad",
+      "start": 980,
+      "end": 987,
+      "title": "Remote inference data boundaries",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-044": {
+      "source": "sad",
+      "start": 988,
+      "end": 995,
+      "title": "Streaming model generation",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-045": {
+      "source": "sad",
+      "start": 996,
+      "end": 1003,
+      "title": "Model generation cancellation",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-046": {
+      "source": "sad",
+      "start": 1004,
+      "end": 1011,
+      "title": "Inference failure reporting and retry safety",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-047": {
+      "source": "sad",
+      "start": 1012,
+      "end": 1019,
+      "title": "Inference provenance and usage reporting",
+      "section": "2.3",
+      "status": "approved_active",
+      "primary_module": "inference"
+    },
+    "SYS-FR-048": {
+      "source": "sad",
+      "start": 1126,
+      "end": 1133,
+      "title": "Independent working-context assembly",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-049": {
+      "source": "sad",
+      "start": 1134,
+      "end": 1141,
+      "title": "Authorized context source selection",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-050": {
+      "source": "sad",
+      "start": 1142,
+      "end": 1149,
+      "title": "Instruction precedence",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-051": {
+      "source": "sad",
+      "start": 1150,
+      "end": 1157,
+      "title": "Branch-aware conversation history selection",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-052": {
+      "source": "sad",
+      "start": 1158,
+      "end": 1165,
+      "title": "Managed-memory context retrieval",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-053": {
+      "source": "sad",
+      "start": 1166,
+      "end": 1173,
+      "title": "Standalone inference context",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-054": {
+      "source": "sad",
+      "start": 1174,
+      "end": 1181,
+      "title": "Context consistency during execution",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-055": {
+      "source": "sad",
+      "start": 1182,
+      "end": 1189,
+      "title": "Model-aware context budgeting",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-056": {
+      "source": "sad",
+      "start": 1190,
+      "end": 1197,
+      "title": "Mandatory context preservation",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-057": {
+      "source": "sad",
+      "start": 1198,
+      "end": 1205,
+      "title": "Prioritized optional context allocation",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-058": {
+      "source": "sad",
+      "start": 1206,
+      "end": 1213,
+      "title": "Coherent context units and duplicate suppression",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-059": {
+      "source": "sad",
+      "start": 1214,
+      "end": 1221,
+      "title": "Deterministic context assembly",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-060": {
+      "source": "sad",
+      "start": 1222,
+      "end": 1229,
+      "title": "Context source and instruction integrity",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-061": {
+      "source": "sad",
+      "start": 1230,
+      "end": 1237,
+      "title": "Context degradation and unavailable information",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-062": {
+      "source": "sad",
+      "start": 1238,
+      "end": 1245,
+      "title": "Context provenance and diagnostics",
+      "section": "2.4",
+      "status": "approved_active",
+      "primary_module": "context"
+    },
+    "SYS-FR-063": {
+      "source": "sad",
+      "start": 1358,
+      "end": 1365,
+      "title": "Provider-neutral memory integration",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-064": {
+      "source": "sad",
+      "start": 1366,
+      "end": 1373,
+      "title": "Provider-managed extraction and consolidation",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-065": {
+      "source": "sad",
+      "start": 1374,
+      "end": 1381,
+      "title": "Durable managed-memory persistence",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-066": {
+      "source": "sad",
+      "start": 1382,
+      "end": 1389,
+      "title": "Managed-memory ownership and isolation",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-067": {
+      "source": "sad",
+      "start": 1390,
+      "end": 1397,
+      "title": "Eligible committed-turn ingestion",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-068": {
+      "source": "sad",
+      "start": 1398,
+      "end": 1405,
+      "title": "Durable asynchronous memory ingestion",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-069": {
+      "source": "sad",
+      "start": 1406,
+      "end": 1413,
+      "title": "Ordered memory mutation processing",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-070": {
+      "source": "sad",
+      "start": 1414,
+      "end": 1421,
+      "title": "Reliable ingestion delivery and reconciliation",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-071": {
+      "source": "sad",
+      "start": 1422,
+      "end": 1429,
+      "title": "Independent memory workload execution",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-072": {
+      "source": "sad",
+      "start": 1430,
+      "end": 1437,
+      "title": "Semantic memory retrieval",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-073": {
+      "source": "sad",
+      "start": 1438,
+      "end": 1445,
+      "title": "Cross-project memory relevance",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-074": {
+      "source": "sad",
+      "start": 1446,
+      "end": 1453,
+      "title": "Memory identity and provenance",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-075": {
+      "source": "sad",
+      "start": 1454,
+      "end": 1461,
+      "title": "Consistent embedding configuration",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-076": {
+      "source": "sad",
+      "start": 1462,
+      "end": 1469,
+      "title": "User-owned memory browsing",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-077": {
+      "source": "sad",
+      "start": 1470,
+      "end": 1477,
+      "title": "Individual managed-memory deletion",
+      "section": "2.5",
+      "status": "deferred",
+      "primary_module": "memory"
+    },
+    "SYS-FR-078": {
+      "source": "sad",
+      "start": 1478,
+      "end": 1485,
+      "title": "Memory deletion and ingestion consistency",
+      "section": "2.5",
+      "status": "deferred",
+      "primary_module": "memory"
+    },
+    "SYS-FR-079": {
+      "source": "sad",
+      "start": 1486,
+      "end": 1493,
+      "title": "Full user memory purge",
+      "section": "2.5",
+      "status": "deferred",
+      "primary_module": "memory"
+    },
+    "SYS-FR-080": {
+      "source": "sad",
+      "start": 1494,
+      "end": 1501,
+      "title": "Memory availability and processing observability",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-081": {
+      "source": "sad",
+      "start": 1502,
+      "end": 1509,
+      "title": "Managed-memory portability and recoverability",
+      "section": "2.5",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-FR-082": {
+      "source": "sad",
+      "start": 1560,
+      "end": 1567,
+      "title": "Unified durable inference execution",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-083": {
+      "source": "sad",
+      "start": 1568,
+      "end": 1575,
+      "title": "Atomic execution acceptance",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-084": {
+      "source": "sad",
+      "start": 1576,
+      "end": 1583,
+      "title": "Idempotent execution acceptance",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-085": {
+      "source": "sad",
+      "start": 1584,
+      "end": 1591,
+      "title": "Accepted-operation recovery",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-086": {
+      "source": "sad",
+      "start": 1592,
+      "end": 1599,
+      "title": "Authoritative execution lifecycle",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-087": {
+      "source": "sad",
+      "start": 1600,
+      "end": 1607,
+      "title": "Conversation execution exclusivity",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-088": {
+      "source": "sad",
+      "start": 1608,
+      "end": 1615,
+      "title": "Bounded execution concurrency and admission",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-089": {
+      "source": "sad",
+      "start": 1616,
+      "end": 1623,
+      "title": "Accepted execution configuration integrity",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-090": {
+      "source": "sad",
+      "start": 1624,
+      "end": 1631,
+      "title": "Client-independent execution",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-091": {
+      "source": "sad",
+      "start": 1632,
+      "end": 1639,
+      "title": "Durable provisional output checkpoints",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-092": {
+      "source": "sad",
+      "start": 1640,
+      "end": 1647,
+      "title": "Atomic successful execution finalization",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-093": {
+      "source": "sad",
+      "start": 1648,
+      "end": 1655,
+      "title": "Authoritative execution inspection",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-094": {
+      "source": "sad",
+      "start": 1656,
+      "end": 1663,
+      "title": "Recoverable streaming observation",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-095": {
+      "source": "sad",
+      "start": 1664,
+      "end": 1671,
+      "title": "Explicit and idempotent execution cancellation",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-096": {
+      "source": "sad",
+      "start": 1672,
+      "end": 1679,
+      "title": "Interrupted execution recovery",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-097": {
+      "source": "sad",
+      "start": 1680,
+      "end": 1687,
+      "title": "Bounded and safe inference retry",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-098": {
+      "source": "sad",
+      "start": 1688,
+      "end": 1695,
+      "title": "Durable background-work coordination",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-099": {
+      "source": "sad",
+      "start": 1696,
+      "end": 1703,
+      "title": "Exclusive execution claims and stale-worker protection",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-100": {
+      "source": "sad",
+      "start": 1704,
+      "end": 1711,
+      "title": "Background retry and reconciliation",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-101": {
+      "source": "sad",
+      "start": 1712,
+      "end": 1719,
+      "title": "Account lifecycle execution control",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-102": {
+      "source": "sad",
+      "start": 1720,
+      "end": 1727,
+      "title": "Provider connection lifecycle execution control",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-103": {
+      "source": "sad",
+      "start": 1728,
+      "end": 1735,
+      "title": "Controlled execution shutdown",
+      "section": "2.6",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-FR-104": {
+      "source": "sad",
+      "start": 1791,
+      "end": 1798,
+      "title": "Canonical client interface",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-105": {
+      "source": "sad",
+      "start": 1799,
+      "end": 1806,
+      "title": "Interface version and compatibility discovery",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-106": {
+      "source": "sad",
+      "start": 1807,
+      "end": 1814,
+      "title": "Authenticated client interaction",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-107": {
+      "source": "sad",
+      "start": 1815,
+      "end": 1822,
+      "title": "Canonical resource interaction coverage",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-108": {
+      "source": "sad",
+      "start": 1823,
+      "end": 1830,
+      "title": "Bounded and deterministic resource discovery",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-109": {
+      "source": "sad",
+      "start": 1831,
+      "end": 1838,
+      "title": "Canonical conversation resumption and execution discovery",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-110": {
+      "source": "sad",
+      "start": 1839,
+      "end": 1846,
+      "title": "Complete canonical history retrieval",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-111": {
+      "source": "sad",
+      "start": 1847,
+      "end": 1854,
+      "title": "Explicit inference target selection",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-112": {
+      "source": "sad",
+      "start": 1855,
+      "end": 1862,
+      "title": "Project-associated inference initiation",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-113": {
+      "source": "sad",
+      "start": 1863,
+      "end": 1870,
+      "title": "Independent client selection state",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-114": {
+      "source": "sad",
+      "start": 1871,
+      "end": 1878,
+      "title": "Text input and output integrity",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-115": {
+      "source": "sad",
+      "start": 1879,
+      "end": 1886,
+      "title": "Client-visible model and provider selection",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-116": {
+      "source": "sad",
+      "start": 1887,
+      "end": 1894,
+      "title": "Client-visible managed-memory browsing",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-117": {
+      "source": "sad",
+      "start": 1895,
+      "end": 1902,
+      "title": "Client-visible concurrency conflicts",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-118": {
+      "source": "sad",
+      "start": 1903,
+      "end": 1910,
+      "title": "Client-accessible operation recovery",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-119": {
+      "source": "sad",
+      "start": 1911,
+      "end": 1918,
+      "title": "Client-accessible execution observation and control",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-120": {
+      "source": "sad",
+      "start": 1919,
+      "end": 1926,
+      "title": "Authoritative client-visible execution outcomes",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-121": {
+      "source": "sad",
+      "start": 1927,
+      "end": 1934,
+      "title": "Structured and actionable interface errors",
+      "section": "2.7",
+      "status": "approved_active",
+      "primary_module": "client"
+    },
+    "SYS-FR-122": {
+      "source": "sad",
+      "start": 2010,
+      "end": 2017,
+      "title": "Data lifecycle classification",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-123": {
+      "source": "sad",
+      "start": 2018,
+      "end": 2025,
+      "title": "Durable canonical data retention",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-124": {
+      "source": "sad",
+      "start": 2026,
+      "end": 2033,
+      "title": "Bounded standalone inference retention",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-125": {
+      "source": "sad",
+      "start": 2034,
+      "end": 2041,
+      "title": "Bounded execution and diagnostic retention",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-126": {
+      "source": "sad",
+      "start": 2042,
+      "end": 2049,
+      "title": "Accepted-operation identity retention",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-127": {
+      "source": "sad",
+      "start": 2050,
+      "end": 2057,
+      "title": "Unresolved execution evidence preservation",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-128": {
+      "source": "sad",
+      "start": 2058,
+      "end": 2065,
+      "title": "Safe operational cleanup",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-129": {
+      "source": "sad",
+      "start": 2066,
+      "end": 2073,
+      "title": "Credential and authorization data lifecycle",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-130": {
+      "source": "sad",
+      "start": 2074,
+      "end": 2081,
+      "title": "Coordinated on-demand backup",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-131": {
+      "source": "sad",
+      "start": 2082,
+      "end": 2089,
+      "title": "Backup completeness and integrity",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-132": {
+      "source": "sad",
+      "start": 2090,
+      "end": 2097,
+      "title": "Backup confidentiality and protection",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-133": {
+      "source": "sad",
+      "start": 2098,
+      "end": 2105,
+      "title": "Controlled and validated restoration",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-134": {
+      "source": "sad",
+      "start": 2106,
+      "end": 2113,
+      "title": "Restored authorization integrity",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-135": {
+      "source": "sad",
+      "start": 2114,
+      "end": 2121,
+      "title": "Restored execution and ingestion consistency",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-136": {
+      "source": "sad",
+      "start": 2122,
+      "end": 2129,
+      "title": "Authorized data retrieval and export",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-137": {
+      "source": "sad",
+      "start": 2130,
+      "end": 2137,
+      "title": "Controlled persistent-state migration",
+      "section": "2.8",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-FR-138": {
+      "source": "sad",
+      "start": 2197,
+      "end": 2204,
+      "title": "Repeatable single-host installation",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-139": {
+      "source": "sad",
+      "start": 2205,
+      "end": 2212,
+      "title": "Deployment prerequisite and compatibility validation",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-140": {
+      "source": "sad",
+      "start": 2213,
+      "end": 2220,
+      "title": "Data-preserving installation lifecycle",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-141": {
+      "source": "sad",
+      "start": 2221,
+      "end": 2228,
+      "title": "Controlled schema and dependency upgrades",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-142": {
+      "source": "sad",
+      "start": 2229,
+      "end": 2236,
+      "title": "Validated deployment configuration",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-143": {
+      "source": "sad",
+      "start": 2237,
+      "end": 2244,
+      "title": "Deployment secret management",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-144": {
+      "source": "sad",
+      "start": 2245,
+      "end": 2252,
+      "title": "Local runtime and model provisioning",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-145": {
+      "source": "sad",
+      "start": 2253,
+      "end": 2260,
+      "title": "Deployment policy and workload configuration",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-146": {
+      "source": "sad",
+      "start": 2261,
+      "end": 2268,
+      "title": "Administrative account lifecycle management",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-147": {
+      "source": "sad",
+      "start": 2269,
+      "end": 2276,
+      "title": "Restricted administrative access and interfaces",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-148": {
+      "source": "sad",
+      "start": 2277,
+      "end": 2284,
+      "title": "Controlled service lifecycle",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-149": {
+      "source": "sad",
+      "start": 2285,
+      "end": 2292,
+      "title": "Service health and readiness reporting",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-150": {
+      "source": "sad",
+      "start": 2293,
+      "end": 2300,
+      "title": "Dependency health and degraded service reporting",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-151": {
+      "source": "sad",
+      "start": 2301,
+      "end": 2308,
+      "title": "Privacy-preserving operational logging and correlation",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-152": {
+      "source": "sad",
+      "start": 2309,
+      "end": 2316,
+      "title": "Lightweight operational metrics and resource visibility",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-153": {
+      "source": "sad",
+      "start": 2317,
+      "end": 2324,
+      "title": "Authorized maintenance and reconciliation",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-154": {
+      "source": "sad",
+      "start": 2325,
+      "end": 2332,
+      "title": "Administrative backup, restoration and migration",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-FR-155": {
+      "source": "sad",
+      "start": 2333,
+      "end": 2340,
+      "title": "Operational documentation and recovery guidance",
+      "section": "2.9",
+      "status": "approved_active",
+      "primary_module": "admin"
+    },
+    "SYS-QA-001": {
+      "source": "sad",
+      "start": 2462,
+      "end": 2469,
+      "title": "Reproducible performance measurement and attribution",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-002": {
+      "source": "sad",
+      "start": 2470,
+      "end": 2477,
+      "title": "Resource retrieval responsiveness",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-003": {
+      "source": "sad",
+      "start": 2478,
+      "end": 2485,
+      "title": "Durable request acceptance responsiveness",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-004": {
+      "source": "sad",
+      "start": 2486,
+      "end": 2493,
+      "title": "Execution scheduling responsiveness",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-005": {
+      "source": "sad",
+      "start": 2494,
+      "end": 2501,
+      "title": "Working-context preparation responsiveness",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-006": {
+      "source": "sad",
+      "start": 2502,
+      "end": 2509,
+      "title": "Incremental streaming delivery responsiveness",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-007": {
+      "source": "sad",
+      "start": 2510,
+      "end": 2517,
+      "title": "Execution observation and cancellation responsiveness",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-008": {
+      "source": "sad",
+      "start": 2518,
+      "end": 2525,
+      "title": "Durable finalization responsiveness",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-009": {
+      "source": "sad",
+      "start": 2526,
+      "end": 2533,
+      "title": "Interactive responsiveness during background processing",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-010": {
+      "source": "sad",
+      "start": 2534,
+      "end": 2541,
+      "title": "Bounded responsiveness under overload and dependency delay",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-011": {
+      "source": "sad",
+      "start": 2542,
+      "end": 2549,
+      "title": "Performance with large conversation histories",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-012": {
+      "source": "sad",
+      "start": 2550,
+      "end": 2557,
+      "title": "Local and remote inference performance characterization",
+      "section": "3.1",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-013": {
+      "source": "sad",
+      "start": 2600,
+      "end": 2607,
+      "title": "Reproducible resource consumption characterization",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-014": {
+      "source": "sad",
+      "start": 2608,
+      "end": 2615,
+      "title": "Economical baseline infrastructure footprint",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-015": {
+      "source": "sad",
+      "start": 2616,
+      "end": 2623,
+      "title": "Workload-specific resource configuration",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-016": {
+      "source": "sad",
+      "start": 2624,
+      "end": 2631,
+      "title": "Bounded compute and memory resource consumption",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-017": {
+      "source": "sad",
+      "start": 2632,
+      "end": 2639,
+      "title": "Efficient local model resource utilization",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-018": {
+      "source": "sad",
+      "start": 2640,
+      "end": 2647,
+      "title": "Resource-bounded background processing",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-019": {
+      "source": "sad",
+      "start": 2648,
+      "end": 2655,
+      "title": "Bounded transient memory utilization",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-020": {
+      "source": "sad",
+      "start": 2656,
+      "end": 2663,
+      "title": "Bounded shared runtime resources",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-021": {
+      "source": "sad",
+      "start": 2664,
+      "end": 2671,
+      "title": "Efficient persistent data representation",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-022": {
+      "source": "sad",
+      "start": 2672,
+      "end": 2679,
+      "title": "Storage capacity and exhaustion management",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-023": {
+      "source": "sad",
+      "start": 2680,
+      "end": 2688,
+      "title": "Efficient model token consumption",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-024": {
+      "source": "sad",
+      "start": 2689,
+      "end": 2696,
+      "title": "Efficient embedding generation and retrieval",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-025": {
+      "source": "sad",
+      "start": 2697,
+      "end": 2704,
+      "title": "Lightweight idle operation and operational overhead",
+      "section": "3.2",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-026": {
+      "source": "sad",
+      "start": 2781,
+      "end": 2788,
+      "title": "Defined operating scale and capacity characterization",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-027": {
+      "source": "sad",
+      "start": 2789,
+      "end": 2796,
+      "title": "Single-host vertical scalability",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-028": {
+      "source": "sad",
+      "start": 2797,
+      "end": 2804,
+      "title": "Concurrent user and client interaction",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-029": {
+      "source": "sad",
+      "start": 2805,
+      "end": 2812,
+      "title": "Independent inference concurrency",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-030": {
+      "source": "sad",
+      "start": 2813,
+      "end": 2820,
+      "title": "Contention-safe concurrent resource operations",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-031": {
+      "source": "sad",
+      "start": 2821,
+      "end": 2828,
+      "title": "Layered workload capacity constraints",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-032": {
+      "source": "sad",
+      "start": 2829,
+      "end": 2836,
+      "title": "Bounded overload admission",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-033": {
+      "source": "sad",
+      "start": 2837,
+      "end": 2844,
+      "title": "Downstream processing capacity preservation",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-034": {
+      "source": "sad",
+      "start": 2845,
+      "end": 2852,
+      "title": "Progress of independent eligible workloads",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-035": {
+      "source": "sad",
+      "start": 2853,
+      "end": 2860,
+      "title": "Owner-scoped memory-processing concurrency",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-036": {
+      "source": "sad",
+      "start": 2861,
+      "end": 2868,
+      "title": "Concurrent execution observation",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-037": {
+      "source": "sad",
+      "start": 2869,
+      "end": 2876,
+      "title": "Bounded persistence contention",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-038": {
+      "source": "sad",
+      "start": 2877,
+      "end": 2884,
+      "title": "Scalability with retained information growth",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-039": {
+      "source": "sad",
+      "start": 2885,
+      "end": 2892,
+      "title": "Evolution-compatible concurrency boundaries",
+      "section": "3.3",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-040": {
+      "source": "sad",
+      "start": 2944,
+      "end": 2951,
+      "title": "Single-host availability and recovery characterization",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-041": {
+      "source": "sad",
+      "start": 2952,
+      "end": 2959,
+      "title": "Capability-aware service readiness",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-042": {
+      "source": "sad",
+      "start": 2960,
+      "end": 2967,
+      "title": "Dependency failure containment",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-043": {
+      "source": "sad",
+      "start": 2968,
+      "end": 2975,
+      "title": "Internet-independent local operation",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-044": {
+      "source": "sad",
+      "start": 2976,
+      "end": 2983,
+      "title": "Explicit degraded-context behavior",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-045": {
+      "source": "sad",
+      "start": 2984,
+      "end": 2991,
+      "title": "Bounded failure detection and response",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-046": {
+      "source": "sad",
+      "start": 2992,
+      "end": 2999,
+      "title": "Controlled dependency recovery",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-047": {
+      "source": "sad",
+      "start": 3000,
+      "end": 3007,
+      "title": "Client and transport interruption resilience",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-048": {
+      "source": "sad",
+      "start": 3008,
+      "end": 3015,
+      "title": "Durable restart recovery",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-049": {
+      "source": "sad",
+      "start": 3016,
+      "end": 3023,
+      "title": "Safe retry and external execution ambiguity",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-050": {
+      "source": "sad",
+      "start": 3024,
+      "end": 3031,
+      "title": "Reliable asynchronous memory processing",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-051": {
+      "source": "sad",
+      "start": 3032,
+      "end": 3039,
+      "title": "Controlled shutdown and planned maintenance",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-052": {
+      "source": "sad",
+      "start": 3040,
+      "end": 3047,
+      "title": "Verified backup-based recoverability",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-053": {
+      "source": "sad",
+      "start": 3048,
+      "end": 3055,
+      "title": "Observable unresolved failures and authorized reconciliation",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-054": {
+      "source": "sad",
+      "start": 3056,
+      "end": 3063,
+      "title": "Reproducible fault and recovery verification",
+      "section": "3.4",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-055": {
+      "source": "sad",
+      "start": 3134,
+      "end": 3141,
+      "title": "Authoritative data ownership",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-056": {
+      "source": "sad",
+      "start": 3142,
+      "end": 3149,
+      "title": "Persistent identity and referential integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-057": {
+      "source": "sad",
+      "start": 3150,
+      "end": 3157,
+      "title": "Canonical content fidelity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-058": {
+      "source": "sad",
+      "start": 3158,
+      "end": 3165,
+      "title": "Immutable committed conversation history",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-059": {
+      "source": "sad",
+      "start": 3166,
+      "end": 3173,
+      "title": "Exact inherited branch consistency",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-060": {
+      "source": "sad",
+      "start": 3174,
+      "end": 3181,
+      "title": "Transactional mutation integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-061": {
+      "source": "sad",
+      "start": 3182,
+      "end": 3189,
+      "title": "Atomic acceptance and operation identity integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-062": {
+      "source": "sad",
+      "start": 3190,
+      "end": 3197,
+      "title": "Atomic inference finalization integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-063": {
+      "source": "sad",
+      "start": 3198,
+      "end": 3205,
+      "title": "Provisional and authoritative execution-state integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-064": {
+      "source": "sad",
+      "start": 3206,
+      "end": 3213,
+      "title": "Working-context consistency and provenance",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-065": {
+      "source": "sad",
+      "start": 3214,
+      "end": 3221,
+      "title": "Provider-managed memory integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-066": {
+      "source": "sad",
+      "start": 3222,
+      "end": 3229,
+      "title": "Cross-boundary ingestion consistency",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-067": {
+      "source": "sad",
+      "start": 3230,
+      "end": 3237,
+      "title": "Embedding and index compatibility integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-068": {
+      "source": "sad",
+      "start": 3238,
+      "end": 3245,
+      "title": "Durable persistence and non-destructive lifecycle integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-069": {
+      "source": "sad",
+      "start": 3246,
+      "end": 3253,
+      "title": "Consistent backup and restoration integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-070": {
+      "source": "sad",
+      "start": 3254,
+      "end": 3261,
+      "title": "Persistent-state migration and upgrade integrity",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-071": {
+      "source": "sad",
+      "start": 3262,
+      "end": 3269,
+      "title": "Integrity enforcement and verification",
+      "section": "3.5",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-QA-072": {
+      "source": "sad",
+      "start": 3324,
+      "end": 3331,
+      "title": "Explicit security and trust boundaries",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-073": {
+      "source": "sad",
+      "start": 3332,
+      "end": 3341,
+      "title": "Secure network exposure",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-074": {
+      "source": "sad",
+      "start": 3342,
+      "end": 3351,
+      "title": "Secure authentication and password protection",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-075": {
+      "source": "sad",
+      "start": 3352,
+      "end": 3361,
+      "title": "Secure session credentials and lifecycle",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-076": {
+      "source": "sad",
+      "start": 3362,
+      "end": 3369,
+      "title": "Default-deny resource authorization",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-077": {
+      "source": "sad",
+      "start": 3370,
+      "end": 3379,
+      "title": "Least-privilege persistence access",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-078": {
+      "source": "sad",
+      "start": 3380,
+      "end": 3389,
+      "title": "Managed-memory security isolation",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-079": {
+      "source": "sad",
+      "start": 3390,
+      "end": 3397,
+      "title": "User-owned remote credential protection",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-080": {
+      "source": "sad",
+      "start": 3398,
+      "end": 3407,
+      "title": "Deployment secret protection and separation",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-081": {
+      "source": "sad",
+      "start": 3408,
+      "end": 3428,
+      "title": "Persistent information confidentiality",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-082": {
+      "source": "sad",
+      "start": 3429,
+      "end": 3438,
+      "title": "Protected remote communications",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-083": {
+      "source": "sad",
+      "start": 3439,
+      "end": 3448,
+      "title": "Local-only privacy enforcement",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-084": {
+      "source": "sad",
+      "start": 3449,
+      "end": 3458,
+      "title": "Controlled input, output and integration boundaries",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-085": {
+      "source": "sad",
+      "start": 3459,
+      "end": 3468,
+      "title": "Isolation of untrusted AI content",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-086": {
+      "source": "sad",
+      "start": 3469,
+      "end": 3478,
+      "title": "Privacy-preserving operational information",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-087": {
+      "source": "sad",
+      "start": 3479,
+      "end": 3488,
+      "title": "Restricted administrative authority",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-088": {
+      "source": "sad",
+      "start": 3489,
+      "end": 3498,
+      "title": "Security-preserving lifecycle and recovery",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-089": {
+      "source": "sad",
+      "start": 3499,
+      "end": 3508,
+      "title": "Resource abuse and security failure containment",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-090": {
+      "source": "sad",
+      "start": 3509,
+      "end": 3518,
+      "title": "Security conformance and verification",
+      "section": "3.6",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-QA-091": {
+      "source": "sad",
+      "start": 3576,
+      "end": 3598,
+      "title": "Cohesive architectural decomposition",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-092": {
+      "source": "sad",
+      "start": 3599,
+      "end": 3608,
+      "title": "Explicit and controlled dependency relationships",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-093": {
+      "source": "sad",
+      "start": 3609,
+      "end": 3618,
+      "title": "Separation of application and infrastructure concerns",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-094": {
+      "source": "sad",
+      "start": 3619,
+      "end": 3628,
+      "title": "Explicit component composition and dependency management",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-095": {
+      "source": "sad",
+      "start": 3629,
+      "end": 3638,
+      "title": "Canonical ownership of application behavior",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-096": {
+      "source": "sad",
+      "start": 3639,
+      "end": 3648,
+      "title": "Explicit and typed component contracts",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-097": {
+      "source": "sad",
+      "start": 3649,
+      "end": 3656,
+      "title": "Explicit behavioral and lifecycle representation",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-098": {
+      "source": "sad",
+      "start": 3657,
+      "end": 3666,
+      "title": "Consistent software organization and coding conventions",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-099": {
+      "source": "sad",
+      "start": 3667,
+      "end": 3676,
+      "title": "Localized and understandable change impact",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-100": {
+      "source": "sad",
+      "start": 3677,
+      "end": 3699,
+      "title": "Proportionate complexity and justified abstraction",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-101": {
+      "source": "sad",
+      "start": 3700,
+      "end": 3709,
+      "title": "Maintainable configuration ownership",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-102": {
+      "source": "sad",
+      "start": 3710,
+      "end": 3719,
+      "title": "Reproducible dependency and toolchain management",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-103": {
+      "source": "sad",
+      "start": 3720,
+      "end": 3729,
+      "title": "Maintainable authoritative design artifacts",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-104": {
+      "source": "sad",
+      "start": 3730,
+      "end": 3739,
+      "title": "Agent-oriented architectural discoverability",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-105": {
+      "source": "sad",
+      "start": 3740,
+      "end": 3749,
+      "title": "Controlled refactoring and technical debt management",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-106": {
+      "source": "sad",
+      "start": 3750,
+      "end": 3757,
+      "title": "Enforceable architectural conformance",
+      "section": "3.7",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-QA-107": {
+      "source": "sad",
+      "start": 3829,
+      "end": 3838,
+      "title": "Deliberate architectural extension boundaries",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-108": {
+      "source": "sad",
+      "start": 3839,
+      "end": 3848,
+      "title": "Independent inference-provider substitution",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-109": {
+      "source": "sad",
+      "start": 3849,
+      "end": 3858,
+      "title": "Extensible model capability representation",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-110": {
+      "source": "sad",
+      "start": 3859,
+      "end": 3868,
+      "title": "Extensible provider authorization mechanisms",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-111": {
+      "source": "sad",
+      "start": 3869,
+      "end": 3878,
+      "title": "Independent model workload evolution",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-112": {
+      "source": "sad",
+      "start": 3879,
+      "end": 3888,
+      "title": "Independent managed-memory provider substitution",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-113": {
+      "source": "sad",
+      "start": 3889,
+      "end": 3898,
+      "title": "Controlled managed-memory state evolution",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-114": {
+      "source": "sad",
+      "start": 3899,
+      "end": 3908,
+      "title": "Controlled embedding and index evolution",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-115": {
+      "source": "sad",
+      "start": 3909,
+      "end": 3918,
+      "title": "Independent client extensibility",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-116": {
+      "source": "sad",
+      "start": 3919,
+      "end": 3928,
+      "title": "Controlled interface and contract evolution",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-117": {
+      "source": "sad",
+      "start": 3929,
+      "end": 3938,
+      "title": "Evolvable persistent information representations",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-118": {
+      "source": "sad",
+      "start": 3939,
+      "end": 3948,
+      "title": "Evolution-compatible deployment and coordination architecture",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-119": {
+      "source": "sad",
+      "start": 3949,
+      "end": 3958,
+      "title": "Architectural accommodation of future agentic capabilities",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-120": {
+      "source": "sad",
+      "start": 3959,
+      "end": 3968,
+      "title": "Controlled extension integration and activation",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-121": {
+      "source": "sad",
+      "start": 3969,
+      "end": 3978,
+      "title": "Extension compatibility and conformance verification",
+      "section": "3.8",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-122": {
+      "source": "sad",
+      "start": 4053,
+      "end": 4062,
+      "title": "Independently testable software components",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-123": {
+      "source": "sad",
+      "start": 4063,
+      "end": 4072,
+      "title": "Deterministic dependency substitution",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-124": {
+      "source": "sad",
+      "start": 4073,
+      "end": 4082,
+      "title": "Isolated and privacy-safe test state",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-125": {
+      "source": "sad",
+      "start": 4083,
+      "end": 4092,
+      "title": "Reproducible verification environments and fixtures",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-126": {
+      "source": "sad",
+      "start": 4093,
+      "end": 4102,
+      "title": "Deterministic domain and policy verification",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-127": {
+      "source": "sad",
+      "start": 4103,
+      "end": 4112,
+      "title": "Actual persistence mechanism verification",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-128": {
+      "source": "sad",
+      "start": 4113,
+      "end": 4122,
+      "title": "Actual provider compatibility verification",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-129": {
+      "source": "sad",
+      "start": 4123,
+      "end": 4132,
+      "title": "Authoritative contract verification",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-130": {
+      "source": "sad",
+      "start": 4133,
+      "end": 4142,
+      "title": "Reproducible concurrency, fault and recovery verification",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-131": {
+      "source": "sad",
+      "start": 4143,
+      "end": 4152,
+      "title": "Integrated system and deployment verification",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-132": {
+      "source": "sad",
+      "start": 4153,
+      "end": 4174,
+      "title": "Controlled AI and managed-memory behavioral evaluation",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-133": {
+      "source": "sad",
+      "start": 4175,
+      "end": 4184,
+      "title": "Architectural fitness verification",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-134": {
+      "source": "sad",
+      "start": 4185,
+      "end": 4194,
+      "title": "Requirement-to-verification traceability",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-135": {
+      "source": "sad",
+      "start": 4195,
+      "end": 4204,
+      "title": "Deterministic impact- and risk-based test selection",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-136": {
+      "source": "sad",
+      "start": 4205,
+      "end": 4234,
+      "title": "Tiered verification and escalation",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-137": {
+      "source": "sad",
+      "start": 4235,
+      "end": 4244,
+      "title": "Selective benchmark and real-provider invocation",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-138": {
+      "source": "sad",
+      "start": 4245,
+      "end": 4254,
+      "title": "Structured verification evidence and controlled reuse",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-139": {
+      "source": "sad",
+      "start": 4255,
+      "end": 4264,
+      "title": "Verification integrity and independent assurance",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-140": {
+      "source": "sad",
+      "start": 4265,
+      "end": 4274,
+      "title": "Engineering verification efficiency characterization",
+      "section": "3.9",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-QA-141": {
+      "source": "sad",
+      "start": 4341,
+      "end": 4350,
+      "title": "Authoritative and diagnostic information separation",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-142": {
+      "source": "sad",
+      "start": 4351,
+      "end": 4360,
+      "title": "Consistent structured operational events",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-143": {
+      "source": "sad",
+      "start": 4361,
+      "end": 4370,
+      "title": "Cross-component operational correlation",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-144": {
+      "source": "sad",
+      "start": 4371,
+      "end": 4380,
+      "title": "Capability-aware operational health visibility",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-145": {
+      "source": "sad",
+      "start": 4381,
+      "end": 4390,
+      "title": "Execution and workload coordination observability",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-146": {
+      "source": "sad",
+      "start": 4391,
+      "end": 4400,
+      "title": "Managed-memory processing and freshness visibility",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-147": {
+      "source": "sad",
+      "start": 4401,
+      "end": 4410,
+      "title": "Working-context diagnostic visibility",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-148": {
+      "source": "sad",
+      "start": 4411,
+      "end": 4420,
+      "title": "Attributable execution performance instrumentation",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-149": {
+      "source": "sad",
+      "start": 4421,
+      "end": 4430,
+      "title": "Workload and deployment resource visibility",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-150": {
+      "source": "sad",
+      "start": 4431,
+      "end": 4440,
+      "title": "Inference usage and provider provenance visibility",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-151": {
+      "source": "sad",
+      "start": 4441,
+      "end": 4450,
+      "title": "Actionable failure and recovery diagnostics",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-152": {
+      "source": "sad",
+      "start": 4451,
+      "end": 4466,
+      "title": "Audience-scoped diagnostic access and privacy",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-153": {
+      "source": "sad",
+      "start": 4467,
+      "end": 4476,
+      "title": "Bounded telemetry detail and cardinality",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-154": {
+      "source": "sad",
+      "start": 4477,
+      "end": 4486,
+      "title": "Bounded diagnostic lifecycle and retention",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-155": {
+      "source": "sad",
+      "start": 4487,
+      "end": 4496,
+      "title": "Observability failure containment",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-156": {
+      "source": "sad",
+      "start": 4497,
+      "end": 4506,
+      "title": "Lightweight operational inspection and lifecycle visibility",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-157": {
+      "source": "sad",
+      "start": 4507,
+      "end": 4516,
+      "title": "Reproducible observability verification",
+      "section": "3.10",
+      "status": "approved_active",
+      "primary_module": "resilience"
+    },
+    "SYS-QA-158": {
+      "source": "sad",
+      "start": 4588,
+      "end": 4597,
+      "title": "Explicit supported deployment environment matrix",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-159": {
+      "source": "sad",
+      "start": 4598,
+      "end": 4607,
+      "title": "Platform-independent application behavior",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-160": {
+      "source": "sad",
+      "start": 4608,
+      "end": 4617,
+      "title": "Platform-appropriate local inference placement",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-161": {
+      "source": "sad",
+      "start": 4618,
+      "end": 4627,
+      "title": "Verified hardware compatibility and acceleration",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-162": {
+      "source": "sad",
+      "start": 4628,
+      "end": 4637,
+      "title": "Independent workload deployment profiles",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-163": {
+      "source": "sad",
+      "start": 4638,
+      "end": 4647,
+      "title": "Reproducible deployment packaging",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-164": {
+      "source": "sad",
+      "start": 4648,
+      "end": 4657,
+      "title": "Repeatable installation and prerequisite validation",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-165": {
+      "source": "sad",
+      "start": 4658,
+      "end": 4667,
+      "title": "Maintainable deployment configuration and secret provisioning",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-166": {
+      "source": "sad",
+      "start": 4668,
+      "end": 4677,
+      "title": "Controlled model resource provisioning",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-167": {
+      "source": "sad",
+      "start": 4678,
+      "end": 4687,
+      "title": "Internet-independent operation after provisioning",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-168": {
+      "source": "sad",
+      "start": 4688,
+      "end": 4697,
+      "title": "Separation of deployable software and durable state",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-169": {
+      "source": "sad",
+      "start": 4698,
+      "end": 4707,
+      "title": "Controlled cross-environment data portability",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-170": {
+      "source": "sad",
+      "start": 4708,
+      "end": 4717,
+      "title": "Controlled and recoverable deployment upgrades",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-171": {
+      "source": "sad",
+      "start": 4718,
+      "end": 4727,
+      "title": "Safe deployment lifecycle and isolation",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-172": {
+      "source": "sad",
+      "start": 4728,
+      "end": 4737,
+      "title": "Proportionate deployment infrastructure",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-173": {
+      "source": "sad",
+      "start": 4738,
+      "end": 4747,
+      "title": "Operational documentation and deployment comprehensibility",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-QA-174": {
+      "source": "sad",
+      "start": 4748,
+      "end": 4757,
+      "title": "Reproducible deployment compatibility verification",
+      "section": "3.11",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-CON-001": {
+      "source": "sad",
+      "start": 4816,
+      "end": 4826,
+      "title": "Mandatory V1 scope boundaries",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-CON-002": {
+      "source": "sad",
+      "start": 4827,
+      "end": 4845,
+      "title": "Single-host and proportionate infrastructure",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-CON-003": {
+      "source": "sad",
+      "start": 4846,
+      "end": 4856,
+      "title": "Loopback-only client ingress",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-CON-004": {
+      "source": "sad",
+      "start": 4857,
+      "end": 4867,
+      "title": "First-class local and remote inference",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "technology"
+    },
+    "SYS-CON-005": {
+      "source": "sad",
+      "start": 4870,
+      "end": 4880,
+      "title": "User-owned remote provider authorization",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-CON-006": {
+      "source": "sad",
+      "start": 4881,
+      "end": 4891,
+      "title": "Mandatory multi-user isolation",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-CON-007": {
+      "source": "sad",
+      "start": 4892,
+      "end": 4902,
+      "title": "Protected information and credential boundaries",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "security"
+    },
+    "SYS-CON-008": {
+      "source": "sad",
+      "start": 4905,
+      "end": 4926,
+      "title": "Independent provider substitution boundaries",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "technology"
+    },
+    "SYS-CON-009": {
+      "source": "sad",
+      "start": 4927,
+      "end": 4946,
+      "title": "Explicit and non-overlapping information authority",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-CON-010": {
+      "source": "sad",
+      "start": 4947,
+      "end": 4957,
+      "title": "Immutable committed conversation history",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-CON-011": {
+      "source": "sad",
+      "start": 4958,
+      "end": 4968,
+      "title": "Non-destructive V1 user-data lifecycle",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "lifecycle"
+    },
+    "SYS-CON-012": {
+      "source": "sad",
+      "start": 4969,
+      "end": 4979,
+      "title": "Controlled working-context and instruction boundaries",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-CON-013": {
+      "source": "sad",
+      "start": 4980,
+      "end": 4990,
+      "title": "Standalone inference isolation",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "execution"
+    },
+    "SYS-CON-014": {
+      "source": "sad",
+      "start": 4993,
+      "end": 5003,
+      "title": "Durable and transactional execution integrity",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "data"
+    },
+    "SYS-CON-015": {
+      "source": "sad",
+      "start": 5004,
+      "end": 5022,
+      "title": "Explicit execution and concurrency boundaries",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-CON-016": {
+      "source": "sad",
+      "start": 5023,
+      "end": 5041,
+      "title": "Asynchronous managed-memory ingestion",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "memory"
+    },
+    "SYS-CON-017": {
+      "source": "sad",
+      "start": 5042,
+      "end": 5052,
+      "title": "Safe external side-effect reconciliation",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "integration"
+    },
+    "SYS-CON-018": {
+      "source": "sad",
+      "start": 5053,
+      "end": 5063,
+      "title": "Bounded operational resource consumption",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-CON-019": {
+      "source": "sad",
+      "start": 5064,
+      "end": 5074,
+      "title": "Controlled and data-preserving deployment lifecycle",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "deployment"
+    },
+    "SYS-CON-020": {
+      "source": "sad",
+      "start": 5077,
+      "end": 5087,
+      "title": "Canonical backend and independent client boundaries",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "integration"
+    },
+    "SYS-CON-021": {
+      "source": "sad",
+      "start": 5088,
+      "end": 5107,
+      "title": "Single responsibility and controlled dependency relationships",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "structure"
+    },
+    "SYS-CON-022": {
+      "source": "sad",
+      "start": 5108,
+      "end": 5124,
+      "title": "Authoritative design and bounded implementation autonomy",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    },
+    "SYS-CON-023": {
+      "source": "sad",
+      "start": 5125,
+      "end": 5135,
+      "title": "Independent architectural conformance and verification integrity",
+      "section": "3.12",
+      "status": "approved_active",
+      "primary_module": "conformance"
+    }
+  },
+  "decisions": {
+    "D01-01": {
+      "source": "sad",
+      "start": 194,
+      "end": 194,
+      "title": "One system architecture governs the backend and subsequent CLI/TUI and web SDDs.",
+      "status": "approved_historical_amended"
+    },
+    "D01-02": {
+      "source": "sad",
+      "start": 195,
+      "end": 195,
+      "title": "Initially maintain a single Markdown SAD with fourteen sections organized into four parts.",
+      "status": "approved_historical_amended"
+    },
+    "D01-03": {
+      "source": "sad",
+      "start": 196,
+      "end": 196,
+      "title": "Establish the approved ownership boundaries between SAD and downstream SDDs.",
+      "status": "approved_historical_amended"
+    },
+    "D01-04": {
+      "source": "sad",
+      "start": 197,
+      "end": 197,
+      "title": "Use objectively verifiable quality attribute scenarios where appropriate.",
+      "status": "approved_source"
+    },
+    "D01-05": {
+      "source": "sad",
+      "start": 198,
+      "end": 198,
+      "title": "Document technology roles, selection rationale, constraints, replacement boundaries and feasibility.",
+      "status": "approved_source"
+    },
+    "D01-06": {
+      "source": "sad",
+      "start": 199,
+      "end": 199,
+      "title": "Adopt system-level requirement identifiers and traceability into downstream SDDs.",
+      "status": "approved_historical_amended"
+    },
+    "D01-07": {
+      "source": "sad",
+      "start": 200,
+      "end": 200,
+      "title": "Use the six-field requirement specification template for significant system requirements.",
+      "status": "approved_source"
+    },
+    "D01-08": {
+      "source": "sad",
+      "start": 201,
+      "end": 201,
+      "title": "Develop requirements and architectural drivers before finalizing technology and deployment decisions; obtain architecture baseline approval before Phase 2.",
+      "status": "approved_historical_amended"
+    },
+    "D01-09": {
+      "source": "sad",
+      "start": 230,
+      "end": 239,
+      "title": "Product vision and V1 direction (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-15": {
+      "source": "sad",
+      "start": 263,
+      "end": 276,
+      "title": "Product objectives (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-11": {
+      "source": "sad",
+      "start": 279,
+      "end": 284,
+      "title": "Foundational multi-user support (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-10": {
+      "source": "sad",
+      "start": 318,
+      "end": 331,
+      "title": "Local-first architecture and inference deployment direction (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-12": {
+      "source": "sad",
+      "start": 332,
+      "end": 339,
+      "title": "Subscription-backed and pay-per-token remote inference (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-13": {
+      "source": "sad",
+      "start": 340,
+      "end": 347,
+      "title": "User-owned remote inference credentials (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-14": {
+      "source": "sad",
+      "start": 348,
+      "end": 355,
+      "title": "First-class local and remote inference (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-23": {
+      "source": "sad",
+      "start": 356,
+      "end": 363,
+      "title": "Composable and replaceable AI provider frameworks (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-24": {
+      "source": "sad",
+      "start": 364,
+      "end": 371,
+      "title": "Minimal V1 infrastructure and technology evolution (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-16": {
+      "source": "sad",
+      "start": 386,
+      "end": 404,
+      "title": "Core functional capabilities (owner-approved, 2026-12-17; amended by D01-25, 2026-12-21).",
+      "status": "approved_source"
+    },
+    "D01-17": {
+      "source": "sad",
+      "start": 405,
+      "end": 410,
+      "title": "Managed-memory architecture (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-18": {
+      "source": "sad",
+      "start": 411,
+      "end": 414,
+      "title": "Standalone inference (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-19": {
+      "source": "sad",
+      "start": 415,
+      "end": 418,
+      "title": "Client boundaries (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-21": {
+      "source": "sad",
+      "start": 419,
+      "end": 422,
+      "title": "Minimal user-facing managed-memory controls (owner-approved, 2026-12-17; amended by D01-25, 2026-12-21).",
+      "status": "approved_source"
+    },
+    "D01-22": {
+      "source": "sad",
+      "start": 423,
+      "end": 426,
+      "title": "Loopback-only inbound access in V1 (owner-approved, 2026-12-17).",
+      "status": "approved_source"
+    },
+    "D01-25": {
+      "source": "sad",
+      "start": 427,
+      "end": 438,
+      "title": "Non-destructive V1 user-data lifecycle (owner-approved, 2026-12-21).",
+      "status": "approved_source"
+    },
+    "D01-20": {
+      "source": "sad",
+      "start": 447,
+      "end": 461,
+      "title": "Explicit V1 exclusions (owner-approved, 2026-12-17; amended by D01-25, 2026-12-21).",
+      "status": "approved_source"
+    },
+    "D01-26": {
+      "source": "sad",
+      "start": 5218,
+      "end": 5233,
+      "title": "Mandatory conformance before optimization",
+      "status": "approved_source"
+    },
+    "D01-27": {
+      "source": "sad",
+      "start": 5234,
+      "end": 5252,
+      "title": "Memory-centric product value",
+      "status": "approved_source"
+    },
+    "D01-28": {
+      "source": "sad",
+      "start": 5253,
+      "end": 5274,
+      "title": "Transactional integrity and durability over execution speed",
+      "status": "approved_source"
+    },
+    "D01-29": {
+      "source": "sad",
+      "start": 5275,
+      "end": 5293,
+      "title": "Security and integrity over unrestricted availability",
+      "status": "approved_source"
+    },
+    "D01-30": {
+      "source": "sad",
+      "start": 5294,
+      "end": 5305,
+      "title": "Interactive responsiveness and asynchronous memory freshness",
+      "status": "approved_source"
+    },
+    "D01-31": {
+      "source": "sad",
+      "start": 5306,
+      "end": 5327,
+      "title": "Economical inference and context consumption",
+      "status": "approved_source"
+    },
+    "D01-32": {
+      "source": "sad",
+      "start": 5328,
+      "end": 5345,
+      "title": "Bounded capacity and operational simplicity",
+      "status": "approved_source"
+    },
+    "D01-33": {
+      "source": "sad",
+      "start": 5346,
+      "end": 5363,
+      "title": "Maintainability and proportionate extensibility",
+      "status": "approved_source"
+    },
+    "D01-34": {
+      "source": "sad",
+      "start": 5364,
+      "end": 5375,
+      "title": "Verified portability within supported scope",
+      "status": "approved_source"
+    },
+    "D01-35": {
+      "source": "sad",
+      "start": 5376,
+      "end": 5394,
+      "title": "Proportionate observability",
+      "status": "approved_source"
+    },
+    "D01-36": {
+      "source": "sad",
+      "start": 5408,
+      "end": 5431,
+      "title": "Engineering efficiency without reduced assurance",
+      "status": "approved_source"
+    },
+    "D01-37": {
+      "source": "sad",
+      "start": 5432,
+      "end": 5459,
+      "title": "Evidence-based performance and efficiency targets",
+      "status": "approved_source"
+    },
+    "D01-38": {
+      "source": "sad",
+      "start": 5460,
+      "end": 5491,
+      "title": "Explicit architectural trade-off governance",
+      "status": "approved_source"
+    },
+    "D01-39": {
+      "source": "sad",
+      "start": 5675,
+      "end": 5684,
+      "title": "System context viewpoint",
+      "status": "approved_source"
+    },
+    "D01-40": {
+      "source": "sad",
+      "start": 5685,
+      "end": 5694,
+      "title": "Mimir software ownership and client boundaries",
+      "status": "approved_source"
+    },
+    "D01-41": {
+      "source": "sad",
+      "start": 5695,
+      "end": 5704,
+      "title": "Human interaction boundaries",
+      "status": "approved_source"
+    },
+    "D01-42": {
+      "source": "sad",
+      "start": 5705,
+      "end": 5714,
+      "title": "Local deployment and external dependency boundaries",
+      "status": "approved_source"
+    },
+    "D01-43": {
+      "source": "sad",
+      "start": 5715,
+      "end": 5726,
+      "title": "Local and remote inference context",
+      "status": "approved_source"
+    },
+    "D01-44": {
+      "source": "sad",
+      "start": 5727,
+      "end": 5738,
+      "title": "Authoritative dependency responsibilities",
+      "status": "approved_source"
+    },
+    "D01-45": {
+      "source": "sad",
+      "start": 5925,
+      "end": 5932,
+      "title": "Human actor classification",
+      "status": "approved_source"
+    },
+    "D01-46": {
+      "source": "sad",
+      "start": 5933,
+      "end": 5940,
+      "title": "Personal-user resource authority",
+      "status": "approved_source"
+    },
+    "D01-47": {
+      "source": "sad",
+      "start": 5941,
+      "end": 5948,
+      "title": "Restricted deployment-administrator authority",
+      "status": "approved_source"
+    },
+    "D01-48": {
+      "source": "sad",
+      "start": 5949,
+      "end": 5958,
+      "title": "Separation of administrative and host trust contexts",
+      "status": "approved_source"
+    },
+    "D01-49": {
+      "source": "sad",
+      "start": 5959,
+      "end": 5968,
+      "title": "Independent provider identity and entitlement ownership",
+      "status": "approved_source"
+    },
+    "D01-50": {
+      "source": "sad",
+      "start": 5969,
+      "end": 5976,
+      "title": "Private account provisioning and lifecycle authority",
+      "status": "approved_source"
+    },
+    "D01-51": {
+      "source": "sad",
+      "start": 5977,
+      "end": 5986,
+      "title": "Deferred and non-runtime actor boundaries",
+      "status": "approved_source"
+    },
+    "D01-52": {
+      "source": "sad",
+      "start": 6231,
+      "end": 6238,
+      "title": "External-system inventory and classification",
+      "status": "approved_source"
+    },
+    "D01-53": {
+      "source": "sad",
+      "start": 6239,
+      "end": 6248,
+      "title": "Canonical relational persistence dependency",
+      "status": "approved_source"
+    },
+    "D01-54": {
+      "source": "sad",
+      "start": 6249,
+      "end": 6258,
+      "title": "Encapsulated managed-memory dependencies",
+      "status": "approved_source"
+    },
+    "D01-55": {
+      "source": "sad",
+      "start": 6259,
+      "end": 6268,
+      "title": "Local model-runtime and embedding dependencies",
+      "status": "approved_source"
+    },
+    "D01-56": {
+      "source": "sad",
+      "start": 6269,
+      "end": 6276,
+      "title": "Conditional remote inference and authorization dependencies",
+      "status": "approved_source"
+    },
+    "D01-57": {
+      "source": "sad",
+      "start": 6277,
+      "end": 6286,
+      "title": "Operational and environmental dependency separation",
+      "status": "approved_source"
+    },
+    "D01-58": {
+      "source": "sad",
+      "start": 6287,
+      "end": 6296,
+      "title": "Capability-aware dependency criticality",
+      "status": "approved_source"
+    },
+    "D01-59": {
+      "source": "sad",
+      "start": 6297,
+      "end": 6306,
+      "title": "Proportionate external dependencies",
+      "status": "approved_source"
+    },
+    "D01-60": {
+      "source": "sad",
+      "start": 6491,
+      "end": 6498,
+      "title": "Formal system responsibility classification",
+      "status": "approved_source"
+    },
+    "D01-61": {
+      "source": "sad",
+      "start": 6499,
+      "end": 6506,
+      "title": "Canonical application ownership",
+      "status": "approved_source"
+    },
+    "D01-62": {
+      "source": "sad",
+      "start": 6507,
+      "end": 6514,
+      "title": "Managed-memory responsibility delegation",
+      "status": "approved_source"
+    },
+    "D01-63": {
+      "source": "sad",
+      "start": 6515,
+      "end": 6522,
+      "title": "Inference execution and authoritative outcome separation",
+      "status": "approved_source"
+    },
+    "D01-64": {
+      "source": "sad",
+      "start": 6523,
+      "end": 6530,
+      "title": "Independent client responsibility boundary",
+      "status": "approved_source"
+    },
+    "D01-65": {
+      "source": "sad",
+      "start": 6531,
+      "end": 6538,
+      "title": "Operating-environment responsibility boundary",
+      "status": "approved_source"
+    },
+    "D01-66": {
+      "source": "sad",
+      "start": 6539,
+      "end": 6546,
+      "title": "Cross-boundary accountability and authorization",
+      "status": "approved_source"
+    },
+    "D01-67": {
+      "source": "sad",
+      "start": 6547,
+      "end": 6554,
+      "title": "Explicit V1 system exclusion boundary",
+      "status": "approved_source"
+    },
+    "D01-68": {
+      "source": "sad",
+      "start": 6855,
+      "end": 6866,
+      "title": "Explicit dependency assurance contracts",
+      "status": "approved_source"
+    },
+    "D01-69": {
+      "source": "sad",
+      "start": 6867,
+      "end": 6876,
+      "title": "Canonical persistence dependency guarantees",
+      "status": "approved_source"
+    },
+    "D01-70": {
+      "source": "sad",
+      "start": 6877,
+      "end": 6886,
+      "title": "Managed-memory provider guarantees",
+      "status": "approved_source"
+    },
+    "D01-71": {
+      "source": "sad",
+      "start": 6887,
+      "end": 6898,
+      "title": "Embedding and semantic storage compatibility guarantees",
+      "status": "approved_source"
+    },
+    "D01-72": {
+      "source": "sad",
+      "start": 6899,
+      "end": 6908,
+      "title": "Local inference dependency guarantees",
+      "status": "approved_source"
+    },
+    "D01-73": {
+      "source": "sad",
+      "start": 6909,
+      "end": 6920,
+      "title": "Remote inference and authorization guarantees",
+      "status": "approved_source"
+    },
+    "D01-74": {
+      "source": "sad",
+      "start": 6921,
+      "end": 6932,
+      "title": "Dependency failure and side-effect accountability",
+      "status": "approved_source"
+    },
+    "D01-75": {
+      "source": "sad",
+      "start": 6933,
+      "end": 6942,
+      "title": "Operational dependency guarantees",
+      "status": "approved_source"
+    },
+    "D01-76": {
+      "source": "sad",
+      "start": 6943,
+      "end": 6954,
+      "title": "Coordinated dependency recoverability",
+      "status": "approved_source"
+    },
+    "D01-77": {
+      "source": "sad",
+      "start": 6955,
+      "end": 6966,
+      "title": "Controlled dependency compatibility and substitution",
+      "status": "approved_source"
+    },
+    "D01-78": {
+      "source": "sad",
+      "start": 6967,
+      "end": 6978,
+      "title": "Evidence-based dependency conformance verification",
+      "status": "approved_source"
+    },
+    "D01-79": {
+      "source": "sad",
+      "start": 7262,
+      "end": 7271,
+      "title": "Explicit environmental assumption classification",
+      "status": "approved_source"
+    },
+    "D01-80": {
+      "source": "sad",
+      "start": 7272,
+      "end": 7283,
+      "title": "Supported host platform boundaries",
+      "status": "approved_source"
+    },
+    "D01-81": {
+      "source": "sad",
+      "start": 7284,
+      "end": 7295,
+      "title": "Single-host resource sufficiency and contention",
+      "status": "approved_source"
+    },
+    "D01-82": {
+      "source": "sad",
+      "start": 7296,
+      "end": 7307,
+      "title": "Verified acceleration and platform-appropriate runtime placement",
+      "status": "approved_source"
+    },
+    "D01-83": {
+      "source": "sad",
+      "start": 7308,
+      "end": 7319,
+      "title": "Workload-specific environmental prerequisites",
+      "status": "approved_source"
+    },
+    "D01-84": {
+      "source": "sad",
+      "start": 7320,
+      "end": 7331,
+      "title": "Private network and conditional external connectivity",
+      "status": "approved_source"
+    },
+    "D01-85": {
+      "source": "sad",
+      "start": 7332,
+      "end": 7343,
+      "title": "Trusted host and protected environmental facilities",
+      "status": "approved_source"
+    },
+    "D01-86": {
+      "source": "sad",
+      "start": 7344,
+      "end": 7355,
+      "title": "Durable storage and protected recovery prerequisites",
+      "status": "approved_source"
+    },
+    "D01-87": {
+      "source": "sad",
+      "start": 7356,
+      "end": 7367,
+      "title": "Environmental time and interruption assumptions",
+      "status": "approved_source"
+    },
+    "D01-88": {
+      "source": "sad",
+      "start": 7368,
+      "end": 7379,
+      "title": "Controlled environmental provisioning and configuration",
+      "status": "approved_source"
+    },
+    "D01-89": {
+      "source": "sad",
+      "start": 7380,
+      "end": 7391,
+      "title": "Environmental validation and capability-aware readiness",
+      "status": "approved_source"
+    },
+    "D00-01": {
+      "source": "governance",
+      "start": 28,
+      "end": 28,
+      "title": "The SDD primarily serves implementation and architectural review agents.",
+      "status": "approved_source"
+    },
+    "D00-02": {
+      "source": "governance",
+      "start": 29,
+      "end": 29,
+      "title": "The SDD covers the backend only. CLI/TUI and web implementation designs are separate future deliverables.",
+      "status": "approved_source"
+    },
+    "D00-03": {
+      "source": "governance",
+      "start": 30,
+      "end": 30,
+      "title": "Maintain one logical SDD composed of linked Markdown files.",
+      "status": "approved_historical_amended"
+    },
+    "D00-04": {
+      "source": "governance",
+      "start": 31,
+      "end": 31,
+      "title": "Adopt the nineteen-section SDD structure in §0.5.",
+      "status": "approved_historical_amended"
+    },
+    "D00-05": {
+      "source": "governance",
+      "start": 32,
+      "end": 32,
+      "title": "Adopt the fourteen-section standard component specification in §0.6.",
+      "status": "approved_historical_amended"
+    },
+    "D00-06": {
+      "source": "governance",
+      "start": 33,
+      "end": 33,
+      "title": "Adopt the normative vocabulary in §0.7.",
+      "status": "approved_source"
+    },
+    "D00-07": {
+      "source": "governance",
+      "start": 34,
+      "end": 34,
+      "title": "Establish bounded implementation autonomy: constrain architecturally significant decisions and delegate internal implementation choices.",
+      "status": "approved_historical_amended"
+    },
+    "D00-08": {
+      "source": "governance",
+      "start": 35,
+      "end": 35,
+      "title": "Canonical requirements originate in the governing design specifications; acceptance and traceability records are derived from them.",
+      "status": "approved_source"
+    },
+    "D00-09": {
+      "source": "governance",
+      "start": 36,
+      "end": 36,
+      "title": "Use UML-compatible design notation, Mermaid where adequate, interface definitions and textual behavioral specifications.",
+      "status": "approved_source"
+    },
+    "D00-10": {
+      "source": "governance",
+      "start": 37,
+      "end": 37,
+      "title": "Conduct independent architectural review and implement executable architectural fitness tests where practicable.",
+      "status": "approved_source"
+    },
+    "D00-11": {
+      "source": "governance",
+      "start": 38,
+      "end": 38,
+      "title": "Establish the target design before evaluating the existing implementation.",
+      "status": "approved_historical_amended"
+    },
+    "D00-12": {
+      "source": "governance",
+      "start": 39,
+      "end": 39,
+      "title": "Complete and approve the design before gap analysis and new implementation planning.",
+      "status": "approved_historical_amended"
+    },
+    "D00-13": {
+      "source": "governance",
+      "start": 40,
+      "end": 40,
+      "title": "Rewrite system architecture in Phase 1 and software architecture in Phase 2 for agentic consumption, using the common specification conventions in this document.",
+      "status": "approved_historical_amended"
+    },
+    "D00-14": {
+      "source": "governance",
+      "start": 41,
+      "end": 41,
+      "title": "Incremental agent-driven design and independent architectural conformance; no comprehensive upfront SDD gate",
+      "status": "approved_source"
+    }
+  },
+  "canonical_sections": {
+    "0": {
+      "source": "sad",
+      "start": 34,
+      "end": 221,
+      "title": "Document Governance",
+      "status": "approved_source"
+    },
+    "0.1": {
+      "source": "sad",
+      "start": 38,
+      "end": 52,
+      "title": "Purpose of the document",
+      "status": "approved_source"
+    },
+    "0.2": {
+      "source": "sad",
+      "start": 53,
+      "end": 60,
+      "title": "Intended audience",
+      "status": "approved_source"
+    },
+    "0.3": {
+      "source": "sad",
+      "start": 61,
+      "end": 81,
+      "title": "Specification authority",
+      "status": "approved_source"
+    },
+    "0.4": {
+      "source": "sad",
+      "start": 82,
+      "end": 164,
+      "title": "Normative conventions",
+      "status": "approved_source"
+    },
+    "0.5": {
+      "source": "sad",
+      "start": 165,
+      "end": 185,
+      "title": "Document relationships",
+      "status": "approved_source"
+    },
+    "0.6": {
+      "source": "sad",
+      "start": 186,
+      "end": 221,
+      "title": "Design status and change control",
+      "status": "approved_source"
+    },
+    "1": {
+      "source": "sad",
+      "start": 222,
+      "end": 526,
+      "title": "Purpose, Vision and Scope",
+      "status": "approved_source"
+    },
+    "1.1": {
+      "source": "sad",
+      "start": 228,
+      "end": 239,
+      "title": "Product vision",
+      "status": "approved_source"
+    },
+    "1.2": {
+      "source": "sad",
+      "start": 240,
+      "end": 260,
+      "title": "Problem statement",
+      "status": "approved_source"
+    },
+    "1.3": {
+      "source": "sad",
+      "start": 261,
+      "end": 276,
+      "title": "Product objectives",
+      "status": "approved_source"
+    },
+    "1.4": {
+      "source": "sad",
+      "start": 277,
+      "end": 315,
+      "title": "Intended users and usage scenarios",
+      "status": "approved_source"
+    },
+    "1.5": {
+      "source": "sad",
+      "start": 316,
+      "end": 371,
+      "title": "System scope",
+      "status": "approved_source"
+    },
+    "1.6": {
+      "source": "sad",
+      "start": 372,
+      "end": 438,
+      "title": "V1 capabilities",
+      "status": "approved_source"
+    },
+    "1.7": {
+      "source": "sad",
+      "start": 439,
+      "end": 461,
+      "title": "Explicit exclusions",
+      "status": "approved_source"
+    },
+    "1.8": {
+      "source": "sad",
+      "start": 462,
+      "end": 526,
+      "title": "Assumptions and terminology",
+      "status": "approved_source"
+    },
+    "2": {
+      "source": "sad",
+      "start": 527,
+      "end": 2415,
+      "title": "Functional Requirements",
+      "status": "approved_source"
+    },
+    "2.1": {
+      "source": "sad",
+      "start": 533,
+      "end": 674,
+      "title": "Identity and accounts",
+      "status": "approved_source"
+    },
+    "2.2": {
+      "source": "sad",
+      "start": 675,
+      "end": 869,
+      "title": "Conversation management",
+      "status": "approved_source"
+    },
+    "2.3": {
+      "source": "sad",
+      "start": 870,
+      "end": 1119,
+      "title": "Model inference",
+      "status": "approved_source"
+    },
+    "2.4": {
+      "source": "sad",
+      "start": 1120,
+      "end": 1351,
+      "title": "Context management",
+      "status": "approved_source"
+    },
+    "2.5": {
+      "source": "sad",
+      "start": 1352,
+      "end": 1553,
+      "title": "Long-term memory",
+      "status": "approved_source"
+    },
+    "2.6": {
+      "source": "sad",
+      "start": 1554,
+      "end": 1784,
+      "title": "Execution management",
+      "status": "approved_source"
+    },
+    "2.7": {
+      "source": "sad",
+      "start": 1785,
+      "end": 2003,
+      "title": "Client interaction",
+      "status": "approved_source"
+    },
+    "2.8": {
+      "source": "sad",
+      "start": 2004,
+      "end": 2190,
+      "title": "Data lifecycle",
+      "status": "approved_source"
+    },
+    "2.9": {
+      "source": "sad",
+      "start": 2191,
+      "end": 2415,
+      "title": "Administration",
+      "status": "approved_source"
+    },
+    "3": {
+      "source": "sad",
+      "start": 2416,
+      "end": 5517,
+      "title": "Quality Attributes and Constraints",
+      "status": "approved_source"
+    },
+    "3.1": {
+      "source": "sad",
+      "start": 2422,
+      "end": 2572,
+      "title": "Performance and responsiveness",
+      "status": "approved_source"
+    },
+    "3.2": {
+      "source": "sad",
+      "start": 2573,
+      "end": 2736,
+      "title": "Resource efficiency",
+      "status": "approved_source"
+    },
+    "3.3": {
+      "source": "sad",
+      "start": 2737,
+      "end": 2913,
+      "title": "Scalability and concurrency",
+      "status": "approved_source"
+    },
+    "3.4": {
+      "source": "sad",
+      "start": 2914,
+      "end": 3093,
+      "title": "Availability and reliability",
+      "status": "approved_source"
+    },
+    "3.5": {
+      "source": "sad",
+      "start": 3094,
+      "end": 3293,
+      "title": "Data integrity and durability",
+      "status": "approved_source"
+    },
+    "3.6": {
+      "source": "sad",
+      "start": 3294,
+      "end": 3563,
+      "title": "Security and privacy",
+      "status": "approved_source"
+    },
+    "3.7": {
+      "source": "sad",
+      "start": 3564,
+      "end": 3808,
+      "title": "Maintainability",
+      "status": "approved_source"
+    },
+    "3.8": {
+      "source": "sad",
+      "start": 3809,
+      "end": 4029,
+      "title": "Modifiability and extensibility",
+      "status": "approved_source"
+    },
+    "3.9": {
+      "source": "sad",
+      "start": 4030,
+      "end": 4324,
+      "title": "Testability",
+      "status": "approved_source"
+    },
+    "3.10": {
+      "source": "sad",
+      "start": 4325,
+      "end": 4563,
+      "title": "Observability",
+      "status": "approved_source"
+    },
+    "3.11": {
+      "source": "sad",
+      "start": 4564,
+      "end": 4791,
+      "title": "Portability and deployability",
+      "status": "approved_source"
+    },
+    "3.12": {
+      "source": "sad",
+      "start": 4792,
+      "end": 5185,
+      "title": "Architectural constraints",
+      "status": "approved_source"
+    },
+    "3.13": {
+      "source": "sad",
+      "start": 5186,
+      "end": 5517,
+      "title": "Quality attribute prioritization and trade-offs",
+      "status": "approved_source"
+    },
+    "4": {
+      "source": "sad",
+      "start": 5518,
+      "end": 7399,
+      "title": "System Context and Boundaries",
+      "status": "approved_source"
+    },
+    "4.1": {
+      "source": "sad",
+      "start": 5524,
+      "end": 5758,
+      "title": "System context diagram",
+      "status": "approved_source"
+    },
+    "4.2": {
+      "source": "sad",
+      "start": 5759,
+      "end": 6002,
+      "title": "Human actors",
+      "status": "approved_source"
+    },
+    "4.3": {
+      "source": "sad",
+      "start": 6003,
+      "end": 6314,
+      "title": "External systems",
+      "status": "approved_source"
+    },
+    "4.4": {
+      "source": "sad",
+      "start": 6315,
+      "end": 6562,
+      "title": "System boundary",
+      "status": "approved_source"
+    },
+    "4.5": {
+      "source": "sad",
+      "start": 6563,
+      "end": 6986,
+      "title": "External dependency responsibilities",
+      "status": "approved_source"
+    },
+    "4.6": {
+      "source": "sad",
+      "start": 6987,
+      "end": 7399,
+      "title": "Environmental assumptions",
+      "status": "approved_source"
+    },
+    "5": {
+      "source": "sad",
+      "start": 7400,
+      "end": 7433,
+      "title": "System Decomposition and Architectural Strategy",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "5.1": {
+      "source": "sad",
+      "start": 7406,
+      "end": 7409,
+      "title": "System architectural strategy",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "5.2": {
+      "source": "sad",
+      "start": 7410,
+      "end": 7413,
+      "title": "Logical subsystem inventory",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "5.3": {
+      "source": "sad",
+      "start": 7414,
+      "end": 7417,
+      "title": "Subsystem responsibilities",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "5.4": {
+      "source": "sad",
+      "start": 7418,
+      "end": 7421,
+      "title": "Responsibility ownership and boundaries",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "5.5": {
+      "source": "sad",
+      "start": 7422,
+      "end": 7425,
+      "title": "Inter-subsystem dependency relationships",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "5.6": {
+      "source": "sad",
+      "start": 7426,
+      "end": 7429,
+      "title": "System-level architectural patterns",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "5.7": {
+      "source": "sad",
+      "start": 7430,
+      "end": 7433,
+      "title": "Architectural invariants",
+      "status": "composition_index_pending_baseline",
+      "module": "structure"
+    },
+    "6": {
+      "source": "sad",
+      "start": 7434,
+      "end": 7475,
+      "title": "Integration and Communication Architecture",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.1": {
+      "source": "sad",
+      "start": 7440,
+      "end": 7443,
+      "title": "Integration principles",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.2": {
+      "source": "sad",
+      "start": 7444,
+      "end": 7447,
+      "title": "System interface inventory",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.3": {
+      "source": "sad",
+      "start": 7448,
+      "end": 7451,
+      "title": "Communication protocols",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.4": {
+      "source": "sad",
+      "start": 7452,
+      "end": 7455,
+      "title": "Synchronous communication",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.5": {
+      "source": "sad",
+      "start": 7456,
+      "end": 7459,
+      "title": "Asynchronous communication",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.6": {
+      "source": "sad",
+      "start": 7460,
+      "end": 7463,
+      "title": "Streaming communication",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.7": {
+      "source": "sad",
+      "start": 7464,
+      "end": 7467,
+      "title": "Interface ownership",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.8": {
+      "source": "sad",
+      "start": 7468,
+      "end": 7471,
+      "title": "Compatibility and versioning",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "6.9": {
+      "source": "sad",
+      "start": 7472,
+      "end": 7475,
+      "title": "Integration failure boundaries",
+      "status": "composition_index_pending_baseline",
+      "module": "integration"
+    },
+    "7": {
+      "source": "sad",
+      "start": 7476,
+      "end": 7517,
+      "title": "Data and Information Architecture",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.1": {
+      "source": "sad",
+      "start": 7482,
+      "end": 7485,
+      "title": "Information domains",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.2": {
+      "source": "sad",
+      "start": 7486,
+      "end": 7489,
+      "title": "Authoritative data ownership",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.3": {
+      "source": "sad",
+      "start": 7490,
+      "end": 7493,
+      "title": "Sources of truth",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.4": {
+      "source": "sad",
+      "start": 7494,
+      "end": 7497,
+      "title": "Data persistence strategy",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.5": {
+      "source": "sad",
+      "start": 7498,
+      "end": 7501,
+      "title": "Information flow",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.6": {
+      "source": "sad",
+      "start": 7502,
+      "end": 7505,
+      "title": "Derived and replicated data",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.7": {
+      "source": "sad",
+      "start": 7506,
+      "end": 7509,
+      "title": "Consistency and integrity requirements",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.8": {
+      "source": "sad",
+      "start": 7510,
+      "end": 7513,
+      "title": "Data lifecycle",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "7.9": {
+      "source": "sad",
+      "start": 7514,
+      "end": 7517,
+      "title": "Data portability",
+      "status": "composition_index_pending_baseline",
+      "module": "data"
+    },
+    "8": {
+      "source": "sad",
+      "start": 7518,
+      "end": 7563,
+      "title": "Security and Trust Architecture",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.1": {
+      "source": "sad",
+      "start": 7524,
+      "end": 7527,
+      "title": "Security objectives",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.2": {
+      "source": "sad",
+      "start": 7528,
+      "end": 7531,
+      "title": "Trust boundaries",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.3": {
+      "source": "sad",
+      "start": 7532,
+      "end": 7535,
+      "title": "Threat model",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.4": {
+      "source": "sad",
+      "start": 7536,
+      "end": 7539,
+      "title": "Identity and authentication strategy",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.5": {
+      "source": "sad",
+      "start": 7540,
+      "end": 7543,
+      "title": "Authorization strategy",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.6": {
+      "source": "sad",
+      "start": 7544,
+      "end": 7547,
+      "title": "User and tenant isolation",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.7": {
+      "source": "sad",
+      "start": 7548,
+      "end": 7551,
+      "title": "Data protection",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.8": {
+      "source": "sad",
+      "start": 7552,
+      "end": 7555,
+      "title": "Secrets and credential management",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.9": {
+      "source": "sad",
+      "start": 7556,
+      "end": 7559,
+      "title": "External dependency trust",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "8.10": {
+      "source": "sad",
+      "start": 7560,
+      "end": 7563,
+      "title": "AI-specific security concerns",
+      "status": "composition_index_pending_baseline",
+      "module": "security"
+    },
+    "9": {
+      "source": "sad",
+      "start": 7564,
+      "end": 7627,
+      "title": "Technology Architecture",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.1": {
+      "source": "sad",
+      "start": 7570,
+      "end": 7575,
+      "title": "Technology selection principles",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.2": {
+      "source": "sad",
+      "start": 7576,
+      "end": 7579,
+      "title": "Programming languages and runtimes",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.3": {
+      "source": "sad",
+      "start": 7580,
+      "end": 7583,
+      "title": "Application frameworks",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.4": {
+      "source": "sad",
+      "start": 7584,
+      "end": 7587,
+      "title": "Relational persistence technologies",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.5": {
+      "source": "sad",
+      "start": 7588,
+      "end": 7591,
+      "title": "Vector and retrieval technologies",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.6": {
+      "source": "sad",
+      "start": 7592,
+      "end": 7595,
+      "title": "Managed-memory technologies",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.7": {
+      "source": "sad",
+      "start": 7596,
+      "end": 7599,
+      "title": "Model inference technologies",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.8": {
+      "source": "sad",
+      "start": 7600,
+      "end": 7603,
+      "title": "Embedding technologies",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.9": {
+      "source": "sad",
+      "start": 7604,
+      "end": 7607,
+      "title": "Container and deployment technologies",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.10": {
+      "source": "sad",
+      "start": 7608,
+      "end": 7611,
+      "title": "Dependency and version compatibility",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.11": {
+      "source": "sad",
+      "start": 7612,
+      "end": 7617,
+      "title": "Technology lifecycle and replacement",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "9.12": {
+      "source": "sad",
+      "start": 7618,
+      "end": 7627,
+      "title": "V1 technology deliverables and potential later-version extensions",
+      "status": "composition_index_pending_baseline",
+      "module": "technology"
+    },
+    "10": {
+      "source": "sad",
+      "start": 7628,
+      "end": 7675,
+      "title": "Deployment Architecture",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.1": {
+      "source": "sad",
+      "start": 7634,
+      "end": 7637,
+      "title": "Supported deployment environments",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.2": {
+      "source": "sad",
+      "start": 7638,
+      "end": 7643,
+      "title": "Deployment topology",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.3": {
+      "source": "sad",
+      "start": 7644,
+      "end": 7647,
+      "title": "Deployable unit inventory",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.4": {
+      "source": "sad",
+      "start": 7648,
+      "end": 7651,
+      "title": "Network topology",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.5": {
+      "source": "sad",
+      "start": 7652,
+      "end": 7655,
+      "title": "Persistent storage topology",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.6": {
+      "source": "sad",
+      "start": 7656,
+      "end": 7659,
+      "title": "Resource allocation",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.7": {
+      "source": "sad",
+      "start": 7660,
+      "end": 7663,
+      "title": "Hardware acceleration",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.8": {
+      "source": "sad",
+      "start": 7664,
+      "end": 7667,
+      "title": "Environment configuration",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.9": {
+      "source": "sad",
+      "start": 7668,
+      "end": 7671,
+      "title": "Deployment isolation",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "10.10": {
+      "source": "sad",
+      "start": 7672,
+      "end": 7675,
+      "title": "Deployment lifecycle",
+      "status": "composition_index_pending_baseline",
+      "module": "deployment"
+    },
+    "11": {
+      "source": "sad",
+      "start": 7676,
+      "end": 7717,
+      "title": "Operational Resilience and Lifecycle",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.1": {
+      "source": "sad",
+      "start": 7682,
+      "end": 7685,
+      "title": "System startup and shutdown",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.2": {
+      "source": "sad",
+      "start": 7686,
+      "end": 7689,
+      "title": "Dependency availability",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.3": {
+      "source": "sad",
+      "start": 7690,
+      "end": 7693,
+      "title": "Failure domains",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.4": {
+      "source": "sad",
+      "start": 7694,
+      "end": 7697,
+      "title": "Degraded operation",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.5": {
+      "source": "sad",
+      "start": 7698,
+      "end": 7701,
+      "title": "Recovery objectives",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.6": {
+      "source": "sad",
+      "start": 7702,
+      "end": 7705,
+      "title": "Backup and restoration",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.7": {
+      "source": "sad",
+      "start": 7706,
+      "end": 7709,
+      "title": "System upgrade and migration",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.8": {
+      "source": "sad",
+      "start": 7710,
+      "end": 7713,
+      "title": "Operational monitoring",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "11.9": {
+      "source": "sad",
+      "start": 7714,
+      "end": 7717,
+      "title": "Administrative responsibilities",
+      "status": "composition_index_pending_baseline",
+      "module": "resilience"
+    },
+    "12": {
+      "source": "sad",
+      "start": 7718,
+      "end": 7755,
+      "title": "Extensibility and Architectural Evolution",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "12.1": {
+      "source": "sad",
+      "start": 7724,
+      "end": 7727,
+      "title": "Extensibility objectives",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "12.2": {
+      "source": "sad",
+      "start": 7728,
+      "end": 7731,
+      "title": "Approved extension boundaries",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "12.3": {
+      "source": "sad",
+      "start": 7732,
+      "end": 7737,
+      "title": "Provider replacement",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "12.4": {
+      "source": "sad",
+      "start": 7738,
+      "end": 7741,
+      "title": "Client extensibility",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "12.5": {
+      "source": "sad",
+      "start": 7742,
+      "end": 7747,
+      "title": "Future deployment models",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "12.6": {
+      "source": "sad",
+      "start": 7748,
+      "end": 7751,
+      "title": "Deferred capabilities",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "12.7": {
+      "source": "sad",
+      "start": 7752,
+      "end": 7755,
+      "title": "Architectural evolution constraints",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13": {
+      "source": "sad",
+      "start": 7756,
+      "end": 7792,
+      "title": "Architectural Conformance and Verification",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.1": {
+      "source": "sad",
+      "start": 7762,
+      "end": 7765,
+      "title": "System requirement traceability",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.2": {
+      "source": "sad",
+      "start": 7766,
+      "end": 7769,
+      "title": "Requirement allocation",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.3": {
+      "source": "sad",
+      "start": 7770,
+      "end": 7773,
+      "title": "Downstream design conformance",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.4": {
+      "source": "sad",
+      "start": 7774,
+      "end": 7777,
+      "title": "Architectural verification methods",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.5": {
+      "source": "sad",
+      "start": 7778,
+      "end": 7781,
+      "title": "System-level acceptance criteria",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.6": {
+      "source": "sad",
+      "start": 7782,
+      "end": 7785,
+      "title": "Architecture decision records",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.7": {
+      "source": "sad",
+      "start": 7786,
+      "end": 7789,
+      "title": "Open architectural decisions",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    },
+    "13.8": {
+      "source": "sad",
+      "start": 7790,
+      "end": 7792,
+      "title": "Architecture baseline approval",
+      "status": "composition_index_pending_baseline",
+      "module": "conformance"
+    }
+  },
+  "modules": {
+    "identity": {
+      "path": "domains/identity.md",
+      "source_section": "2.1",
+      "shared_references": [
+        "security",
+        "data",
+        "integration"
+      ],
+      "primary_requirements": [
+        "SYS-FR-001",
+        "SYS-FR-002",
+        "SYS-FR-003",
+        "SYS-FR-004",
+        "SYS-FR-005",
+        "SYS-FR-006",
+        "SYS-FR-007",
+        "SYS-FR-008",
+        "SYS-FR-009",
+        "SYS-FR-010",
+        "SYS-FR-011",
+        "SYS-FR-012",
+        "SYS-FR-013"
+      ]
+    },
+    "conversations": {
+      "path": "domains/conversations.md",
+      "source_section": "2.2",
+      "shared_references": [
+        "structure",
+        "data",
+        "integration"
+      ],
+      "primary_requirements": [
+        "SYS-FR-014",
+        "SYS-FR-015",
+        "SYS-FR-016",
+        "SYS-FR-017",
+        "SYS-FR-018",
+        "SYS-FR-019",
+        "SYS-FR-020",
+        "SYS-FR-021",
+        "SYS-FR-022",
+        "SYS-FR-023",
+        "SYS-FR-024",
+        "SYS-FR-025",
+        "SYS-FR-026",
+        "SYS-FR-027",
+        "SYS-FR-028",
+        "SYS-FR-029"
+      ]
+    },
+    "inference": {
+      "path": "domains/inference.md",
+      "source_section": "2.3",
+      "shared_references": [
+        "security",
+        "integration",
+        "technology"
+      ],
+      "primary_requirements": [
+        "SYS-FR-030",
+        "SYS-FR-031",
+        "SYS-FR-032",
+        "SYS-FR-033",
+        "SYS-FR-034",
+        "SYS-FR-035",
+        "SYS-FR-036",
+        "SYS-FR-037",
+        "SYS-FR-038",
+        "SYS-FR-039",
+        "SYS-FR-040",
+        "SYS-FR-041",
+        "SYS-FR-042",
+        "SYS-FR-043",
+        "SYS-FR-044",
+        "SYS-FR-045",
+        "SYS-FR-046",
+        "SYS-FR-047"
+      ]
+    },
+    "context": {
+      "path": "domains/context.md",
+      "source_section": "2.4",
+      "shared_references": [
+        "data",
+        "security",
+        "integration"
+      ],
+      "primary_requirements": [
+        "SYS-FR-048",
+        "SYS-FR-049",
+        "SYS-FR-050",
+        "SYS-FR-051",
+        "SYS-FR-052",
+        "SYS-FR-053",
+        "SYS-FR-054",
+        "SYS-FR-055",
+        "SYS-FR-056",
+        "SYS-FR-057",
+        "SYS-FR-058",
+        "SYS-FR-059",
+        "SYS-FR-060",
+        "SYS-FR-061",
+        "SYS-FR-062"
+      ]
+    },
+    "memory": {
+      "path": "domains/memory.md",
+      "source_section": "2.5",
+      "shared_references": [
+        "data",
+        "security",
+        "integration",
+        "technology",
+        "resilience"
+      ],
+      "primary_requirements": [
+        "SYS-FR-063",
+        "SYS-FR-064",
+        "SYS-FR-065",
+        "SYS-FR-066",
+        "SYS-FR-067",
+        "SYS-FR-068",
+        "SYS-FR-069",
+        "SYS-FR-070",
+        "SYS-FR-071",
+        "SYS-FR-072",
+        "SYS-FR-073",
+        "SYS-FR-074",
+        "SYS-FR-075",
+        "SYS-FR-076",
+        "SYS-FR-077",
+        "SYS-FR-078",
+        "SYS-FR-079",
+        "SYS-FR-080",
+        "SYS-FR-081",
+        "SYS-CON-016"
+      ]
+    },
+    "execution": {
+      "path": "domains/execution.md",
+      "source_section": "2.6",
+      "shared_references": [
+        "structure",
+        "integration",
+        "data",
+        "security",
+        "resilience"
+      ],
+      "primary_requirements": [
+        "SYS-FR-082",
+        "SYS-FR-083",
+        "SYS-FR-084",
+        "SYS-FR-085",
+        "SYS-FR-086",
+        "SYS-FR-087",
+        "SYS-FR-088",
+        "SYS-FR-089",
+        "SYS-FR-090",
+        "SYS-FR-091",
+        "SYS-FR-092",
+        "SYS-FR-093",
+        "SYS-FR-094",
+        "SYS-FR-095",
+        "SYS-FR-096",
+        "SYS-FR-097",
+        "SYS-FR-098",
+        "SYS-FR-099",
+        "SYS-FR-100",
+        "SYS-FR-101",
+        "SYS-FR-102",
+        "SYS-FR-103",
+        "SYS-CON-013"
+      ]
+    },
+    "client": {
+      "path": "domains/client.md",
+      "source_section": "2.7",
+      "shared_references": [
+        "integration",
+        "security",
+        "conformance"
+      ],
+      "primary_requirements": [
+        "SYS-FR-104",
+        "SYS-FR-105",
+        "SYS-FR-106",
+        "SYS-FR-107",
+        "SYS-FR-108",
+        "SYS-FR-109",
+        "SYS-FR-110",
+        "SYS-FR-111",
+        "SYS-FR-112",
+        "SYS-FR-113",
+        "SYS-FR-114",
+        "SYS-FR-115",
+        "SYS-FR-116",
+        "SYS-FR-117",
+        "SYS-FR-118",
+        "SYS-FR-119",
+        "SYS-FR-120",
+        "SYS-FR-121"
+      ]
+    },
+    "lifecycle": {
+      "path": "domains/lifecycle.md",
+      "source_section": "2.8",
+      "shared_references": [
+        "data",
+        "security",
+        "resilience"
+      ],
+      "primary_requirements": [
+        "SYS-FR-122",
+        "SYS-FR-123",
+        "SYS-FR-124",
+        "SYS-FR-125",
+        "SYS-FR-126",
+        "SYS-FR-127",
+        "SYS-FR-128",
+        "SYS-FR-129",
+        "SYS-FR-130",
+        "SYS-FR-131",
+        "SYS-FR-132",
+        "SYS-FR-133",
+        "SYS-FR-134",
+        "SYS-FR-135",
+        "SYS-FR-136",
+        "SYS-FR-137",
+        "SYS-CON-011"
+      ]
+    },
+    "admin": {
+      "path": "domains/admin.md",
+      "source_section": "2.9",
+      "shared_references": [
+        "deployment",
+        "resilience",
+        "security",
+        "technology"
+      ],
+      "primary_requirements": [
+        "SYS-FR-138",
+        "SYS-FR-139",
+        "SYS-FR-140",
+        "SYS-FR-141",
+        "SYS-FR-142",
+        "SYS-FR-143",
+        "SYS-FR-144",
+        "SYS-FR-145",
+        "SYS-FR-146",
+        "SYS-FR-147",
+        "SYS-FR-148",
+        "SYS-FR-149",
+        "SYS-FR-150",
+        "SYS-FR-151",
+        "SYS-FR-152",
+        "SYS-FR-153",
+        "SYS-FR-154",
+        "SYS-FR-155"
+      ]
+    },
+    "structure": {
+      "path": "shared/structure.md",
+      "draft_sad_sections": [
+        "5"
+      ],
+      "primary_requirements": [
+        "SYS-QA-091",
+        "SYS-QA-092",
+        "SYS-QA-093",
+        "SYS-QA-094",
+        "SYS-QA-095",
+        "SYS-QA-096",
+        "SYS-QA-097",
+        "SYS-QA-098",
+        "SYS-QA-099",
+        "SYS-QA-100",
+        "SYS-QA-101",
+        "SYS-QA-102",
+        "SYS-QA-103",
+        "SYS-QA-104",
+        "SYS-QA-105",
+        "SYS-QA-106",
+        "SYS-CON-001",
+        "SYS-CON-015",
+        "SYS-CON-021"
+      ]
+    },
+    "integration": {
+      "path": "shared/integration.md",
+      "draft_sad_sections": [
+        "6"
+      ],
+      "primary_requirements": [
+        "SYS-CON-017",
+        "SYS-CON-020"
+      ]
+    },
+    "data": {
+      "path": "shared/data.md",
+      "draft_sad_sections": [
+        "7"
+      ],
+      "primary_requirements": [
+        "SYS-QA-055",
+        "SYS-QA-056",
+        "SYS-QA-057",
+        "SYS-QA-058",
+        "SYS-QA-059",
+        "SYS-QA-060",
+        "SYS-QA-061",
+        "SYS-QA-062",
+        "SYS-QA-063",
+        "SYS-QA-064",
+        "SYS-QA-065",
+        "SYS-QA-066",
+        "SYS-QA-067",
+        "SYS-QA-068",
+        "SYS-QA-069",
+        "SYS-QA-070",
+        "SYS-QA-071",
+        "SYS-CON-009",
+        "SYS-CON-010",
+        "SYS-CON-012",
+        "SYS-CON-014"
+      ]
+    },
+    "security": {
+      "path": "shared/security.md",
+      "draft_sad_sections": [
+        "8"
+      ],
+      "primary_requirements": [
+        "SYS-QA-072",
+        "SYS-QA-073",
+        "SYS-QA-074",
+        "SYS-QA-075",
+        "SYS-QA-076",
+        "SYS-QA-077",
+        "SYS-QA-078",
+        "SYS-QA-079",
+        "SYS-QA-080",
+        "SYS-QA-081",
+        "SYS-QA-082",
+        "SYS-QA-083",
+        "SYS-QA-084",
+        "SYS-QA-085",
+        "SYS-QA-086",
+        "SYS-QA-087",
+        "SYS-QA-088",
+        "SYS-QA-089",
+        "SYS-QA-090",
+        "SYS-CON-003",
+        "SYS-CON-005",
+        "SYS-CON-006",
+        "SYS-CON-007"
+      ]
+    },
+    "technology": {
+      "path": "shared/technology.md",
+      "draft_sad_sections": [
+        "9"
+      ],
+      "primary_requirements": [
+        "SYS-CON-004",
+        "SYS-CON-008"
+      ]
+    },
+    "deployment": {
+      "path": "shared/deployment.md",
+      "draft_sad_sections": [
+        "10"
+      ],
+      "primary_requirements": [
+        "SYS-QA-013",
+        "SYS-QA-014",
+        "SYS-QA-015",
+        "SYS-QA-016",
+        "SYS-QA-017",
+        "SYS-QA-018",
+        "SYS-QA-019",
+        "SYS-QA-020",
+        "SYS-QA-021",
+        "SYS-QA-022",
+        "SYS-QA-023",
+        "SYS-QA-024",
+        "SYS-QA-025",
+        "SYS-QA-026",
+        "SYS-QA-027",
+        "SYS-QA-028",
+        "SYS-QA-029",
+        "SYS-QA-030",
+        "SYS-QA-031",
+        "SYS-QA-032",
+        "SYS-QA-033",
+        "SYS-QA-034",
+        "SYS-QA-035",
+        "SYS-QA-036",
+        "SYS-QA-037",
+        "SYS-QA-038",
+        "SYS-QA-039",
+        "SYS-QA-158",
+        "SYS-QA-159",
+        "SYS-QA-160",
+        "SYS-QA-161",
+        "SYS-QA-162",
+        "SYS-QA-163",
+        "SYS-QA-164",
+        "SYS-QA-165",
+        "SYS-QA-166",
+        "SYS-QA-167",
+        "SYS-QA-168",
+        "SYS-QA-169",
+        "SYS-QA-170",
+        "SYS-QA-171",
+        "SYS-QA-172",
+        "SYS-QA-173",
+        "SYS-QA-174",
+        "SYS-CON-002",
+        "SYS-CON-018",
+        "SYS-CON-019"
+      ]
+    },
+    "resilience": {
+      "path": "shared/resilience.md",
+      "draft_sad_sections": [
+        "11"
+      ],
+      "primary_requirements": [
+        "SYS-QA-040",
+        "SYS-QA-041",
+        "SYS-QA-042",
+        "SYS-QA-043",
+        "SYS-QA-044",
+        "SYS-QA-045",
+        "SYS-QA-046",
+        "SYS-QA-047",
+        "SYS-QA-048",
+        "SYS-QA-049",
+        "SYS-QA-050",
+        "SYS-QA-051",
+        "SYS-QA-052",
+        "SYS-QA-053",
+        "SYS-QA-054",
+        "SYS-QA-141",
+        "SYS-QA-142",
+        "SYS-QA-143",
+        "SYS-QA-144",
+        "SYS-QA-145",
+        "SYS-QA-146",
+        "SYS-QA-147",
+        "SYS-QA-148",
+        "SYS-QA-149",
+        "SYS-QA-150",
+        "SYS-QA-151",
+        "SYS-QA-152",
+        "SYS-QA-153",
+        "SYS-QA-154",
+        "SYS-QA-155",
+        "SYS-QA-156",
+        "SYS-QA-157"
+      ]
+    },
+    "conformance": {
+      "path": "shared/conformance.md",
+      "draft_sad_sections": [
+        "12",
+        "13"
+      ],
+      "primary_requirements": [
+        "SYS-QA-001",
+        "SYS-QA-002",
+        "SYS-QA-003",
+        "SYS-QA-004",
+        "SYS-QA-005",
+        "SYS-QA-006",
+        "SYS-QA-007",
+        "SYS-QA-008",
+        "SYS-QA-009",
+        "SYS-QA-010",
+        "SYS-QA-011",
+        "SYS-QA-012",
+        "SYS-QA-107",
+        "SYS-QA-108",
+        "SYS-QA-109",
+        "SYS-QA-110",
+        "SYS-QA-111",
+        "SYS-QA-112",
+        "SYS-QA-113",
+        "SYS-QA-114",
+        "SYS-QA-115",
+        "SYS-QA-116",
+        "SYS-QA-117",
+        "SYS-QA-118",
+        "SYS-QA-119",
+        "SYS-QA-120",
+        "SYS-QA-121",
+        "SYS-QA-122",
+        "SYS-QA-123",
+        "SYS-QA-124",
+        "SYS-QA-125",
+        "SYS-QA-126",
+        "SYS-QA-127",
+        "SYS-QA-128",
+        "SYS-QA-129",
+        "SYS-QA-130",
+        "SYS-QA-131",
+        "SYS-QA-132",
+        "SYS-QA-133",
+        "SYS-QA-134",
+        "SYS-QA-135",
+        "SYS-QA-136",
+        "SYS-QA-137",
+        "SYS-QA-138",
+        "SYS-QA-139",
+        "SYS-QA-140",
+        "SYS-CON-022",
+        "SYS-CON-023"
+      ]
+    }
+  },
+  "interpretation": "Primary module is proposed document allocation, not replacement for canonical Allocation. Use exact applicable policy subsection and affected shared/cross-owner modules. Deferred IDs not active. Existing approved SAD remains authoritative.",
+  "governance_amendment": {
+    "path": "governance-amendment.md",
+    "owner_approval_date": "2026-12-31",
+    "status": "owner_approved_recorded_D00-14",
+    "historical_provisions_affected": [
+      "D00-03",
+      "D00-04",
+      "D00-05",
+      "D00-07",
+      "D00-11",
+      "D00-12",
+      "D00-13",
+      "D01-01",
+      "D01-02",
+      "D01-03",
+      "D01-06",
+      "D01-08"
+    ],
+    "note": "D00-14 governs affected historical provisions; source records are retained; coherent architecture baseline approval and implementation authorization remain pending.",
+    "decision_id": "D00-14"
+  }
+}

@@ -1,0 +1,13 @@
+# Data lifecycle
+
+**Primary:** SYS-FR-122–137 (§2.8). **Shared:** data, security, resilience; SYS-QA-052–053, 068–070, 079–081, 088, 154, 168–170; SYS-CON-007, 009–011, 017, 019. Collaborates all affected owners and admin.
+**Authority:** Cross-owner retention and recoverability policy, lifecycle coordination and data integrity. Resource owners retain mutation authority. Administration initiates authorized maintenance/backup/restore; execution/identity/memory enforce affected safety.
+## Required outcomes
+- Distinguish canonical data, provider-managed durable state and operational/diagnostic information. No automatic expiration of canonical accounts/projects/conversations/memory; owned empty project deletion, archive/restore and account disable/reactivation retained. Provider-managed consolidation permitted; no permanent account/conversation/memory deletion.
+- Approved lifecycle clocks: standalone terminal results 7 days from authoritative terminal state; resolved operation identity 30 days from resolution and additional 30 days minimal known-expiry evidence; unresolved/active evidence retained until safely resolved. Ordinary diagnostic/temporary periods bounded downstream. No automatic recreation from unknown operation; result and operation evidence clocks independent; ordinary cleanup cannot discard active/unresolved evidence or compromise provenance. No deletion fences.
+- Coordinated authorized manual offline/quiescent backup of complete required persistent state, validated integrity and encryption with separate keys. Admin-managed backup retention, no automatic scheduler. Restore consistent recovery point; explicitly authorize replacement and disclose potential later loss; validate before serving, invalidate prior sessions, confirm restored account access and provider authorization; reconcile possible post-backup external effects and apply original expiration clocks.
+- Authorized full canonical history retrieval and controlled enumeration of provider-visible memories, recoverability/migration of supported combinations, preserve canonical identity and relationships.
+## Boundary and failure behavior
+Recovery may not imply external effects have been undone. Restore is not simple restart; old pending records alone cannot establish safe replay. Fail closed on inconsistent state or uncertain account/ownership. Exact backup tooling, cleanup cadence, exports/wire representation and migration mechanics downstream.
+## Acceptance
+Test expiry/resolved/unresolved boundaries, no destructive cleanup, explicit unknown/expired semantics, coordinated backup and actual isolated restore under failure, authorization revalidation, owner isolation, reconciliation of older evidence, compatible upgrades and full authorized enumeration.

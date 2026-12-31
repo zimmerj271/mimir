@@ -1,37 +1,27 @@
-# Mimir — Backend Software Design Document
+# Mimir — Backend architecture and outcome-design governance
 ## Section 0. Document governance
 
 | Attribute | Value |
 |---|---|
-| Document | Mimir Backend Software Design Document (SDD) |
+| Document | Mimir backend architecture and outcome-design governance |
 | Section | 0 — Document Governance |
 | Intended location | `docs/design/backend/00-document-governance.md` |
-| Date | 2026-12-16 |
+| Date | 2026-12-31 |
 | Governance baseline | Phase 0, owner-approved direction |
 | Audience | System-design, implementation, orchestration, architectural-review and PR-review agents; human design owner |
-| Status | Governance decisions approved; substantive design sections not yet approved |
+| Status | Phase 0 decisions as amended by D00-14; Phase 1 architecture baseline approval pending |
 
 ### 0.1 Purpose and applicability
 
-This section establishes the document structure, specification conventions, decision boundaries and design-development process for Mimir's backend redesign.
+This document establishes specification conventions, decision authority and readiness for Mimir's backend redesign. The implementation-independent system architecture defines required system outcomes, responsibilities, constraints, trust/ownership boundaries, invariants and verification outcomes. Agents use these and cohesive outcome specifications to produce consequential software design and contract artifacts incrementally.
 
-The SDD is the authoritative engineering design for the Mimir backend. It is written primarily for agents that design, implement and verify software, while remaining understandable and reviewable by the human owner. It describes the **target design**, independently of the implementation presently in the Mimir repository.
+The owner-approved D00-14 amendment replaces the prerequisite of a comprehensive, owner-approved backend SDD. It does not eliminate software design, weaken architectural enforcement, authorize implementation, or change any product requirement, contract, or technology selection. Design artifacts and canonical contracts remain authoritative for their allocated subjects once accepted under the applicable governance.
 
-The system architecture specification also targets an agentic audience. It defines the system-level boundaries and constraints that govern the backend SDD and future client designs. The system architecture and backend SDD are complementary, not competing descriptions of the same implementation.
-
-These governance conventions apply to both specifications. They do not themselves specify or approve individual product behaviors, architectural patterns, component implementations, API operations, database schemas or technology choices. These decisions belong in subsequent design phases.
-
-The SDD has five objectives:
-
-1. Establish authoritative software design and architectural constraints.
-2. Provide sufficiently precise design input for implementation agents.
-3. Provide independently verifiable criteria for architectural conformance review.
-4. Enable derivation of implementation tasks, dependencies and verification specifications.
-5. Establish the implementation-independent baseline for a design-to-implementation gap analysis.
+These conventions govern the system architecture and downstream design. ASEF governs general engineering and agent execution practices within Mimir-specific constraints. The objectives remain an implementation-independent target, precise scoped design, independent conformance, traceable outcomes and verification, and an evidence-based assessment of the existing implementation.
 
 ### 0.2 Approved governance decisions
 
-The following decisions were approved by the design owner during the Phase 0 review. D00-13 records the owner's additional direction to rewrite the architecture documentation for an agentic audience.
+The original decisions below are retained verbatim as approval history. D00-14 records the later owner-approved amendment. For affected provisions the amended scope governs; historical wording is not a second active gate.
 
 | Decision | Approved direction |
 |---|---|
@@ -48,8 +38,9 @@ The following decisions were approved by the design owner during the Phase 0 rev
 | D00-11 | Establish the target design before evaluating the existing implementation. |
 | D00-12 | Complete and approve the design before gap analysis and new implementation planning. |
 | D00-13 | Rewrite system architecture in Phase 1 and software architecture in Phase 2 for agentic consumption, using the common specification conventions in this document. |
+| D00-14 | Owner-approved 2026-12-31: replace the prerequisite of a comprehensive upfront approved backend SDD with incremental agent-driven design within authorized outcomes and independent architectural conformance verification. Preserve the approved target architecture before gap analysis, established requirements, constraints, contracts, traceability, risk-based evidence, bounded autonomy and protected change control. |
 
-Approval of this register establishes governance direction only. The architectural hypothesis, technology baseline, candidate features and exclusions discussed during Phase 0 remain subject to explicit reconciliation and approval in later phases.
+D00-14 supersedes the mandatory SDD deliverable and structure in D00-03–05, amends the autonomy/readiness interpretation of D00-07, and replaces the complete software-design gate and separate required Phase 2 rewrite in D00-11–13. D00-01–02, D00-06, D00-08–10 and other substantive protections remain. See [scoped amendment and lifecycle](../../architecture/composition/governance-amendment.md). Approval of this register establishes governance direction only. The architectural hypothesis, technology baseline, candidate features and exclusions discussed during Phase 0 remain subject to explicit reconciliation and approval in later phases.
 
 ### 0.3 Authority and artifact ownership
 
@@ -61,15 +52,15 @@ Each authoritative design fact has an assigned specification owner. Agents MUST 
 |---|---|
 | Approved product and system requirements | Product objectives, supported capabilities and exclusions. |
 | Approved system architecture | System boundaries, external integrations, high-level technology and deployment constraints, trust boundaries and system-wide quality attributes. |
-| Approved backend SDD | Backend logical and physical architecture, responsibilities, contracts, behavior, dependencies, invariants and engineering constraints. |
+| Accepted consequential downstream design artifacts | Relevant backend realization: responsibilities, significant interfaces, dependencies, schemas, behavior, invariants and engineering constraints, within approved architecture and authorized outcome scope. |
 | Approved machine-readable contracts | Exact schema, wire format, protocol structure, validation and compatibility representation for their respective interfaces. |
 | Approved architecture decision records (ADRs) | Authorization, rationale and history of architecturally significant decisions and changes. |
 | Verification specifications | How to demonstrate compliance with approved design requirements. |
-| Implementation roadmap and task briefs | Authorized task scope, assignment, prerequisites, deliverables and acceptance evidence. |
+| Outcome specifications, roadmap and authorized work briefs | Observable outcome, exact governing references, boundaries, prerequisites, authorized scope and acceptance evidence; no authority to redefine governing obligations. |
 | Source code, SQL, configuration and tests | Implementation and evidence of implementation behavior; not independent design authority. |
 | Historical documentation and prior implementation decisions | Inputs for reconciliation; not independent authority for the new target design. |
 
-Machine-readable contracts and normative design text are complementary. For example, an approved OpenAPI specification owns exact HTTP schemas; the SDD owns the backend operation's behavioral semantics. Neither licenses violations of the other.
+Machine-readable contracts and normative design text are complementary. For example, an approved OpenAPI specification owns exact HTTP schemas; the governing architecture, approved operation semantics and consequential design artifacts own the applicable behavioral semantics. Neither licenses violations of the other.
 
 ADRs provide a record of authorized decisions, not a permanent alternate specification. Approved changes MUST be reflected in the relevant canonical design documents and contracts.
 
@@ -98,25 +89,25 @@ Independent reviewers identify deviations; they do not grant themselves authorit
 
 #### 0.4.1 Backend-only engineering scope
 
-The SDD specifies the backend service, including its externally observable backend contracts and the internal components and integrations necessary to implement the approved product capabilities.
+The current redesign covers the backend service, its externally observable contracts and the internal components and integrations necessary to implement approved capabilities.
 
 It includes backend responsibility for persistence, provider integration, authentication and authorization, request processing, background execution, configuration, reliability, observability and operations to the extent established in the approved system architecture and scope.
 
 The system architecture MAY refer to CLI/TUI and web clients to establish context and shared interface boundaries. Backend contracts MUST be independently specifiable, implementable and verifiable without implementation of either client.
 
-CLI/TUI implementation, web interface implementation, client presentation and navigation, and client-local state and credential storage are outside this SDD. Separate client SDDs will be developed later against the approved system architecture and backend contracts.
+CLI/TUI implementation, web interface implementation, client presentation and navigation, and client-local state and credential storage are outside this backend scope. Separate client designs and outcomes will be developed later against the approved architecture and backend contracts.
 
 Product v1 capabilities, exclusions, non-functional requirements, technology selections and deployment constraints require reconciliation in Phase 1. This section does not settle the exact backend feature set or promote any preliminary architecture diagram to a normative design.
 
 #### 0.4.2 Separation from agent orchestration
 
-The SDD describes what constitutes an architecturally valid Mimir implementation. The orchestration framework describes how development, independent review, escalation, approvals and execution proceed.
+Mimir architecture and outcome design describe what constitutes valid Mimir behavior and conformance. ASEF and applicable repository orchestration govern how agents design, implement, verify, independently review, escalate and obtain approvals. Existing repository protections remain in force until explicitly reconciled; this amendment does not activate successor implementation tasks.
 
 The use of agents to build Mimir does not, by itself, establish a requirement for autonomous agent execution in the Mimir product.
 
 ### 0.5 Documentation structure
 
-The following is the intended documentation organization. It is a target layout, not an authorization to reorganize the current repository.
+The original layout below is historical reference and a subject-matter coverage checklist, not a required deliverable, prescribed directory tree or execution sequence. D00-14 supersedes the mandatory SDD structure. The [architecture composition index](../../architecture/composition/README.md) is the present architecture discovery entry point. Maintain canonical contracts under their established ownership and consequential design records where needed; do not duplicate authority.
 
 ```text
 docs/
@@ -153,7 +144,7 @@ docs/
     └── implementation-gap-analysis.md
 ```
 
-The backend SDD README will be the canonical navigation entry point. Documents form one logical SDD despite being physically separated. Component design documents reside under Section 5 and use a common template; exact filenames follow the eventual approved component inventory. Machine-readable contract locations will be established by the architecture and contract design rather than assumed from the illustrative tree.
+Use the following coverage topics selectively where the authorized outcome and risk warrant them; no agent is required to create these nineteen files. Machine-readable contracts retain their authoritative locations and compatibility rules.
 
 | Section | Title | Specification responsibility |
 |---|---|---|
@@ -177,13 +168,13 @@ The backend SDD README will be the canonical navigation entry point. Documents f
 | 17 | Engineering Standards | Programming conventions, typing, dependency management and quality standards. |
 | 18 | Architectural Conformance | Review criteria, fitness functions, deviation policy and conformance evidence. |
 
-Sections 0–4 form the design foundation; Sections 5–14 specify engineering behavior and integration; Sections 15–18 govern physical realization and verification.
+The historical grouping illustrates design concerns. It is not a prerequisite sequence.
 
-Cross-cutting sections own general policies. Component sections MUST reference these policies and define any component-specific obligations without duplicating or contradicting the canonical policy.
+Canonical architecture and cross-cutting artifacts own general policies. Outcome designs MUST reference applicable policies and define only necessary outcome-specific realization without duplicating or contradicting the canonical policy.
 
 ### 0.6 Standard component design specification
 
-Each significant component MUST use the following fourteen sections, in order. A section that is not applicable MUST state that fact rather than silently disappear.
+The fourteen topics below are a historical component-design coverage checklist, not a mandatory template. Agents address applicable consequential concerns in the authorized outcome and associated design records; no filler sections or fixed order are required.
 
 | Section | Title | Required content |
 |---|---|---|
@@ -202,9 +193,9 @@ Each significant component MUST use the following fourteen sections, in order. A
 | 13 | Observability | Required diagnostic behavior and sensitive-data restrictions. |
 | 14 | Verification Criteria | Behavioral acceptance, architectural checks and evidence of conformance. |
 
-A component document references the canonical component inventory, relevant system architecture, cross-cutting design policies and machine-readable contracts. The design MUST specify significant internal structure without unnecessarily prescribing private helper code.
+An outcome design references the applicable system architecture, ownership/dependency boundaries, shared policies and canonical contracts. Design records MUST make consequential choices sufficiently explicit to independently verify them without unnecessarily prescribing private helper code.
 
-A component's readiness is evaluated against its design and referenced requirements, not simply the existence of a component document.
+Readiness is evaluated against the applicable approved requirements, outcome, dependencies, consequential design and verification evidence, not the existence of a component document.
 
 ### 0.7 Normative conventions
 
@@ -286,27 +277,19 @@ The design MUST prescribe those choices necessary to preserve architectural inte
 | Persistent data and mutation authority | Other explicitly permitted internal choices |
 | Public contract, security and error semantics | |
 
-Implementation agents MUST NOT introduce dependencies, components, interface changes, altered ownership, changed transaction boundaries or architecturally significant patterns that are not permitted by the approved design.
+Within an authorized outcome, agents MAY design conforming internal dependencies, components, interfaces and transaction/concurrency mechanisms. They MUST NOT change an approved ownership, trust boundary, architectural constraint, public contract, or other protected decision without applicable authorization. Consequential choices MUST be captured in the relevant design or contract artifact and independently verified.
 
 When the choice affects an approved architectural constraint or observable contract, seek design approval. When it is within expressly delegated discretion and preserves all requirements, the agent MAY decide without requesting a separate architecture decision.
 
 ### 0.9 Architecture documents for agent consumption
 
-Phase 1 rewrites the **system architecture**; Phase 2 rewrites the **software architecture** and establishes the SDD's logical foundations. Both target design, implementation and review agents, and both use the authority, normative vocabulary, requirement traceability and diagram conventions defined here.
+Phase 1 establishes one logical system architecture for agentic consumption. Downstream software design is developed incrementally under D00-14 rather than as a separate mandatory Phase 2 SDD.
 
-| System architecture (Phase 1) | Software architecture (Phase 2) |
-|---|---|
-| Establish product/system scope, context and external actors. | Establish the backend's architectural style and necessary internal decomposition. |
-| Establish system boundaries, external interfaces and responsibility allocation among deployables. | Establish logical components, component ownership, permitted dependency directions and composition. |
-| Establish technology decisions, deployment topology and external provider responsibilities. | Establish architecturally significant patterns, abstraction boundaries and integration approach. |
-| Establish system-level quality attributes, trust boundaries and operational constraints. | Translate system constraints into software-level enforceable obligations and component design boundaries. |
-| Define constraints and extension boundaries relevant to future client designs. | Establish the canonical vocabulary and relationships for detailed backend component design. |
+The [architecture index](../../architecture/composition/README.md) provides responsibility-based modules and selective source locators. Select cohesive outcome boundaries (potentially cross-subsystem), the governing requirements, and relevant shared policies and participating owners. The outcome record must establish observable results and acceptance obligations without prescribing immaterial internal implementation choices. Consequential interfaces, persistence, concurrency, authorization and failure semantics are established in the appropriate design/contract artifacts when needed.
 
-The system architecture SHOULD specify why significant decisions were made, what is required or prohibited, which concerns are delegated to the SDD, and how high-level constraints will be assessed. Exact measurable thresholds or other obligations arise from approved architecture decisions, not from this governance document.
+The software realization MUST conform to the system architecture, preserve established structural and ownership constraints and be explicit enough for independent architectural verification. Generic engineering standards and execution mechanisms belong to ASEF subject to Mimir-specific obligations and applicable repository protections.
 
-The software architecture MUST conform to the approved system architecture. It MUST make required structural rules explicit enough for independent architectural verification. Its detailed relationships and responsibilities are refined in the component inventory; physical module/import rules are finalized in Section 15.
-
-The architecture documents are engineering specifications, not descriptions of the existing implementation, and not substitutes for implementation plans, agent prompts or task lists.
+Architecture and design artifacts specify the target and implementation choices, not assumptions about existing code; they are not substitutes for authorization, scope, implementation plans or evidence.
 
 ### 0.10 Architecture enforcement and verification
 
@@ -321,11 +304,11 @@ The existing independent PR review process is retained and complemented by an in
 | Test adequacy and regression risk | Cross-component and system-wide invariants |
 | Task-level implementation quality | Architectural coupling and cumulative structural consequences |
 
-Architectural review MUST assess relevant changes against the approved architecture, SDD and permitted design decisions, including their effects on the broader codebase. It is not a duplicate general-purpose PR review.
+Architectural review MUST assess relevant changes against the approved architecture, governing outcome, canonical contracts and permitted design decisions, including their effects on the broader codebase. It is not a duplicate general-purpose PR review.
 
 A finding SHOULD identify the governing requirement or section, concrete implementation evidence, the nature of the violation, and a correction or escalation path. An unresolved mandatory violation cannot be considered architecturally conformant. Design defects require design resolution, not an unauthorized implementation workaround.
 
-The orchestration framework remains responsible for detailed review procedure, independence, finding dispositions, required checks and human merge approval. Section 18 will establish specific architectural conformance criteria and required evidence.
+The orchestration framework remains responsible for detailed review procedure, independence, finding dispositions, required checks and human merge approval. The system architecture and outcome specifications identify specific conformance obligations and required evidence; downstream designs refine realization where necessary.
 
 #### 0.10.2 Executable architectural fitness functions
 
@@ -337,17 +320,9 @@ Automated checks complement independent architectural review; they do not excuse
 
 #### 0.10.3 Design completeness and implementation readiness
 
-Before a component is eligible for authorized implementation, the relevant approved design MUST establish:
+For each authorized outcome, establish its observable result, participating owners, exact requirements and applicable architecture constraints, exclusions, interfaces, dependency/prerequisite scope and verification obligations. Before dependent implementation actions, agents MUST establish needed consequential responsibilities/interfaces, state and mutation authority, persistence and transaction boundaries, behavior and invariants, failure and recovery, security/concurrency, compatibility, and resolution of blocking design questions. Capture consequential design choices in appropriate canonical artifacts, with traceable verification.
 
-- Component responsibilities, non-responsibilities and dependency boundaries.
-- Significant interface contracts, preconditions and postconditions.
-- State ownership, mutation authority and persistence boundaries where applicable.
-- Behavior, invariants, failures and recovery.
-- Security and concurrency constraints where applicable.
-- Verification criteria and traceable architectural obligations.
-- Resolution of open design decisions that block the assigned work.
-
-Open matters genuinely outside the design or task scope are not automatically blockers. Design readiness does not by itself authorize implementation: the full design-baseline approval, gap analysis and implementation planning process in §0.12 still applies to this redesign.
+The level of design detail follows outcome risk and impact, not a universal template. Open matters outside the authorized outcome do not automatically block it. Outcome readiness alone is not authorization to implement, change protected artifacts or bypass independent review. D00-14 removes the comprehensive backend SDD gate; the approved architecture baseline, authorized assessment, disposition and planning sequence in §0.12 and applicable repository protections remain.
 
 ### 0.11 Historical design reconciliation
 
@@ -363,31 +338,24 @@ Classify each relevant historical item as:
 
 Existing owner-approved requirements SHOULD be preserved unless explicitly revised. Historical task briefs and existing code do not determine the target design. Review the old decision ledger and newer owner decisions as each affected topic is designed; record the disposition of relevant material so prior decisions are not accidentally lost.
 
-The present repository MUST NOT become the implicit architectural baseline. Following approval of the complete target design, assess it against that baseline and then determine whether salvage or replacement is appropriate.
+The present repository MUST NOT become the implicit architectural baseline. Following approval of the coherent system architecture and authorization for assessment, assess it against approved requirements, invariants, boundaries and contracts and then determine whether salvage or replacement is appropriate.
 
 ### 0.12 Design development roadmap
 
-The redesign will proceed in the following phases. The owner reviews and approves each phase's relevant deliverables and decisions. Iteration between phases is permitted where discoveries require design refinement; changes to approved upstream constraints follow §0.3.3.
+The amended redesign sequence preserves the owner-approved architecture prerequisite and separates approval of a baseline from authorization of work. Iteration is permitted; changes to approved upstream constraints follow §0.3.3.
 
-| Phase | Focus | Expected deliverable and completion boundary |
-|---|---|---|
-| 0 | Design governance | Approved scope boundary, document structure, normative conventions, authority, component template and roadmap. |
-| 1 | Agent-oriented system architecture | Rewrite the system architecture; reconcile product scope, system requirements, boundaries, technology baseline, quality attributes, deployment and trust constraints. Obtain owner approval of the architecture. |
-| 2 | Agent-oriented software architecture | Rewrite backend software architecture; complete SDD Sections 1–4 (purpose/scope, principles, software architecture and component inventory). Establish enforceable logical dependency and component boundaries. Approve the foundations before detailed component design. |
-| 3 | Detailed component design | Develop and review Section 5 specifications in logical dependency order. Establish interfaces and component behavior; track cross-cutting questions requiring Phase 4 resolution. |
-| 4 | System integration design | Develop Sections 6–14 and associated contract artifacts; reconcile cross-component behavior, schemas, policy, security, runtime and operations, updating component specifications where affected. |
-| 5 | Physical software design | Develop Section 15; establish the package hierarchy, module boundaries, public interface placement, composition and enforceable import rules. |
-| 6 | Engineering and verification design | Develop Sections 16–18; specify engineering standards, test strategy, fitness functions and architecture-review conformance criteria. |
-| 7 | Comprehensive design review | Verify completeness, feasibility, security, cross-document consistency and traceability; resolve blocking design questions and obtain formal target-design baseline approval. |
-| 8 | Design-to-implementation gap analysis | Evaluate the existing implementation against the approved baseline, with evidence of conformity, gaps and remediation/rebuild implications. |
-| 9 | Implementation planning | Decide whether to salvage/refactor or rebuild; derive new milestones, tasks, dependencies and acceptance criteria from the approved design and gap analysis. |
+| Stage | Completion boundary |
+|---|---|
+| Architecture consolidation and approval | Reconcile Sections 0–13, exact requirements, decisions, constraints, scope, boundaries, technology evidence and known gaps. Obtain coherent system architecture owner approval. |
+| Architecture-to-implementation assessment | When authorized, assess existing code against approved architecture, requirements, invariants and contracts; identify gaps, evidence, and remediation/rebuild implications. |
+| Disposition and outcome planning | Owner chooses salvage/refactor or rebuild; derive cohesive scoped outcomes, dependencies, acceptance obligations and risk/feasibility gates. |
+| Incremental outcome realization | Only authorized outcomes proceed. Agents develop consequential design and contracts, implement and provide traceable evidence within bounded authority and applicable ASEF/repository rules. |
+| Independent conformance and acceptance | Verify the actual realization and evidence, resolve mandatory findings, retain explicit approval/merge gates and system release evidence including Stage B measured thresholds. |
 
-No new backend implementation roadmap or implementation tasks are authorized as part of Phase 0. No conclusion about the suitability of the existing repository is reached here.
+Do not infer permission for a provider test, charge, implementation, refactor, new branch task or merge solely from a design record. Existing protected artifacts and legacy task execution controls are not automatically superseded; reconcile them prior to new implementation authorization.
 
 ### 0.13 Design status and next action
 
-The Phase 0 governance decisions in §0.2 are approved. The backend's actual architecture and detailed software design remain to be established through the subsequent phases.
+D00-14 records the approved governance direction of December 31. The canonical architecture candidate includes the composed Sections 5–13, with final coherent baseline approval pending. See the [composition index](../../architecture/composition/README.md) and [decision and evidence register](../../architecture/composition/decisions.md).
 
-The next deliverable is the rewritten agent-oriented system architecture in Phase 1. Begin by reconciling product requirements, v1 scope, system topology, system-level constraints and historical approved decisions. Do not start detailed component specifications or authorize a repository rebuild until the corresponding design and review phases have been completed.
-
-The operational interpretations in this document elaborate the approved governance direction; they are presented for the owner's inspection. New product features, architectural decisions, exact contract semantics or implementation authorizations require their own design approval.
+Resolve material architecture conflicts, disposition feasibility obligations, and complete baseline review before authorized architecture-to-implementation assessment. No comprehensive SDD review intervenes. No implementation, gap analysis, public contract change or technology choice is authorized by the governance amendment alone.

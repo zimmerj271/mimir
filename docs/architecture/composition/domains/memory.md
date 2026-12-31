@@ -1,0 +1,13 @@
+# Managed memory
+
+**Primary:** SYS-FR-063–081 (§2.5; 077–079 deferred). **Shared:** data, security, integration, technology, resilience; SYS-QA-024, 035, 044, 050, 065–067, 078, 112–114, 128, 132, 146; SYS-CON-006, 008–009, 011, 016–017. Collaborates conversations, context, inference, execution, lifecycle.
+**Authority:** Application memory policy, authorized ingestion/retrieval/browse and provider boundary. Mem0 owns delegated extraction/consolidation, semantic representation and necessary provider state; app owns authoritative source archive, durable obligation and context assembly. No direct alternate vector retrieval or custom semantic memory store.
+## Required outcomes
+- Exact newly committed eligible user/assistant turns create durable async ingestion obligation atomically with successful finalization. Never standalone, provisional, failed/cancelled or inherited-only history; successful branch/regeneration may yield eligible new turn. Interactive completion independent of memory completion.
+- Durable per-owner ordered serialized conflicting mutation, bounded independent-owner processing. At-least-once delivery attempts, deduplicated obligations and safe reconciliation; ambiguous provider effect holds conflicting later work, no blind replay.
+- Retrieve bounded authorized semantic results across owner's projects; project affinity soft. Preserve provider relevance, provider-neutral usable identity and reliable available provenance without requiring source link where none exists. Read-only bounded browser current owned memories; provider consolidation retained. No manual individual edit/delete, forgetting or purge.
+- Independent workload authorization and compatible immutable embedding configuration for index; local capability required; independently authorized external generation only where supported. Controlled enumeration, consistent backup and validated migration preserve recoverability and ownership.
+## Boundary and failure behavior
+Optional memory retrieval failure may explicitly degrade context, but isolation/integrity doubt fails closed. Processing failures visible without leaking sensitive data. Never invent exact provider guarantees or implement bypass; escalate unsupported required outcomes. No destructive user memory lifecycle. Exact adapter endpoints, ID/metadata schema, dedup/reconciliation key and migration strategy delegated downstream.
+## Acceptance
+Real compatible provider evidence of extracted/corrected/consolidated facts including legitimate no-change, controlled relevance, read-only browsing, cross-owner isolation, ordering, fault/retry ambiguity, eligibility exclusions and backup/restore enumeration. Fake-provider tests do not alone prove Mem0 compatibility.
