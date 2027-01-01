@@ -1,6 +1,6 @@
 # Mimir — Architecture-to-implementation assessment
 
-**Date:** 2026-12-31 · **Status:** assessment candidate for owner disposition; no implementation, architecture amendments, risk acceptance or release authorization.
+**Date:** 2026-12-31 · **Status:** owner approved retaining the repository and pursuing selective salvage/refactoring; individual gap dispositions, focused outcome specifications, implementation, architecture amendments, risk acceptance and release are not authorized by that decision.
 
 ## 1. Scope and reproducibility
 
@@ -28,7 +28,7 @@ Three realizations have very different costs:
 2. **Selective refactor in existing repository (recommended):** retain history, high-value DB invariants, typed domain seams and adversarial tests; introduce cohesive owner-based composition incrementally, refactor mismatched workflows, build missing runtime/memory/provider capabilities after feasibility evidence. Moderate rework with localized verification; highest confidence of retaining hard-earned correctness.
 3. **New repository/rewrite:** clean slate, but recreates tenant isolation, immutable branch snapshot semantics, operation recovery, cancellation/SSE races, applied schema history and test evidence. Consider only if compatible technology/host evidence, a required invariant or independent review establishes that a safe bounded reconciliation is not realistic. Reassess deployed-data migration separately; lack of a deployed database must not be assumed.
 
-This is a recommendation, not a choice made for the owner. No numeric effort estimates are invented.
+The owner subsequently approved option 2 (retain the repository and selectively salvage/refactor what can be preserved) on 2026-12-31. This establishes the disposition strategy, not approval to change code or accept individual risks. No numeric effort estimates are invented.
 
 ## 3. Functional domain assessment
 
@@ -106,9 +106,15 @@ These findings identify existing conflicts and omitted outcomes. No specific mig
 - E-01 official subscription/mandatory metered route feasibility, E-02 real Mem0 compatibility and independent remote memory generation, E-03 reference stack/host/embedding compatibility, E-04 Stage B measured thresholds, E-07 ASEF/repository governance all remain open. E-05 detailed design/contract realization is incremental and downstream. Evidence gaps remain tracked; no reapproval of established requirements.
 - Prior approval record is a documentation-only update. Current report is non-normative and does not change SAD, existing contracts, code, Flyway history, protected rules, main or task state.
 
-## 8. Proposed next stage (owner decision)
+### Supplemental baseline verification — 2026-12-31
 
-Approve or reject the selective salvage/refactor recommendation. If accepted, prepare a **small set of cohesive, independently reviewable outcome specifications** under D00-14, starting with documented ASEF/repository compatibility and targeted feasibility/risk reduction. Proposed outcome families, not yet a task graph:
+The earlier environment limitation was resolved without changing repository pins: isolated CPython 3.14.6 and the exact pinned CPython 3.14.7 were downloaded successfully via uv. Verified source, relevant tests, contracts/fixtures and deployment/helper files are from the pinned merged main revision in §1; additional missing test inputs were materialized and checked against their Git blob SHA values. Used local uv 0.13.15 (within the repo's approved local range; CI remains pinned to 0.13.9). `uv sync --locked --all-groups --python <isolated CPython 3.14.7>` succeeded, installing 55 packages; `uv run --locked --offline pytest -q` exited 0: **533 passed, 1 skipped in 27.85s**. Coverage reported 73% (unit/ASGI suite, not full database/production coverage). The local Ollama smoke test requires a configured model and was not exercised. The exact interpreter was used, so no alternate-patch test or pin changes were required. Docker is not available; the real PostgreSQL/Flyway and Compose integration suites, provider/chargeable checks, complete CI, independent review and release evidence remain unverified. The static findings above remain: passing the existing suite does not establish conformance to newly approved architectural requirements.
+
+## 8. Approved disposition and proposed next stage
+
+**Owner decision — 2026-12-31:** Retain this repository and attempt selective salvage/refactoring. ASEF is not yet complete. E-07 remains an implementation prerequisite: do not start production refactoring or feature implementation until ASEF and existing Mimir repository governance are reconciled and work is explicitly authorized. Read-only verification and independently authorized feasibility evidence need not depend on finalized ASEF; no protected engineering or architectural changes are authorized here.
+
+When ready, prepare a **small set of cohesive, independently reviewable outcome specifications** under D00-14, starting with documented ASEF/repository compatibility and targeted feasibility/risk reduction. Proposed outcome families, not yet a task graph:
 
 1. Governance reconciliation and compatibility/evidence baseline (E-07); validate reproducible interpreter, dependency and host/test environment.
 2. Provider/memory/embedding feasibility (E-01/E-02/E-03) as scoped, no unauthorized external cost; establish evidence and escalate material infeasibility.
