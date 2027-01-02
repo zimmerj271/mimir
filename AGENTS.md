@@ -11,6 +11,10 @@
 
 If documents conflict, a public contract is incomplete, a security requirement is ambiguous, or a gate cannot pass: **STOP and escalate with evidence**. Do not invent API fields, bypass tenant scope, weaken tests, or modify protected artifacts. Prefer proven language-idiomatic patterns and composition; make extensions feasible through purposeful interfaces, not speculative frameworks.
 
+## ASEF adoption (MAINT-02 candidate)
+
+Upon authorized merge of MAINT-02, use [ASEF project policy](asef/PROJECT.md) and the applicable [implementation brief](asef/IMPLEMENT.md) or [independent review brief](asef/REVIEW.md). Work from authorized outcomes and existing specifications. Select decomposition, execution strategy and review focus by risk; no dedicated coordinator, implementation or reviewer persona is required by default. Independent review of the exact candidate by a non-producing context remains mandatory, including code, architecture and security concerns as applicable. One assigned task, one reviewable PR, authorized scope, protected artifacts, existing quality gates, separate review, explicit human merge approval and subsequent human reassignment remain binding. MAINT-02 is specifically authorized maintenance work, not authorization for product changes or refactoring. The legacy coordinator protocol below is optional only on explicit human request.
+
 ## Paths and roles
 - `backend/AGENTS.md`: uv-managed Python/FastAPI, SQLAlchemy 2.x, Flyway, Mem0 behind `MemoryService`.
 - `cli/AGENTS.md`: Go modules, Cobra/Bubble Tea, credential and terminal safety.

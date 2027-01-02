@@ -1,5 +1,7 @@
 # Mimir Agent Orchestration Protocol
 
+> Under MAINT-02's ASEF adoption, this named-agent protocol is retained as an explicitly opt-in workflow, not the default execution method. See [project policy](../../asef/PROJECT.md). Independence of review, scope, evidence, human authorization and merge boundaries remain mandatory.
+
 ## Purpose
 
 Automate the implementation, independent review, and remediation lifecycle of a single human-authorized development task while preserving all repository governance requirements.
