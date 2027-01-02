@@ -4,6 +4,12 @@
 
 **Applies to every coding task.** Read in order: this file, `CODING_STANDARDS.md`, `ARCHITECTURE.md`, the **one assigned** `milestones/Txx_*.md`, then referenced domain specifications and acceptance tests. Future-work appendices are **non-normative** and must not be implemented unless separately authorized.
 
+## Adopted Python engineering profile (MAINT-02 candidate)
+
+Upon authorized merge of MAINT-02, follow [the project adoption policy](../asef/PROJECT.md), [implementation brief](../asef/IMPLEMENT.md), and all twelve mandatory standards in [Python OOP 0.1.0](../asef/profiles/PYTHON_OOP.md), in addition to existing project standards. Read the actual authorized maintenance specification instead of a milestone for maintenance work. For ASEF work, choose the implementation strategy autonomously; the pre-work list of classes/interfaces in assignment execution item 2 is guidance, not an exhaustive mandatory plan. Inspect existing code and clarify consequential decisions before editing.
+
+Do not add root-level modules or unclassified packages to `src/mimir_backend`. The transitional layout test protects against further flat-package growth; existing root modules are recorded legacy debt, not an approved final layout. A responsibility/package map, dependency rules and Import Linter integration are required before accepting new affected backend implementation. Preserve established product contracts and invocation behavior during separately authorized migration. Do not enlarge the legacy exceptions to make checks pass.
+
 ## Assignment execution
 1. Work on **one task brief and one feature branch per assignment**, never an entire milestone or the entire product. Do not begin the next brief autonomously.
 2. At the start, report intended files, classes/interfaces, tests, and assumptions. Inspect existing code before changing it.

@@ -818,6 +818,18 @@
       "depends_on": [
         "S00"
       ]
+    },
+    {
+      "id": "MAINT-02",
+      "type": "maintenance",
+      "component": "governance",
+      "file": "docs/governance/tasks/MAINT-02_asef-adoption.md",
+      "phase": "Maintenance",
+      "scope": "Adopt ASEF and approved Python OOP engineering profile; guard against additional flat-package debt",
+      "depends_on": [
+        "S00",
+        "T01"
+      ]
     }
   ]
 }

@@ -1104,7 +1104,7 @@
         "tests/contracts/test_contracts.py",
         "tests/contracts/test_remediation.py"
       ],
-      "evidence": "docs/verification/S01_SECOND_REMEDIATION.md; new R4 lifecycle regression/audit and R5 dependency-prose correction; R1\u2013R3 preserved. Runtime conformance, renewed review, human approval and external owner dispositions remain pending."
+      "evidence": "docs/verification/S01_SECOND_REMEDIATION.md; new R4 lifecycle regression/audit and R5 dependency-prose correction; R1–R3 preserved. Runtime conformance, renewed review, human approval and external owner dispositions remain pending."
     },
     "T10": {
       "specification": "backend/milestones/T10_conversation-domain.md",
@@ -1232,6 +1232,20 @@
         "tests/governance/test_checks.py"
       ],
       "evidence": "Supporting GOV-01 coverage only; does not change normative ownership, requirement status, or historical evidence. Runtime orchestration outcomes and limitations are recorded separately in docs/governance/MAINT-01_VALIDATION.md and the PR."
+    },
+    "MAINT-02": {
+      "specification": "docs/governance/tasks/MAINT-02_asef-adoption.md",
+      "requirements": [
+        {
+          "source": "docs/acceptance/REQUIREMENTS.md",
+          "id": "GOV-01"
+        }
+      ],
+      "tests": [
+        "tests/governance/test_checks.py",
+        "backend/tests/test_package_layout.py"
+      ],
+      "evidence": "Supporting governance coverage only. Existing requirement ownership/status and historical verification evidence unchanged. Layout regression tests and candidate CI results are recorded in the PR; complete adoption and import-boundary conformance remain pending."
     }
   }
 }
